@@ -3,6 +3,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth/session";
 import { logAction } from "@/lib/audit";
+import { optionalPositiveNumber } from "@/lib/forms/optional-number";
 
 const registrationSchema = z.object({
   firstName: z.string().trim().min(1),
@@ -20,7 +21,7 @@ const registrationSchema = z.object({
   primaryBreed: z.string().optional(),
   color: z.string().optional(),
   sex: z.string().optional(),
-  weightLb: z.coerce.number().positive().optional(),
+  weightLb: optionalPositiveNumber(),
   microchipNumber: z.string().optional(),
 });
 

@@ -1,0 +1,113 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { getAllowedNextStatuses, type AppointmentStatus } from "@/lib/scheduling/status-transitions";
+
+const STATUS_STYLES: Record<string, string> = {
+  CHECKED_IN: "bg-brand-slate-tint text-brand-teal",
+  PRE_OP: "bg-amber-100 text-amber-700",
+  ANESTHESIA: "bg-amber-100 text-amber-700",
+  SURGERY: "bg-amber-100 text-amber-700",
+  VACCINATION_MICROCHIP: "bg-amber-100 text-amber-700",
+  RECOVERY: "bg-blue-100 text-blue-700",
+  READY_FOR_DISCHARGE: "bg-emerald-100 text-emerald-700",
+  MEDICAL_HOLD: "bg-red-100 text-red-700",
+};
+
+const LABELS: Record<string, string> = {
+  CHECKED_IN: "Checked in",
+  PRE_OP: "Pre-op",
+  ANESTHESIA: "Anesthesia",
+  SURGERY: "Surgery",
+  VACCINATION_MICROCHIP: "Vaccination/microchip",
+  RECOVERY: "Recovery",
+  READY_FOR_DISCHARGE: "Ready for discharge",
+  DISCHARGED: "Discharged",
+  MEDICAL_HOLD: "Medical hold",
+  CANCELLED: "Cancelled",
+};
+
+export function BoardRow({
+  appointmentId,
+  patientName,
+  species,
+  procedure,
+  veterinarianName,
+  crate,
+  status,
+  statusChangedAt,
+}: {
+  appointmentId: string;
+  patientName: string;
+  species: string;
+  procedure: string;
+  veterinarianName: string | null;
+  crate: string | null;
+  status: AppointmentStatus;
+  statusChangedAt: string;
+}) {
+  const router = useRouter();
+  const [pending, setPending] = useState(false);
+  const nextOptions = getAllowedNextStatuses(status);
+
+  // Date.now() is impure and can't be called during render — compute the
+  // elapsed time in an effect instead, refreshed every 30s so the board
+  // still reads as "real-time" without re-rendering on every tick.
+  const [minutesInStage, setMinutesInStage] = useState(0);
+  useEffect(() => {
+    function tick() {
+      setMinutesInStage(Math.round((Date.now() - new Date(statusChangedAt).getTime()) / 60000));
+    }
+    tick();
+    const interval = setInterval(tick, 30_000);
+    return () => clearInterval(interval);
+  }, [statusChangedAt]);
+
+  async function advance(nextStatus: AppointmentStatus) {
+    setPending(true);
+    await fetch(`/api/appointments/${appointmentId}/status`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status: nextStatus }),
+    });
+    router.refresh();
+    setPending(false);
+  }
+
+  return (
+    <div className="flex items-center justify-between rounded-xl border border-neutral-200 bg-white px-6 py-4 shadow-sm">
+      <div className="flex items-center gap-4">
+        <div>
+          <p className="font-semibold text-neutral-900">{patientName}</p>
+          <p className="text-xs text-neutral-500">
+            {species.toLowerCase()} · {procedure.replaceAll("_", " ").toLowerCase()}
+            {veterinarianName && ` · ${veterinarianName}`}
+            {crate && ` · Crate ${crate}`}
+          </p>
+        </div>
+      </div>
+      <div className="flex items-center gap-3">
+        <span className="text-xs text-neutral-400">{minutesInStage} min</span>
+        <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${STATUS_STYLES[status] ?? "bg-neutral-100 text-neutral-600"}`}>
+          {LABELS[status] ?? status}
+        </span>
+        <select
+          disabled={pending || nextOptions.length === 0}
+          onChange={(e) => e.target.value && advance(e.target.value as AppointmentStatus)}
+          defaultValue=""
+          className="rounded-md border border-neutral-300 px-2 py-1 text-xs disabled:opacity-40"
+        >
+          <option value="" disabled>
+            Move to…
+          </option>
+          {nextOptions.map((option) => (
+            <option key={option} value={option}>
+              {LABELS[option] ?? option}
+            </option>
+          ))}
+        </select>
+      </div>
+    </div>
+  );
+}

@@ -4,6 +4,8 @@ const LINKS = [
   { href: "/", label: "Dashboard" },
   { href: "/register", label: "Register" },
   { href: "/schedule", label: "Schedule" },
+  { href: "/checkin", label: "Check-in" },
+  { href: "/board", label: "Live board" },
 ];
 
 export function AppNav({ userName }: { userName: string }) {

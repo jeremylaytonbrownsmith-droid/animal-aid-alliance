@@ -43,6 +43,7 @@ model AppUser {
   assignedAppointments Appointment[] @relation("AssignedVeterinarian")
   auditEntries         AuditLog[]
 
+  checkInsStaffed             CheckInRecord[]       @relation("CheckInStaff")
   examsAsVeterinarian         PreOpExam[]           @relation("ExamVeterinarian")
   anesthesiaRecordsPrescribed AnesthesiaRecord[]    @relation("PrescribingVeterinarian")
   anesthesiaDrugsAdministered AnesthesiaDrugEntry[] @relation("AdministeringStaff")
@@ -305,6 +306,7 @@ model Appointment {
   updatedAt DateTime @updatedAt
 
   appointmentServices AppointmentService[]
+  checkInRecord       CheckInRecord?
   preOpExam           PreOpExam?
   anesthesiaRecord    AnesthesiaRecord?
   surgicalRecord      SurgicalRecord?
@@ -358,6 +360,38 @@ model ConsentForm {
 // Daube or Dr. Boggs) has reviewed the anesthesia/surgical/rabies
 // workflows specifically.
 // ============================================================
+
+// Spec section 7. Not clinically gated like the records below — check-in
+// is front-desk/volunteer work, not a clinical judgment call.
+model CheckInRecord {
+  id            String      @id @default(cuid())
+  appointmentId String      @unique
+  appointment   Appointment @relation(fields: [appointmentId], references: [id])
+
+  arrivedAt DateTime @default(now())
+  staffId   String
+  staff     AppUser  @relation("CheckInStaff", fields: [staffId], references: [id])
+
+  identityVerified    Boolean @default(false)
+  consentCompleted    Boolean @default(false)
+  priorRecordReviewed Boolean @default(false)
+
+  lastFoodAt              DateTime?
+  lastWaterAt             DateTime?
+  currentMedicationsNotes String?   @db.Text
+
+  measuredWeightLb         Decimal? @db.Decimal(6, 2)
+  existingMicrochipScanned Boolean  @default(false)
+  existingMicrochipNumber  String?
+
+  crateAssignment String?
+  belongingsNotes String? @db.Text
+  paymentStatus   String? // "paid" | "owes" | "waived" — confirm exact set with client
+
+  createdAt DateTime @default(now())
+
+  @@map("check_in_records")
+}
 
 enum ExamFinding {
   NORMAL
