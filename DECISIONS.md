@@ -20,6 +20,23 @@ Still open, blocked on verification or the client:
   requirements." Anesthetic/pain medications used in surgery are likely
   DEA-regulated even in veterinary use; confirm what reconciliation and
   logging is legally required before building that module for real use.
+  Built so far (`InventoryItem`/`InventoryTransaction`,
+  `canManageControlledSubstances` in `src/lib/auth/permissions.ts`):
+  receive/use/waste/adjust/count tracking with a running on-hand
+  balance, and a required witness on controlled-substance waste. The
+  witness requirement is a conservative default, not a confirmed legal
+  one — don't treat it as compliant until verified.
+- **Cost-per-surgery / true clinic financials** — not built, and
+  shouldn't be estimated. `AnesthesiaDrugEntry.medicationName` is
+  free-text (not a `Medication` foreign key) and `Prescription.quantity`
+  is a free-text string like "30 tablets" — neither can be reliably
+  multiplied against `Medication.costCents` to get a real drug cost per
+  appointment. `calculateAppointmentBalance` (service charges vs.
+  payments collected) is built and reliable; a genuine cost-per-surgery
+  figure needs either a schema change (link anesthesia drug entries to
+  the `Medication` catalog, capture prescription quantity as a number)
+  or a decision that approximate reporting is good enough. Ask the
+  client before assuming either.
 - **Clinical review commitment** — confirm with Julie that Dr. Daube or
   Dr. Boggs will formally review the anesthesia/surgical/rabies workflows
   before they go live (see CLAUDE.md hard rule 6). Board membership alone

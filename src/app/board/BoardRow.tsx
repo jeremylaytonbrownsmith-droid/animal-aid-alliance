@@ -108,6 +108,12 @@ export function BoardRow({
         <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${STATUS_STYLES[status] ?? "bg-neutral-100 text-neutral-600"}`}>
           {LABELS[status] ?? status}
         </span>
+        <Link
+          href={`/billing/${appointmentId}`}
+          className="rounded-md border border-brand-pink px-2 py-1 text-xs font-medium text-brand-pink transition-colors duration-150 hover:bg-brand-pink/10"
+        >
+          Billing
+        </Link>
         {(CLINICAL_ROUTES[status] ?? []).map((route) => (
           <Link
             key={route.path}

@@ -1,0 +1,171 @@
+import { notFound, redirect } from "next/navigation";
+import { prisma } from "@/lib/prisma";
+import { getCurrentUser } from "@/lib/auth/session";
+import { calculateAppointmentBalance } from "@/lib/billing/appointment-balance";
+
+export const dynamic = "force-dynamic";
+
+const METHOD_LABELS: Record<string, string> = {
+  CASH: "Cash",
+  CARD: "Card",
+  CHECK: "Check",
+  WAIVED: "Waived",
+  OTHER: "Other",
+};
+
+function formatCents(cents: number): string {
+  const sign = cents < 0 ? "-" : "";
+  return `${sign}$${(Math.abs(cents) / 100).toFixed(2)}`;
+}
+
+export default async function BillingPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ error?: string }>;
+}) {
+  const user = await getCurrentUser();
+  if (!user) redirect("/login");
+  const { id } = await params;
+  const { error } = await searchParams;
+
+  const appointment = await prisma.appointment.findUnique({
+    where: { id },
+    include: {
+      patient: true,
+      owner: true,
+      appointmentServices: { include: { service: true, servicePackage: true } },
+      payments: { orderBy: { createdAt: "asc" }, include: { collectedByStaff: true } },
+    },
+  });
+  if (!appointment) notFound();
+
+  const balance = calculateAppointmentBalance(
+    appointment.appointmentServices.map((line) => ({ priceCentsAtBooking: line.priceCentsAtBooking })),
+    appointment.payments.map((payment) => ({ amountCents: payment.amountCents, voidedAt: payment.voidedAt })),
+  );
+
+  return (
+    <main className="mx-auto max-w-4xl px-4 py-8 sm:px-8 sm:py-12">
+      <h1 className="text-xl font-bold text-brand-teal sm:text-2xl">Billing — {appointment.patient.name}</h1>
+      <p className="mt-1 text-sm text-neutral-500">
+        {appointment.owner.firstName} {appointment.owner.lastName}
+      </p>
+
+      {error && (
+        <p className="mt-4 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+          {decodeURIComponent(error)}
+        </p>
+      )}
+
+      <section className="mt-6 rounded-xl border border-neutral-200 bg-white p-5 shadow-sm sm:p-6">
+        <h2 className="mb-4 font-semibold text-neutral-900">Charges</h2>
+        {appointment.appointmentServices.length === 0 ? (
+          <p className="text-sm text-neutral-500">No services or packages charged on this visit yet.</p>
+        ) : (
+          <ul className="divide-y divide-neutral-100 text-sm">
+            {appointment.appointmentServices.map((line) => (
+              <li key={line.id} className="flex items-center justify-between py-2">
+                <span className="text-neutral-700">{line.service?.name ?? line.servicePackage?.name ?? "Service"}</span>
+                <span className="font-medium text-neutral-900">{formatCents(line.priceCentsAtBooking)}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        <div className="mt-4 grid grid-cols-3 gap-3 border-t border-neutral-100 pt-4 text-sm sm:grid-cols-3">
+          <div>
+            <p className="text-xs text-neutral-500">Charged</p>
+            <p className="font-semibold text-neutral-900">{formatCents(balance.chargedCents)}</p>
+          </div>
+          <div>
+            <p className="text-xs text-neutral-500">Paid</p>
+            <p className="font-semibold text-neutral-900">{formatCents(balance.paidCents)}</p>
+          </div>
+          <div>
+            <p className="text-xs text-neutral-500">{balance.balanceCents < 0 ? "Credit" : "Balance due"}</p>
+            <p className={`font-semibold ${balance.balanceCents > 0 ? "text-brand-pink" : "text-emerald-600"}`}>
+              {formatCents(Math.abs(balance.balanceCents))}
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section className="mt-6 rounded-xl border border-neutral-200 bg-white p-5 shadow-sm sm:p-6">
+        <h2 className="mb-4 font-semibold text-neutral-900">Payments</h2>
+        {appointment.payments.length === 0 ? (
+          <p className="text-sm text-neutral-500">No payments recorded yet.</p>
+        ) : (
+          <ul className="divide-y divide-neutral-100 text-sm">
+            {appointment.payments.map((payment) => (
+              <li key={payment.id} className="flex items-center justify-between py-2">
+                <span className={payment.voidedAt ? "text-neutral-400 line-through" : "text-neutral-700"}>
+                  {formatCents(payment.amountCents)} &middot; {METHOD_LABELS[payment.method] ?? payment.method} &middot;{" "}
+                  {payment.collectedByStaff.name} &middot; {new Date(payment.createdAt).toLocaleString()}
+                  {payment.voidedAt && ` (voided: ${payment.voidedReason})`}
+                </span>
+                {!payment.voidedAt && (
+                  <form action={`/api/payments/${payment.id}/void`} method="POST" className="flex items-center gap-2">
+                    <input
+                      name="reason"
+                      type="text"
+                      required
+                      placeholder="Void reason"
+                      className="rounded-md border border-neutral-300 px-2 py-1 text-xs transition-colors duration-150 focus:border-brand-teal-bright focus:outline-none"
+                    />
+                    <button
+                      type="submit"
+                      className="rounded-md border border-red-200 px-2 py-1 text-xs font-medium text-red-600 transition-colors duration-150 hover:bg-red-50"
+                    >
+                      Void
+                    </button>
+                  </form>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+
+        <form action={`/api/appointments/${id}/payments`} method="POST" className="mt-4 flex flex-wrap items-end gap-3 border-t border-neutral-100 pt-4">
+          <div>
+            <label className="mb-1 block text-xs font-medium text-neutral-600">Amount ($)</label>
+            <input
+              name="amount"
+              type="text"
+              inputMode="decimal"
+              required
+              placeholder="45.00"
+              className="w-28 rounded-md border border-neutral-300 px-3 py-2 text-sm transition-colors duration-150 focus:border-brand-teal-bright focus:outline-none"
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-medium text-neutral-600">Method</label>
+            <select
+              name="method"
+              required
+              defaultValue="CASH"
+              className="rounded-md border border-neutral-300 px-3 py-2 text-sm transition-colors duration-150 focus:border-brand-teal-bright focus:outline-none"
+            >
+              <option value="CASH">Cash</option>
+              <option value="CARD">Card</option>
+              <option value="CHECK">Check</option>
+              <option value="WAIVED">Waived</option>
+              <option value="OTHER">Other</option>
+            </select>
+          </div>
+          <button
+            type="submit"
+            className="rounded-md bg-brand-pink px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-brand-pink-dark hover:shadow-md active:translate-y-0"
+          >
+            Record payment
+          </button>
+        </form>
+        <p className="mt-3 text-xs text-neutral-400">
+          No payment processor is connected yet — card payments are recorded here but not actually charged through this
+          app. See DECISIONS.md.
+        </p>
+      </section>
+    </main>
+  );
+}

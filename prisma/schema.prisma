@@ -58,6 +58,10 @@ model AppUser {
   recoveryRecordsStaffed      RecoveryRecord[]      @relation("RecoveryStaff")
   recoveryRecordsCleared      RecoveryRecord[]      @relation("ClearingStaff")
 
+  paymentsCollected              Payment[]
+  inventoryTransactions          InventoryTransaction[] @relation("InventoryPerformedBy")
+  inventoryTransactionsWitnessed InventoryTransaction[] @relation("InventoryWitness")
+
   @@map("app_users")
 }
 
@@ -70,7 +74,8 @@ model ClinicLocation {
   zip     String?
   active  Boolean @default(true)
 
-  appointments Appointment[]
+  appointments   Appointment[]
+  inventoryItems InventoryItem[]
 
   @@map("clinic_locations")
 }
@@ -305,16 +310,18 @@ model Appointment {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  appointmentServices AppointmentService[]
-  checkInRecord       CheckInRecord?
-  preOpExam           PreOpExam?
-  anesthesiaRecord    AnesthesiaRecord?
-  surgicalRecord      SurgicalRecord?
-  vaccinationRecords  VaccinationRecord[]
-  microchipRecord     MicrochipRecord?
-  prescriptions       Prescription[]
-  recoveryRecord      RecoveryRecord?
-  dischargeRecord     DischargeRecord?
+  appointmentServices   AppointmentService[]
+  checkInRecord         CheckInRecord?
+  preOpExam             PreOpExam?
+  anesthesiaRecord      AnesthesiaRecord?
+  surgicalRecord        SurgicalRecord?
+  vaccinationRecords    VaccinationRecord[]
+  microchipRecord       MicrochipRecord?
+  prescriptions         Prescription[]
+  recoveryRecord        RecoveryRecord?
+  dischargeRecord       DischargeRecord?
+  payments              Payment[]
+  inventoryTransactions InventoryTransaction[]
 
   @@map("appointments")
 }
@@ -697,6 +704,7 @@ model Medication {
   active              Boolean @default(true)
 
   prescriptions Prescription[]
+  inventoryItem InventoryItem?
 
   @@map("medications")
 }
@@ -840,4 +848,111 @@ model AuditLog {
   createdAt  DateTime @default(now())
 
   @@map("audit_logs")
+}
+
+// Stage 5 schema: inventory (including controlled substances) and
+// payments. No payment processor is chosen yet (DECISIONS.md) — this
+// model stores a processor reference only, never card data, matching
+// the adapter-behind-an-interface pattern in src/lib/payments/adapter.ts
+// so a real processor swaps in later without an app-wide rewrite.
+enum PaymentMethod {
+  CASH
+  CARD
+  CHECK
+  WAIVED
+  OTHER
+}
+
+model Payment {
+  id            String      @id @default(cuid())
+  appointmentId String
+  appointment   Appointment @relation(fields: [appointmentId], references: [id])
+
+  amountCents        Int
+  method             PaymentMethod
+  processorReference String?
+
+  collectedByStaffId String
+  collectedByStaff   AppUser  @relation(fields: [collectedByStaffId], references: [id])
+  collectedAt        DateTime @default(now())
+
+  voidedAt     DateTime?
+  voidedReason String?
+
+  createdAt DateTime @default(now())
+
+  @@map("payments")
+}
+
+// Inventory covers both prescribable medications (optionally linked to
+// a Medication row) and general clinic supplies under one tracking
+// system, since both need the same receive/use/waste/count shape.
+// Controlled substances [UNVERIFIED — spec section 19, see
+// DECISIONS.md] aren't a separate model: they're the same
+// InventoryItem/InventoryTransaction shape with `controlledSubstance`
+// set and (conventionally) a witness recorded on waste.
+model InventoryItem {
+  id String @id @default(cuid())
+
+  clinicLocationId String
+  clinicLocation   ClinicLocation @relation(fields: [clinicLocationId], references: [id])
+
+  medicationId String?     @unique
+  medication   Medication? @relation(fields: [medicationId], references: [id])
+
+  name                String
+  unit                String
+  quantityOnHand      Int     @default(0)
+  reorderThresholdQty Int?
+  costCentsPerUnit    Int?
+  controlledSubstance Boolean @default(false)
+
+  voidedAt     DateTime?
+  voidedReason String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  transactions InventoryTransaction[]
+
+  @@map("inventory_items")
+}
+
+enum InventoryTransactionType {
+  RECEIVED
+  USED
+  WASTED
+  ADJUSTED
+  COUNTED
+}
+
+model InventoryTransaction {
+  id              String        @id @default(cuid())
+  inventoryItemId String
+  inventoryItem   InventoryItem @relation(fields: [inventoryItemId], references: [id])
+
+  type                InventoryTransactionType
+  // Signed: positive for RECEIVED and an upward ADJUSTED/COUNTED
+  // correction, negative for USED, WASTED, and a downward correction.
+  quantity            Int
+  quantityOnHandAfter Int
+
+  relatedAppointmentId String?
+  relatedAppointment   Appointment? @relation(fields: [relatedAppointmentId], references: [id])
+
+  performedByStaffId String
+  performedByStaff   AppUser @relation("InventoryPerformedBy", fields: [performedByStaffId], references: [id])
+
+  // Conventional for controlled-substance waste; not legally confirmed
+  // for NC [UNVERIFIED]. Optional so it never blocks a non-controlled
+  // inventory transaction.
+  witnessedByStaffId String?
+  witnessedByStaff   AppUser? @relation("InventoryWitness", fields: [witnessedByStaffId], references: [id])
+
+  reason String?
+  notes  String? @db.Text
+
+  createdAt DateTime @default(now())
+
+  @@map("inventory_transactions")
 }

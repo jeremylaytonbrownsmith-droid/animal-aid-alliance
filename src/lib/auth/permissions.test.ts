@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { canPerformClinicalCare, canSignClinicalRecord, canStaffDischarge, canStaffRecovery } from "./permissions";
+import {
+  canManageControlledSubstances,
+  canManageFinance,
+  canPerformClinicalCare,
+  canSignClinicalRecord,
+  canStaffDischarge,
+  canStaffRecovery,
+} from "./permissions";
 
 describe("canSignClinicalRecord", () => {
   it("allows veterinarians and clinic directors", () => {
@@ -67,5 +74,45 @@ describe("canStaffDischarge", () => {
     expect(canStaffDischarge("RECOVERY_VOLUNTEER")).toBe(false);
     expect(canStaffDischarge("FINANCE_ADMINISTRATOR")).toBe(false);
     expect(canStaffDischarge("COMMUNITY_PARTNER")).toBe(false);
+  });
+});
+
+describe("canManageFinance", () => {
+  it("allows finance administrators, clinic directors, and system administrators", () => {
+    expect(canManageFinance("FINANCE_ADMINISTRATOR")).toBe(true);
+    expect(canManageFinance("CLINIC_DIRECTOR")).toBe(true);
+    expect(canManageFinance("ADMINISTRATOR")).toBe(true);
+  });
+
+  it("rejects clinical-only and volunteer roles", () => {
+    expect(canManageFinance("VETERINARIAN")).toBe(false);
+    expect(canManageFinance("REGISTERED_VET_TECH")).toBe(false);
+    expect(canManageFinance("VET_ASSISTANT")).toBe(false);
+    expect(canManageFinance("SUPERVISED_STUDENT")).toBe(false);
+    expect(canManageFinance("CHECKIN_VOLUNTEER")).toBe(false);
+    expect(canManageFinance("RECOVERY_VOLUNTEER")).toBe(false);
+    expect(canManageFinance("DISCHARGE_VOLUNTEER")).toBe(false);
+    expect(canManageFinance("COMMUNITY_PARTNER")).toBe(false);
+  });
+});
+
+describe("canManageControlledSubstances", () => {
+  it("allows clinical-care staff handling the drug at time of use", () => {
+    expect(canManageControlledSubstances("VETERINARIAN")).toBe(true);
+    expect(canManageControlledSubstances("REGISTERED_VET_TECH")).toBe(true);
+    expect(canManageControlledSubstances("VET_ASSISTANT")).toBe(true);
+    expect(canManageControlledSubstances("SUPERVISED_STUDENT")).toBe(true);
+  });
+
+  it("allows finance/compliance roles doing count reconciliation", () => {
+    expect(canManageControlledSubstances("FINANCE_ADMINISTRATOR")).toBe(true);
+    expect(canManageControlledSubstances("ADMINISTRATOR")).toBe(true);
+  });
+
+  it("rejects roles with neither clinical-care nor finance authority", () => {
+    expect(canManageControlledSubstances("CHECKIN_VOLUNTEER")).toBe(false);
+    expect(canManageControlledSubstances("RECOVERY_VOLUNTEER")).toBe(false);
+    expect(canManageControlledSubstances("DISCHARGE_VOLUNTEER")).toBe(false);
+    expect(canManageControlledSubstances("COMMUNITY_PARTNER")).toBe(false);
   });
 });

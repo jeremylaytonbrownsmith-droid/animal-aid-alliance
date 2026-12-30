@@ -43,29 +43,59 @@ environment variables, or secrets between them.
 ## Build pathway (sequenced by risk, not by the spec's own phase numbers)
 
 1. **Foundation** — schema, the 11 staff/partner roles, owner + patient
-   records. *(Done — see below.)*
+   records. *(Done.)*
 2. **Registration & scheduling** — e-forms/consent, appointment
-   capacity/waitlist, prior-record uploads.
+   capacity/waitlist, prior-record uploads. *(Done.)*
 3. **Clinic-day operations** — check-in, real-time workflow dashboard
-   (the `AppointmentStatus` lifecycle already in the schema).
+   (the `AppointmentStatus` lifecycle already in the schema). *(Done.)*
 4. **⚠️ Clinical records** — pre-op exam, anesthesia, surgery,
    vaccination, rabies certificate, medications/prescriptions. Gated per
-   hard rule 6 above before real use.
+   hard rule 6 above before real use. *(Done — permission layer in
+   `src/lib/auth/permissions.ts`.)*
 5. **Operations** — inventory (incl. controlled substances), clinic
    financials/cost-per-surgery, reporting, integrations (Jotform, AKC
-   Reunite, Square/Stripe, DYMO/Zebra, email/SMS).
+   Reunite, Square/Stripe, DYMO/Zebra, email/SMS). *(In progress —
+   payments and inventory/controlled-substance tracking done; see
+   "What exists today" and DECISIONS.md for the cost-per-surgery gap and
+   integrations still not started.)*
 
-## What exists today (Stage 1, foundation)
+## What exists today (through Stage 5, in progress)
 
-- `prisma/schema.prisma`: `AppUser` (role enum matching spec section 22),
-  `ClinicLocation`, `Owner`, `Patient`, `PriorRecordUpload`, `Appointment`
-  (status enum matches spec section 17's dashboard states exactly),
-  `ConsentForm`, `AuditLog`.
-- Pure, tested logic: `calculateAge`/`formatAge` (spec section 4 — age is
-  derived from birth date, never stored) and `checkAppointmentCapacity`
-  (spec section 5 — blocks overbooking unless explicitly overridden).
-- A placeholder dashboard proving the DB connection and theme — real
-  registration/scheduling UI is next, not built yet.
+- Full schema in `prisma/schema.prisma`: foundation (`AppUser`,
+  `ClinicLocation`, `Owner`, `Patient`, `PriorRecordUpload`), scheduling
+  (`Appointment`, `Service`, `ServicePackage`, `ConsentForm`), the
+  Stage 4 clinical records (`PreOpExam`, `AnesthesiaRecord` +
+  drug/monitoring entries, `SurgicalRecord`, `VaccinationRecord`,
+  `RabiesCertificate`, `MicrochipRecord`, `Medication`, `Prescription`,
+  `RecoveryRecord`, `DischargeRecord`), and Stage 5's `Payment`,
+  `InventoryItem`, `InventoryTransaction`, plus `AuditLog` throughout.
+- Role permissions enforced in code (`src/lib/auth/permissions.ts`):
+  clinical signing, clinical care, recovery/discharge staffing, and
+  finance/controlled-substance management each have their own function
+  with exhaustive tests — see spec section 22.
+- Full UI: registration → scheduling → check-in → the real-time
+  workflow board → every Stage 4 clinical page (gated per hard rule 6)
+  → billing (`/billing/[id]`) → inventory (`/inventory`), including
+  controlled-substance waste logging with a required witness
+  [UNVERIFIED — see DECISIONS.md].
+- Pure, tested logic: `calculateAge`/`formatAge`, `checkAppointmentCapacity`,
+  `calculateDose`, `canTransition`/`getAllowedNextStatuses`,
+  `calculateAppointmentBalance`, `parseDollarsToCents`.
+- **Known gap**: true cost-per-surgery isn't built. `AnesthesiaDrugEntry`
+  stores its drug by free-text name (not a `Medication` foreign key), and
+  `Prescription.quantity` is a free-text string (e.g. "30 tablets"), not
+  a number — so drug cost can't be reliably attributed per appointment
+  without a schema change. `calculateAppointmentBalance` covers charges
+  vs. payments (reliable), not drug/supply cost. Flagged, not guessed
+  at — see DECISIONS.md.
+- Installable as a PWA (manifest + icons + Apple meta tags) on iPhone,
+  iPad, and desktop — deliberately no offline support; this app always
+  needs a live connection, never a stale local cache of clinical or
+  financial data.
+- Payment processor and most of spec section 24's integrations
+  (Jotform, AKC Reunite, DYMO/Zebra, accounting software) aren't chosen
+  or built yet — `src/lib/payments/adapter.ts` is the interface a real
+  processor will implement, with a fake implementation for now.
 
 ## Visual direction
 
