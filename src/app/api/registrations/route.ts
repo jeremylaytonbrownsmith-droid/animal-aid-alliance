@@ -1,0 +1,88 @@
+import { NextResponse } from "next/server";
+import { z } from "zod";
+import { prisma } from "@/lib/prisma";
+import { requireUser } from "@/lib/auth/session";
+import { logAction } from "@/lib/audit";
+
+const registrationSchema = z.object({
+  firstName: z.string().trim().min(1),
+  lastName: z.string().trim().min(1),
+  primaryPhone: z.string().trim().min(1).optional().or(z.literal("")),
+  email: z.email().optional().or(z.literal("")),
+  street: z.string().optional(),
+  city: z.string().optional(),
+  state: z.string().optional(),
+  zip: z.string().optional(),
+  communicationConsent: z.literal("on").optional(),
+
+  patientName: z.string().trim().min(1),
+  species: z.enum(["CANINE", "FELINE", "OTHER"]),
+  primaryBreed: z.string().optional(),
+  color: z.string().optional(),
+  sex: z.string().optional(),
+  weightLb: z.coerce.number().positive().optional(),
+  microchipNumber: z.string().optional(),
+});
+
+export async function POST(request: Request) {
+  let user;
+  try {
+    user = await requireUser();
+  } catch {
+    return NextResponse.json({ error: "Sign in required" }, { status: 401 });
+  }
+
+  const formData = await request.formData();
+  const parsed = registrationSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) {
+    const url = new URL("/register", request.url);
+    url.searchParams.set("error", parsed.error.issues[0]?.message ?? "Invalid submission");
+    return NextResponse.redirect(url, 303);
+  }
+
+  const data = parsed.data;
+
+  const result = await prisma.$transaction(async (tx) => {
+    const owner = await tx.owner.create({
+      data: {
+        firstName: data.firstName,
+        lastName: data.lastName,
+        primaryPhone: data.primaryPhone || null,
+        email: data.email || null,
+        street: data.street || null,
+        city: data.city || null,
+        state: data.state || null,
+        zip: data.zip || null,
+        communicationConsent: data.communicationConsent === "on",
+      },
+    });
+
+    const patient = await tx.patient.create({
+      data: {
+        ownerId: owner.id,
+        name: data.patientName,
+        species: data.species,
+        primaryBreed: data.primaryBreed || null,
+        color: data.color || null,
+        sex: data.sex || null,
+        weightLb: data.weightLb ?? null,
+        microchipNumber: data.microchipNumber || null,
+      },
+    });
+
+    return { owner, patient };
+  });
+
+  await logAction({
+    actorId: user.id,
+    action: "REGISTRATION_CREATED",
+    targetType: "Patient",
+    targetId: result.patient.id,
+    after: { ownerId: result.owner.id, patientName: result.patient.name },
+  });
+
+  return NextResponse.redirect(
+    new URL(`/schedule?patientId=${result.patient.id}`, request.url),
+    303,
+  );
+}

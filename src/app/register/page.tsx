@@ -1,0 +1,107 @@
+import { redirect } from "next/navigation";
+import { getCurrentUser } from "@/lib/auth/session";
+
+export default async function RegisterPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string }>;
+}) {
+  const user = await getCurrentUser();
+  if (!user) redirect("/login");
+  const { error } = await searchParams;
+
+  return (
+    <main className="mx-auto max-w-2xl px-6 py-12">
+      <h1 className="text-2xl font-bold text-brand-teal">New registration</h1>
+      <p className="mt-1 text-sm text-neutral-500">Owner and patient information — spec sections 3 &amp; 4.</p>
+
+      {error && (
+        <p className="mt-4 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+          {error}
+        </p>
+      )}
+
+      <form action="/api/registrations" method="POST" className="mt-6 space-y-6">
+        <section className="rounded-xl border border-neutral-200 bg-white p-6 shadow-sm">
+          <h2 className="mb-4 font-semibold text-neutral-900">Owner</h2>
+          <div className="grid grid-cols-2 gap-4">
+            <Field label="First name" name="firstName" required />
+            <Field label="Last name" name="lastName" required />
+            <Field label="Primary phone" name="primaryPhone" type="tel" />
+            <Field label="Email" name="email" type="email" />
+            <Field label="Street" name="street" className="col-span-2" />
+            <Field label="City" name="city" />
+            <Field label="State" name="state" />
+            <Field label="ZIP" name="zip" />
+          </div>
+          <label className="mt-4 flex items-center gap-2 text-sm text-neutral-700">
+            <input type="checkbox" name="communicationConsent" className="h-4 w-4 rounded border-neutral-300" />
+            Owner consents to be contacted by phone/email/text
+          </label>
+        </section>
+
+        <section className="rounded-xl border border-neutral-200 bg-white p-6 shadow-sm">
+          <h2 className="mb-4 font-semibold text-neutral-900">Patient</h2>
+          <div className="grid grid-cols-2 gap-4">
+            <Field label="Pet name" name="patientName" required />
+            <div>
+              <label className="mb-1 block text-xs font-medium text-neutral-600">
+                Species <span className="text-red-500">*</span>
+              </label>
+              <select
+                name="species"
+                required
+                className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm focus:border-brand-teal-bright focus:outline-none"
+              >
+                <option value="CANINE">Canine</option>
+                <option value="FELINE">Feline</option>
+                <option value="OTHER">Other</option>
+              </select>
+            </div>
+            <Field label="Breed" name="primaryBreed" />
+            <Field label="Color" name="color" />
+            <Field label="Sex" name="sex" />
+            <Field label="Weight (lb)" name="weightLb" type="number" />
+            <Field label="Microchip number" name="microchipNumber" className="col-span-2" />
+          </div>
+        </section>
+
+        <button
+          type="submit"
+          className="rounded-md bg-brand-pink px-5 py-2.5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-brand-pink-dark"
+        >
+          Save and continue to scheduling
+        </button>
+      </form>
+    </main>
+  );
+}
+
+function Field({
+  label,
+  name,
+  type = "text",
+  required,
+  className,
+}: {
+  label: string;
+  name: string;
+  type?: string;
+  required?: boolean;
+  className?: string;
+}) {
+  return (
+    <div className={className}>
+      <label htmlFor={name} className="mb-1 block text-xs font-medium text-neutral-600">
+        {label} {required && <span className="text-red-500">*</span>}
+      </label>
+      <input
+        id={name}
+        name={name}
+        type={type}
+        required={required}
+        className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm focus:border-brand-teal-bright focus:outline-none"
+      />
+    </div>
+  );
+}
