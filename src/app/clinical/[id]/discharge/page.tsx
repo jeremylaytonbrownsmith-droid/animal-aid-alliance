@@ -2,6 +2,7 @@ import { notFound, redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth/session";
 import { ClinicalGateBanner } from "@/components/ClinicalGateBanner";
+import { SignaturePad } from "@/components/SignaturePad";
 
 export const dynamic = "force-dynamic";
 
@@ -76,6 +77,11 @@ export default async function DischargePage({
 
           <section className="rounded-xl border border-neutral-200 bg-white p-5 shadow-sm sm:p-6">
             <h2 className="mb-4 font-semibold text-neutral-900">Owner acknowledgment</h2>
+            <p className="mb-4 rounded-md bg-amber-50 px-3 py-2 text-xs text-amber-800">
+              [UNVERIFIED — placeholder text, not reviewed by counsel] I acknowledge receipt of my
+              animal and the take-home instructions above, and that I understand the medications
+              and follow-up care described.
+            </p>
             <form action={`/api/appointments/${id}/discharge`} method="POST" className="space-y-4">
               <div>
                 <label className="mb-1 block text-xs font-medium text-neutral-600">
@@ -87,6 +93,12 @@ export default async function DischargePage({
                   required
                   className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm transition-colors duration-150 focus:border-brand-teal-bright focus:outline-none sm:w-80"
                 />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-medium text-neutral-600">
+                  Signature <span className="text-red-500">*</span>
+                </label>
+                <SignaturePad name="signatureDataUrl" required />
               </div>
               <button
                 type="submit"

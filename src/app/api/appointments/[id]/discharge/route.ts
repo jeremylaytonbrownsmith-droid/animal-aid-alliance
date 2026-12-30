@@ -8,7 +8,16 @@ import { logAction } from "@/lib/audit";
 
 const bodySchema = z.object({
   acknowledgedByName: z.string().trim().min(1, "Owner name is required to acknowledge discharge"),
+  signatureDataUrl: z
+    .string()
+    .trim()
+    .startsWith("data:image/png;base64,", "A drawn signature is required"),
 });
+
+// [UNVERIFIED] — placeholder acknowledgment text shown on the discharge
+// page, not reviewed by counsel. Bump this version string whenever the
+// wording changes (ConsentForm rows are immutable — CLAUDE.md hard rule 4).
+const DISCHARGE_ACKNOWLEDGMENT_CONSENT_VERSION = "discharge-acknowledgment-v1-unverified";
 
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   let user;
@@ -58,6 +67,17 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     prisma.appointment.update({
       where: { id },
       data: { status: "DISCHARGED", statusChangedAt: new Date() },
+    }),
+    prisma.consentForm.create({
+      data: {
+        ownerId: appointment.ownerId,
+        patientId: appointment.patientId,
+        formType: "DISCHARGE_ACKNOWLEDGMENT",
+        formVersion: DISCHARGE_ACKNOWLEDGMENT_CONSENT_VERSION,
+        signedAt: new Date(),
+        signedByName: parsed.data.acknowledgedByName,
+        documentUrl: parsed.data.signatureDataUrl,
+      },
     }),
   ]);
 

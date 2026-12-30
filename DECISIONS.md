@@ -140,18 +140,19 @@ Still open, blocked on verification or the client:
   ever used on a real prescription.
 - **E-forms/consent coverage is partial** (spec section 2) — a model
   audit found `ConsentForm` had a schema but zero signing UI anywhere.
-  Only `OWNER_REGISTRATION` is wired now (registration page, via the
-  new `SignaturePad`). The other seven `ConsentFormType` values aren't:
-  `MEDICAL_HISTORY`, `SURGICAL_ANESTHESIA_CONSENT`,
+  Three of eight `ConsentFormType` values are wired now, at the points
+  with the most real legal/safety weight: `OWNER_REGISTRATION`
+  (registration page), `SURGICAL_ANESTHESIA_CONSENT` (check-in, next to
+  the existing "Consent forms completed" checkbox), and
+  `DISCHARGE_ACKNOWLEDGMENT` (discharge, replacing the plain
+  `acknowledgedByName` text field with a real signature tied to the
+  same name). All three create a real `ConsentForm` row via the shared
+  `SignaturePad` component. The remaining five — `MEDICAL_HISTORY`,
   `VACCINATION_MICROCHIP_AUTHORIZATION`,
   `EMERGENCY_TREATMENT_AUTHORIZATION`, `FINANCIAL_AGREEMENT`,
-  `FINANCIAL_ASSISTANCE_ELIGIBILITY`, `DISCHARGE_ACKNOWLEDGMENT`. The
-  two with the most real legal/safety weight —
-  `SURGICAL_ANESTHESIA_CONSENT` before surgery and
-  `DISCHARGE_ACKNOWLEDGMENT` at discharge — are the natural next ones
-  to wire up with the same component. The on-screen consent wording
-  everywhere is `[UNVERIFIED]` placeholder text, not reviewed by
-  counsel — same caution as the tax logic rule.
+  `FINANCIAL_ASSISTANCE_ELIGIBILITY` — aren't wired to any UI yet. The
+  on-screen consent wording everywhere is `[UNVERIFIED]` placeholder
+  text, not reviewed by counsel — same caution as the tax logic rule.
 - **`PriorRecordUpload` has a schema but no UI at all** — a patient's
   prior veterinary records (e.g. an existing rabies certificate from
   another clinic) can't actually be attached anywhere in the app. No

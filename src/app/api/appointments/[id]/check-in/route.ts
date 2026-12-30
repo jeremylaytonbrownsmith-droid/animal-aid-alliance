@@ -17,7 +17,18 @@ const checkInSchema = z.object({
   belongingsNotes: z.string().optional(),
   paymentStatus: z.string().optional(),
   currentMedicationsNotes: z.string().optional(),
+
+  consentSignedByName: z.string().trim().min(1, "A signature name is required"),
+  consentSignatureDataUrl: z
+    .string()
+    .trim()
+    .startsWith("data:image/png;base64,", "A drawn signature is required"),
 });
+
+// [UNVERIFIED] — placeholder consent text shown on /checkin, not
+// reviewed by counsel. Bump this version string whenever the wording
+// changes (ConsentForm rows are immutable — CLAUDE.md hard rule 4).
+const SURGICAL_ANESTHESIA_CONSENT_VERSION = "surgical-anesthesia-consent-v1-unverified";
 
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   let user;
@@ -68,6 +79,17 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     prisma.appointment.update({
       where: { id },
       data: { status: "CHECKED_IN", statusChangedAt: new Date() },
+    }),
+    prisma.consentForm.create({
+      data: {
+        ownerId: appointment.ownerId,
+        patientId: appointment.patientId,
+        formType: "SURGICAL_ANESTHESIA_CONSENT",
+        formVersion: SURGICAL_ANESTHESIA_CONSENT_VERSION,
+        signedAt: new Date(),
+        signedByName: data.consentSignedByName,
+        documentUrl: data.consentSignatureDataUrl,
+      },
     }),
   ]);
 

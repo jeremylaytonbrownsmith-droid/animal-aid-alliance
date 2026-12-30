@@ -133,14 +133,18 @@ environment variables, or secrets between them.
   separately from the vaccine's own medical booster schedule. See
   DECISIONS.md for what's sourced vs. still unconfirmed.
 - Touch/mouse signature capture (`src/components/SignaturePad.tsx`,
-  Pointer Events — works on iPad, phone, and desktop) wired into
-  registration as a real `ConsentForm` record, not just a checkbox.
-  Only the `OWNER_REGISTRATION` form type is wired so far; the other
-  seven `ConsentFormType` values (most notably
-  `SURGICAL_ANESTHESIA_CONSENT` and `DISCHARGE_ACKNOWLEDGMENT`) have no
-  signing UI yet, and the on-screen consent text is placeholder,
-  `[UNVERIFIED]` legal language pending real wording from the client —
-  same caution as the tax logic rule at the top of this file.
+  Pointer Events — works on iPad, phone, and desktop) wired into real
+  `ConsentForm` records, not just checkboxes, at the three points with
+  the most legal/safety weight: registration (`OWNER_REGISTRATION`),
+  check-in (`SURGICAL_ANESTHESIA_CONSENT`, alongside the existing
+  "Consent forms completed" checkbox), and discharge
+  (`DISCHARGE_ACKNOWLEDGMENT`). The remaining five `ConsentFormType`
+  values (`MEDICAL_HISTORY`, `VACCINATION_MICROCHIP_AUTHORIZATION`,
+  `EMERGENCY_TREATMENT_AUTHORIZATION`, `FINANCIAL_AGREEMENT`,
+  `FINANCIAL_ASSISTANCE_ELIGIBILITY`) have no signing UI yet. All the
+  on-screen consent text is placeholder, `[UNVERIFIED]` legal language
+  pending real wording from the client — same caution as the tax logic
+  rule at the top of this file.
 - A scannable Code128 barcode on the cage card
   (`src/components/Barcode.tsx`, via `jsbarcode`), encoding the
   appointment ID — any standard USB/Bluetooth scanner reads it as

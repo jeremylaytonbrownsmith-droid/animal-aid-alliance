@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth/session";
+import { SignaturePad } from "@/components/SignaturePad";
 
 export const dynamic = "force-dynamic";
 
@@ -66,6 +67,36 @@ export default async function CheckInPage({
                 <Check label="Prior records reviewed" name="priorRecordReviewed" />
                 <Check label="Existing microchip scanned" name="existingMicrochipScanned" />
               </div>
+
+              <div className="rounded-lg border border-neutral-200 bg-brand-slate-tint/30 p-4">
+                <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-neutral-500">
+                  Surgical &amp; anesthesia consent
+                </p>
+                <p className="mb-3 rounded-md bg-amber-50 px-3 py-2 text-xs text-amber-800">
+                  [UNVERIFIED — placeholder text, not reviewed by counsel] I authorize Animal Aid
+                  Alliance to perform the surgical and anesthesia procedures discussed for my
+                  animal, and understand that anesthesia and surgery carry inherent risk.
+                </p>
+                <div className="mb-3">
+                  <label className="mb-1 block text-xs font-medium text-neutral-600">
+                    Signed by (full name) <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    name="consentSignedByName"
+                    type="text"
+                    defaultValue={`${appt.owner.firstName} ${appt.owner.lastName}`}
+                    required
+                    className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm transition-colors duration-150 focus:border-brand-teal-bright focus:outline-none sm:w-80"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-neutral-600">
+                    Signature <span className="text-red-500">*</span>
+                  </label>
+                  <SignaturePad name="consentSignatureDataUrl" required />
+                </div>
+              </div>
+
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <Field label="Measured weight (lb)" name="measuredWeightLb" type="number" />
                 <Field label="Existing microchip #" name="existingMicrochipNumber" />
