@@ -2,7 +2,7 @@ import { notFound, redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth/session";
 import { calculateAge, formatAge } from "@/lib/patients/age";
-import { PrintButton } from "../PrintButton";
+import { PrintButton } from "@/components/PrintButton";
 
 export const dynamic = "force-dynamic";
 
@@ -39,7 +39,7 @@ export default async function CageCardPage({ params }: { params: Promise<{ id: s
   return (
     <main className="mx-auto max-w-md px-4 py-8 sm:px-8 sm:py-12 print:max-w-none print:p-0">
       <div className="mb-4 flex justify-end print:hidden">
-        <PrintButton />
+        <PrintButton label="Print cage card" />
       </div>
 
       <div className="rounded-xl border-2 border-brand-teal bg-white p-6 shadow-sm print:border print:shadow-none">

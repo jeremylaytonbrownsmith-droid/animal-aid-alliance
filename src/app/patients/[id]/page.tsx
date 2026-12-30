@@ -164,6 +164,11 @@ export default async function PatientRecordPage({ params }: { params: Promise<{ 
                   </span>
                 )}
                 <span className="ml-2 text-xs text-neutral-400">{new Date(rx.createdAt).toLocaleDateString()}</span>
+                {rx.isTakeHome && (
+                  <Link href={`/rx-label/${rx.id}`} className="ml-2 text-xs font-medium text-brand-teal hover:underline">
+                    Print label
+                  </Link>
+                )}
               </li>
             ))}
           </ul>

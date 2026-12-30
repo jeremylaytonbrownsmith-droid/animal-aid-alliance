@@ -12,6 +12,7 @@ async function main() {
       name: "Main Clinic",
       city: "Durham",
       state: "NC",
+      phone: "[UNVERIFIED — set real clinic phone]",
     },
   });
 

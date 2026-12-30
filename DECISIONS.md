@@ -54,6 +54,12 @@ Still open, blocked on verification or the client:
   captures. Needed before Stage 4 (clinical records) in particular.
 - **Clinic fee** — spec says "$15 per owner animal, configurable." Confirm
   current fee and any per-location variation before building financials.
+- **Clinic phone number** — `ClinicLocation.phone` is seeded with a
+  literal `[UNVERIFIED — set real clinic phone]` placeholder. It now
+  prints on the take-home medication label (`/rx-label/[id]`), which an
+  owner actually takes home — unlike most `[UNVERIFIED]` items, this one
+  is client-facing. Must be set to the real number before the label is
+  ever used on a real prescription.
 
 ## UI/UX reference from real competitor products (ClinicHQ, IDEXX Neo)
 

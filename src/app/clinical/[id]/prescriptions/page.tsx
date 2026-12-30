@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth/session";
@@ -73,19 +74,28 @@ export default async function PrescriptionsPage({
                       </span>
                     )}
                   </span>
-                  {rx.isTakeHome &&
-                    (rx.dispensedAt ? (
-                      <span className="text-xs text-neutral-400">Dispensed</span>
-                    ) : (
-                      <form action={`/api/prescriptions/${rx.id}/dispense`} method="POST">
-                        <button
-                          type="submit"
-                          className="rounded-md border border-brand-teal-bright px-3 py-1 text-xs font-medium text-brand-teal transition-colors duration-150 hover:bg-brand-slate-tint"
-                        >
-                          Mark dispensed
-                        </button>
-                      </form>
-                    ))}
+                  {rx.isTakeHome && (
+                    <span className="flex items-center gap-2">
+                      <Link
+                        href={`/rx-label/${rx.id}`}
+                        className="rounded-md border border-neutral-300 px-3 py-1 text-xs font-medium text-neutral-600 transition-colors duration-150 hover:bg-neutral-100"
+                      >
+                        Print label
+                      </Link>
+                      {rx.dispensedAt ? (
+                        <span className="text-xs text-neutral-400">Dispensed</span>
+                      ) : (
+                        <form action={`/api/prescriptions/${rx.id}/dispense`} method="POST">
+                          <button
+                            type="submit"
+                            className="rounded-md border border-brand-teal-bright px-3 py-1 text-xs font-medium text-brand-teal transition-colors duration-150 hover:bg-brand-slate-tint"
+                          >
+                            Mark dispensed
+                          </button>
+                        </form>
+                      )}
+                    </span>
+                  )}
                 </li>
               ))}
             </ul>

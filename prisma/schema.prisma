@@ -72,6 +72,7 @@ model ClinicLocation {
   city    String?
   state   String?
   zip     String?
+  phone   String?
   active  Boolean @default(true)
 
   appointments   Appointment[]
