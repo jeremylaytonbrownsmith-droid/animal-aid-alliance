@@ -114,6 +114,12 @@ export function BoardRow({
         >
           Billing
         </Link>
+        <Link
+          href={`/cage-card/${appointmentId}`}
+          className="rounded-md border border-neutral-300 px-2 py-1 text-xs font-medium text-neutral-600 transition-colors duration-150 hover:bg-neutral-100"
+        >
+          Cage card
+        </Link>
         {(CLINICAL_ROUTES[status] ?? []).map((route) => (
           <Link
             key={route.path}

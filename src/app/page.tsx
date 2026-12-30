@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth/session";
@@ -39,9 +40,9 @@ export default async function DashboardPage() {
   ]);
 
   const stats = [
-    { label: "Owners", value: ownerCount },
-    { label: "Patients", value: patientCount },
-    { label: "Today's appointments", value: todaysAppointments.length },
+    { label: "Owners", value: ownerCount, href: "/owners" },
+    { label: "Patients", value: patientCount, href: "/owners" },
+    { label: "Today's appointments", value: todaysAppointments.length, href: "/reports" },
   ];
 
   return (
@@ -51,13 +52,14 @@ export default async function DashboardPage() {
 
       <div className="mt-6 grid grid-cols-1 gap-4 sm:mt-8 sm:grid-cols-3">
         {stats.map((stat) => (
-          <div
+          <Link
             key={stat.label}
-            className="rounded-xl border border-neutral-200 bg-white p-6 text-center shadow-sm transition-shadow duration-200 hover:shadow-md"
+            href={stat.href}
+            className="rounded-xl border border-neutral-200 bg-white p-6 text-center shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
           >
             <p className="text-3xl font-bold text-brand-pink">{stat.value}</p>
             <p className="mt-1 text-xs uppercase tracking-wide text-neutral-500">{stat.label}</p>
-          </div>
+          </Link>
         ))}
       </div>
 
@@ -78,7 +80,11 @@ export default async function DashboardPage() {
             <tbody className="divide-y divide-neutral-100">
               {todaysAppointments.map((appt) => (
                 <tr key={appt.id} className="transition-colors duration-150 hover:bg-brand-slate-tint/40">
-                  <td className="px-4 py-3 font-medium text-neutral-900 sm:px-6">{appt.patient.name}</td>
+                  <td className="px-4 py-3 font-medium text-neutral-900 sm:px-6">
+                    <Link href={`/patients/${appt.patient.id}`} className="hover:text-brand-teal hover:underline">
+                      {appt.patient.name}
+                    </Link>
+                  </td>
                   <td className="px-4 py-3 text-neutral-600 sm:px-6">
                     {appt.owner.firstName} {appt.owner.lastName}
                   </td>

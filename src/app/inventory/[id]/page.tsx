@@ -132,7 +132,12 @@ export default async function InventoryItemPage({
       </section>
 
       <section className="mt-6 rounded-xl border border-neutral-200 bg-white p-5 shadow-sm sm:p-6">
-        <h2 className="mb-4 font-semibold text-neutral-900">History</h2>
+        <div className="mb-4 flex items-center justify-between">
+          <h2 className="font-semibold text-neutral-900">History</h2>
+          <a href={`/api/inventory/${id}/export`} className="text-xs font-medium text-brand-teal hover:underline">
+            Export CSV
+          </a>
+        </div>
         {item.transactions.length === 0 ? (
           <p className="text-sm text-neutral-500">No transactions recorded yet.</p>
         ) : (

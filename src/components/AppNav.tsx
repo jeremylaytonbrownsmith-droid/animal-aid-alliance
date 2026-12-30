@@ -8,10 +8,12 @@ import { usePathname } from "next/navigation";
 const LINKS = [
   { href: "/", label: "Dashboard" },
   { href: "/register", label: "Register" },
+  { href: "/owners", label: "Owners" },
   { href: "/schedule", label: "Schedule" },
   { href: "/checkin", label: "Check-in" },
   { href: "/board", label: "Live board" },
   { href: "/inventory", label: "Inventory" },
+  { href: "/payments", label: "Payments" },
   { href: "/reports", label: "Reports" },
 ];
 
@@ -20,7 +22,7 @@ export function AppNav({ userName }: { userName: string }) {
   const pathname = usePathname();
 
   return (
-    <header className="sticky top-0 z-50 border-b border-neutral-200 bg-white/90 backdrop-blur supports-[backdrop-filter]:bg-white/70">
+    <header className="sticky top-0 z-50 border-b border-neutral-200 bg-white/90 backdrop-blur supports-[backdrop-filter]:bg-white/70 print:hidden">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-8">
         <Link href="/" className="flex shrink-0 items-center gap-2.5" onClick={() => setOpen(false)}>
           <Image

@@ -5,6 +5,12 @@ import { requireUser } from "@/lib/auth/session";
 import { logAction } from "@/lib/audit";
 import { checkAppointmentCapacity } from "@/lib/scheduling/capacity";
 import { DEFAULT_DAILY_CAPACITY_PER_CATEGORY } from "@/lib/scheduling/capacity-config";
+import { ConsoleNotificationSender } from "@/lib/notifications/adapter";
+import { composeAppointmentConfirmation } from "@/lib/notifications/messages";
+
+// No real email/SMS vendor is chosen yet (DECISIONS.md) — this logs to
+// the server console instead of actually reaching the owner.
+const notificationSender = new ConsoleNotificationSender();
 
 const lineItemSchema = z.object({
   kind: z.enum(["service", "package"]),
@@ -111,6 +117,33 @@ export async function POST(request: Request) {
     targetId: appointment.id,
     after: { patientId: input.patientId, scheduledDate: input.scheduledDate },
   });
+
+  // Best-effort: a notification failure should never fail the booking
+  // itself. Only sent when the owner actually consented to be contacted
+  // (CLAUDE.md/spec section 3) and has a destination on file.
+  const [owner, patient] = await Promise.all([
+    prisma.owner.findUnique({ where: { id: input.ownerId } }),
+    prisma.patient.findUnique({ where: { id: input.patientId } }),
+  ]);
+  if (owner?.communicationConsent && (owner.email || owner.primaryPhone) && patient) {
+    try {
+      const message = composeAppointmentConfirmation({
+        ownerFirstName: owner.firstName,
+        patientName: patient.name,
+        appointmentType: input.appointmentType,
+        scheduledDate,
+      });
+      await notificationSender.send({ to: { email: owner.email, phone: owner.primaryPhone }, ...message });
+      await logAction({
+        actorId: user.id,
+        action: "APPOINTMENT_CONFIRMATION_SENT",
+        targetType: "Appointment",
+        targetId: appointment.id,
+      });
+    } catch {
+      // Notification delivery is not load-bearing for the booking.
+    }
+  }
 
   return NextResponse.json({ appointmentId: appointment.id });
 }

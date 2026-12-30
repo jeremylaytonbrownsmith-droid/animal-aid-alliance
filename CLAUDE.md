@@ -54,11 +54,13 @@ environment variables, or secrets between them.
    `src/lib/auth/permissions.ts`.)*
 5. **Operations** — inventory (incl. controlled substances), clinic
    financials/cost-per-surgery, reporting, integrations (Jotform, AKC
-   Reunite, Square/Stripe, DYMO/Zebra, email/SMS). *(In progress —
-   payments, inventory/controlled-substance tracking, and the daily
-   operations report (`/reports`) are done; see "What exists today" and
-   DECISIONS.md for the cost-per-surgery gap and integrations still not
-   started.)*
+   Reunite, Square/Stripe, DYMO/Zebra, email/SMS). *(As far as it can go
+   without the client — payments, inventory/controlled-substance
+   tracking, the daily operations report, an owner/patient directory
+   with a full lifetime record view, CSV export across every admin
+   table, a printable cage card, and a notification adapter (console-
+   logging until a vendor is chosen) are all done. What's left needs
+   the client, not more engineering: see "What's left, and why" below.)*
 
 ## What exists today (through Stage 5, in progress)
 
@@ -100,6 +102,48 @@ environment variables, or secrets between them.
   (Jotform, AKC Reunite, DYMO/Zebra, accounting software) aren't chosen
   or built yet — `src/lib/payments/adapter.ts` is the interface a real
   processor will implement, with a fake implementation for now.
+- An owner/patient directory (`/owners`, `/owners/[id]`) and a unified
+  lifetime patient record (`/patients/[id]`) — spec section 4's "the
+  patient record is permanent and additive" had no browsable view
+  before this; now every appointment, vaccination, prescription, and
+  complication for a patient is in one place, linked from the
+  dashboard, the board, and the owner directory.
+- CSV export (hard rule 5) now covers every admin table: owners,
+  patients, payments, inventory items, and a single item's full
+  transaction history — not just the reports page.
+- A printable cage card (`/cage-card/[id]`, spec section 7) — breed/
+  age/weight/color, owner, service list, and a hand-checked staff
+  checklist, linked from the board.
+- A notification adapter (`src/lib/notifications/adapter.ts`) for
+  booking confirmations — logs to the server console until a real
+  email/SMS vendor is chosen, same pattern as payments. Only fires when
+  the owner has actually consented to contact.
+
+## What's left, and why
+
+Everything below is blocked on the client, not on more engineering —
+they need a decision, an account, or a sign-off this team can't make
+for them:
+
+- **Clinical review** (hard rule 6): Dr. Daube or Dr. Boggs reviewing
+  the anesthesia/surgical/rabies workflows before any real patient
+  touches them. Nothing here goes live without it.
+- **Legal verification** (hard rule 7): NC rabies certificate format
+  and controlled-substance recordkeeping requirements — both still
+  `[UNVERIFIED]`, deliberately not guessed at.
+- **Payment processor**: Square or Stripe (spec section 24), not
+  chosen. `src/lib/payments/adapter.ts` is ready for whichever it is.
+- **Integrations needing a vendor account**: Jotform, AKC Reunite,
+  DYMO/Zebra label printing, accounting software — none evaluated or
+  connected yet (DECISIONS.md has the questions to ask each vendor).
+- **Clinic fee and a few free-text fields**: the $15/animal fee,
+  `preferredCommunication`'s exact value set, `ownershipStatus`'s exact
+  set — all noted `[UNVERIFIED]` pending Julie's confirmation.
+- **Cost-per-surgery**: not an external blocker, but a real data gap —
+  anesthesia drug entries and prescription quantities aren't
+  structured enough to compute a reliable per-surgery cost yet (see
+  DECISIONS.md). Needs a product decision (is an estimate good enough,
+  or is the schema change worth it) before building it either way.
 
 ## Visual direction
 

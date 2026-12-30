@@ -43,12 +43,20 @@ export default async function InventoryPage() {
     <main className="mx-auto max-w-5xl px-4 py-8 sm:px-8 sm:py-12">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-xl font-bold text-brand-teal sm:text-2xl">Inventory</h1>
-        <Link
-          href="/inventory/new"
-          className="rounded-md bg-brand-pink px-4 py-2 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-brand-pink-dark hover:shadow-md active:translate-y-0"
-        >
-          Add item
-        </Link>
+        <div className="flex gap-2">
+          <a
+            href="/api/inventory/export"
+            className="rounded-md border border-brand-pink px-4 py-2 text-sm font-semibold text-brand-pink shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-brand-pink/10 active:translate-y-0"
+          >
+            Export CSV
+          </a>
+          <Link
+            href="/inventory/new"
+            className="rounded-md bg-brand-pink px-4 py-2 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-brand-pink-dark hover:shadow-md active:translate-y-0"
+          >
+            Add item
+          </Link>
+        </div>
       </div>
 
       <section className="mt-6">
