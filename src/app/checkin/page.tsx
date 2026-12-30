@@ -28,7 +28,7 @@ export default async function CheckInPage({
   });
 
   return (
-    <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
+    <main className="mx-auto max-w-5xl px-4 py-8 sm:px-8 sm:py-12">
       <h1 className="text-xl font-bold text-brand-teal sm:text-2xl">Check-in</h1>
       <p className="mt-1 text-sm text-neutral-500">Spec section 7 — today&rsquo;s scheduled arrivals.</p>
 

@@ -11,7 +11,7 @@ export default async function RegisterPage({
   const { error } = await searchParams;
 
   return (
-    <main className="mx-auto max-w-2xl px-4 py-8 sm:px-6 sm:py-12">
+    <main className="mx-auto max-w-4xl px-4 py-8 sm:px-8 sm:py-12">
       <h1 className="text-xl font-bold text-brand-teal sm:text-2xl">New registration</h1>
       <p className="mt-1 text-sm text-neutral-500">Owner and patient information — spec sections 3 &amp; 4.</p>
 
@@ -24,12 +24,12 @@ export default async function RegisterPage({
       <form action="/api/registrations" method="POST" className="mt-6 space-y-6">
         <section className="rounded-xl border border-neutral-200 bg-white p-5 shadow-sm transition-shadow duration-200 sm:p-6 hover:shadow-md">
           <h2 className="mb-4 font-semibold text-neutral-900">Owner</h2>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <Field label="First name" name="firstName" required />
             <Field label="Last name" name="lastName" required />
             <Field label="Primary phone" name="primaryPhone" type="tel" />
             <Field label="Email" name="email" type="email" />
-            <Field label="Street" name="street" className="sm:col-span-2" />
+            <Field label="Street" name="street" className="sm:col-span-2 lg:col-span-3" />
             <Field label="City" name="city" />
             <Field label="State" name="state" />
             <Field label="ZIP" name="zip" />
@@ -42,7 +42,7 @@ export default async function RegisterPage({
 
         <section className="rounded-xl border border-neutral-200 bg-white p-5 shadow-sm transition-shadow duration-200 sm:p-6 hover:shadow-md">
           <h2 className="mb-4 font-semibold text-neutral-900">Patient</h2>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <Field label="Pet name" name="patientName" required />
             <div>
               <label className="mb-1 block text-xs font-medium text-neutral-600">
@@ -62,7 +62,7 @@ export default async function RegisterPage({
             <Field label="Color" name="color" />
             <Field label="Sex" name="sex" />
             <Field label="Weight (lb)" name="weightLb" type="number" />
-            <Field label="Microchip number" name="microchipNumber" className="sm:col-span-2" />
+            <Field label="Microchip number" name="microchipNumber" className="sm:col-span-2 lg:col-span-1" />
           </div>
         </section>
 

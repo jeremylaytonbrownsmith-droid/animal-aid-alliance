@@ -19,14 +19,14 @@ export function AppNav({ userName }: { userName: string }) {
 
   return (
     <header className="sticky top-0 z-50 border-b border-neutral-200 bg-white/90 backdrop-blur supports-[backdrop-filter]:bg-white/70">
-      <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
-        <Link href="/" className="flex shrink-0 items-center gap-2" onClick={() => setOpen(false)}>
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-8">
+        <Link href="/" className="flex shrink-0 items-center gap-2.5" onClick={() => setOpen(false)}>
           <Image
             src="/brand/logo.png"
             alt="Animal Aid Alliance"
-            width={40}
-            height={40}
-            className="h-9 w-9 transition-transform duration-200 hover:scale-105"
+            width={48}
+            height={48}
+            className="h-12 w-12 transition-transform duration-200 hover:scale-105"
           />
           <span className="hidden text-sm font-bold tracking-tight text-brand-teal sm:inline">
             Animal Aid Alliance

@@ -131,7 +131,7 @@ export function BookingForm({
 
       <section className="rounded-xl border border-neutral-200 bg-white p-5 shadow-sm transition-shadow duration-200 sm:p-6 hover:shadow-md">
         <h2 className="mb-4 font-semibold text-neutral-900">Appointment</h2>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div>
             <label className="mb-1 block text-xs font-medium text-neutral-600">Patient</label>
             <select

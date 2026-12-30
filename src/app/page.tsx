@@ -45,7 +45,7 @@ export default async function DashboardPage() {
   ];
 
   return (
-    <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
+    <main className="mx-auto max-w-7xl px-4 py-8 sm:px-8 sm:py-12">
       <h1 className="text-2xl font-bold text-brand-teal sm:text-3xl">Animal Aid Alliance</h1>
       <p className="mt-1 text-sm text-neutral-500">Spay &amp; neuter clinic EMR</p>
 
