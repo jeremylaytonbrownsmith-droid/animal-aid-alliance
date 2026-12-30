@@ -37,3 +37,48 @@ Still open, blocked on verification or the client:
   captures. Needed before Stage 4 (clinical records) in particular.
 - **Clinic fee** — spec says "$15 per owner animal, configurable." Confirm
   current fee and any per-location variation before building financials.
+
+## UI/UX reference from real competitor products (ClinicHQ, IDEXX Neo)
+
+ClinicHQ is the closer model for this build than ezyVet or IDEXX Neo —
+it's built specifically for HQHVSN clinics, and its screens map almost
+exactly onto the spec's own sections. Concrete patterns worth adopting:
+
+- **Button-based rapid entry** for exam/vitals (WNL/Abnormal, NRM/
+  Abnormal/Could Not Exam) instead of free-text fields — much faster for
+  high-volume same-day data entry than typing.
+- **Patient-flow grid with inline per-patient drug-dose columns** —
+  weight-based doses shown directly in the day's patient list, not
+  buried in a separate record per animal.
+- **Daily summary counts** (Pending/Declined/Deaths/Successful
+  Surgeries/Wellness/Rechecks/Total) — matches spec section 21's
+  reporting almost verbatim, good lightweight pattern to replicate.
+- **Cage card template** — a real, reusable layout (breed/age/weight/
+  color/date, patient name, owner name, service list, Dr. Exam/Pre-med/
+  Nutrical/Snack/Sx checkboxes) for spec section 7's print requirement.
+- **Curbside/text-based check-in and e-signature consent** — signed
+  ahead of time by email, or curbside on a tablet if not, with a
+  multi-step "Fill Required Fields → Sign → Summary" flow.
+- **⚠️ Schema gap found**: ClinicHQ lets staff predefine **service
+  packages** at booking (e.g. a "Puppy Package" bundling Bordetella +
+  DA2PP + Rabies + Flea Treatment at one price) alongside à la carte
+  services, with the itemized total shown live. Stage 1's schema has no
+  `Service`/`ServicePackage` concept yet — needed before Stage 2's
+  registration/scheduling UI, since pricing and the eventual itemized
+  receipt both depend on it.
+- **E-payment requests and deposits** — a button sends the client a
+  payment link by email from the check-in queue; booking also offers an
+  optional small deposit to expedite check-in. Relevant to spec sections
+  20 and 24 (Square/Stripe).
+- **Age captured as Years + Months dropdowns at booking**, not a literal
+  birth date — worth matching this UX in Stage 2 even though the schema
+  stores `birthDateActual`/`birthDateEstimated` (back-calculate from the
+  years/months the owner enters, rather than asking them for a date they
+  likely don't know exactly).
+- **⚠️ Legal lead, not a copy source**: a real NC clinic's consent form
+  (shown in these screenshots) cites "the State of North Carolina under
+  GS 90-187.7(a)" for animal retention/release terms. That's a real
+  statute worth researching for the "verify NC requirements" item above
+  — but the form's actual wording is someone else's clinic's copyrighted
+  legal text, not something to copy into AAA's app. AAA's own consent
+  forms still need the client's attorney, same as CLAUDE.md already says.
