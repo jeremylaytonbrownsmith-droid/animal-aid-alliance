@@ -129,6 +129,7 @@ export default async function SurgeryPage({
                 <option value="UNEVENTFUL">Uneventful</option>
                 <option value="COMPLICATED">Complicated</option>
                 <option value="ABORTED">Aborted</option>
+                <option value="DECEASED">Patient died during or as a result of this procedure</option>
               </select>
             </div>
             <TextAreaField label="Post-op orders" name="postOpOrders" />

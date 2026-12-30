@@ -99,3 +99,42 @@ exactly onto the spec's own sections. Concrete patterns worth adopting:
   — but the form's actual wording is someone else's clinic's copyrighted
   legal text, not something to copy into AAA's app. AAA's own consent
   forms still need the client's attorney, same as CLAUDE.md already says.
+
+## UI/UX reference: the daily operations report (`/reports`)
+
+At the user's request, looked at a real, already-shipped admin
+dashboard (the GetMatchReady/NCYSA Learn education platform, a
+different client's project — only the *pattern*, never its code,
+brand, or data crossed over, same as CLAUDE.md's "never share code...
+between them" applies to any other project, not just the two Second
+Chance apps) for what a genuinely professional operations dashboard
+looks like, since it's been refined against real user feedback over
+many iterations (documented in that repo's own CLAUDE.md, including
+two dashboard bugs its own client caught and had fixed). Adopted,
+adapted to AAA's existing Tailwind conventions and teal/pink brand
+rather than copied wholesale:
+- KPI tiles with a colored left accent, a big number, a short caption,
+  and a hover lift — not a plain stat list.
+- Tiles are click-to-filter buttons over the records table below them,
+  not static summaries — clicking "Deaths" or "Declined" shows exactly
+  those appointments.
+- Keep the tile count a multiple of the responsive grid's column
+  counts (AAA's report uses 4 columns → 2 → 1, 8 tiles) so the layout
+  never wraps into an orphaned row.
+- A real "Export CSV" button on the table, not left as a future
+  to-do — the first implementation of hard rule 5 ("every table is
+  exportable to CSV") in this app; the rest of the admin UI's tables
+  (owners, patients, payments, inventory) still need this applied.
+Left out on purpose: the source dashboard's 14-day trend sparklines
+and week-over-week badges. Those suit a slow-moving metric like course
+enrollment; AAA's report is a same-day operational summary (spec
+section 21), so a trend view would be answering a question nobody
+asked yet. Worth adding later as a separate "weekly trends" view if
+the client wants one — don't bolt it onto this page.
+
+Report category definitions (`src/lib/reporting/daily-summary.ts`)
+are this team's own interpretation of spec section 21's category
+names (Pending/Declined/Deaths/Successful Surgeries/Wellness/
+Rechecks/Total) — the written spec names the categories but not their
+exact boundary rules. Confirm with the client if the counts don't
+match what they expect in practice.

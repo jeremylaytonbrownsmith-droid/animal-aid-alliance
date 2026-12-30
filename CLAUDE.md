@@ -55,9 +55,10 @@ environment variables, or secrets between them.
 5. **Operations** — inventory (incl. controlled substances), clinic
    financials/cost-per-surgery, reporting, integrations (Jotform, AKC
    Reunite, Square/Stripe, DYMO/Zebra, email/SMS). *(In progress —
-   payments and inventory/controlled-substance tracking done; see
-   "What exists today" and DECISIONS.md for the cost-per-surgery gap and
-   integrations still not started.)*
+   payments, inventory/controlled-substance tracking, and the daily
+   operations report (`/reports`) are done; see "What exists today" and
+   DECISIONS.md for the cost-per-surgery gap and integrations still not
+   started.)*
 
 ## What exists today (through Stage 5, in progress)
 
@@ -77,7 +78,10 @@ environment variables, or secrets between them.
   workflow board → every Stage 4 clinical page (gated per hard rule 6)
   → billing (`/billing/[id]`) → inventory (`/inventory`), including
   controlled-substance waste logging with a required witness
-  [UNVERIFIED — see DECISIONS.md].
+  [UNVERIFIED — see DECISIONS.md] → a daily operations report
+  (`/reports`, spec section 21) with click-to-filter KPI tiles and a
+  CSV export — the pattern is adapted from a real, battle-tested admin
+  dashboard at the user's request; see DECISIONS.md.
 - Pure, tested logic: `calculateAge`/`formatAge`, `checkAppointmentCapacity`,
   `calculateDose`, `canTransition`/`getAllowedNextStatuses`,
   `calculateAppointmentBalance`, `parseDollarsToCents`.

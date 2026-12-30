@@ -12,6 +12,7 @@ const LINKS = [
   { href: "/checkin", label: "Check-in" },
   { href: "/board", label: "Live board" },
   { href: "/inventory", label: "Inventory" },
+  { href: "/reports", label: "Reports" },
 ];
 
 export function AppNav({ userName }: { userName: string }) {
