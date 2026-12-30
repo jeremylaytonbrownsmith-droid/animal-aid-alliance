@@ -43,6 +43,20 @@ model AppUser {
   assignedAppointments Appointment[] @relation("AssignedVeterinarian")
   auditEntries         AuditLog[]
 
+  examsAsVeterinarian         PreOpExam[]           @relation("ExamVeterinarian")
+  anesthesiaRecordsPrescribed AnesthesiaRecord[]    @relation("PrescribingVeterinarian")
+  anesthesiaDrugsAdministered AnesthesiaDrugEntry[] @relation("AdministeringStaff")
+  anesthesiaDrugsVerified     AnesthesiaDrugEntry[] @relation("VerifyingStaff")
+  surgeriesAsSurgeon          SurgicalRecord[]      @relation("Surgeon")
+  surgeriesAsAssistant        SurgicalRecord[]      @relation("SurgicalAssistant")
+  vaccinesAdministered        VaccinationRecord[]   @relation("AdministeringVaccineStaff")
+  vaccinesSupervised          VaccinationRecord[]   @relation("SupervisingVaccineVet")
+  microchipsImplanted         MicrochipRecord[]     @relation("MicrochipStaff")
+  prescriptionsWritten        Prescription[]        @relation("PrescribingVet")
+  prescriptionsDispensed      Prescription[]        @relation("DispensingStaff")
+  recoveryRecordsStaffed      RecoveryRecord[]      @relation("RecoveryStaff")
+  recoveryRecordsCleared      RecoveryRecord[]      @relation("ClearingStaff")
+
   @@map("app_users")
 }
 
@@ -62,7 +76,7 @@ model ClinicLocation {
 
 // Spec section 3. One owner may have multiple patients.
 model Owner {
-  id      String  @id @default(cuid())
+  id String @id @default(cuid())
 
   firstName String
   lastName  String
@@ -73,18 +87,18 @@ model Owner {
   zip    String?
   county String?
 
-  primaryPhone   String?
-  secondaryPhone String?
-  email          String?
+  primaryPhone           String?
+  secondaryPhone         String?
+  email                  String?
   preferredCommunication String? // "phone" | "email" | "text" — free text for now, pending her confirmation of the exact set
 
   emergencyContactName  String?
   emergencyContactPhone String?
 
-  referralSource            String?
+  referralSource             String?
   financialAssistanceProgram String?
-  communicationConsent      Boolean @default(false)
-  notes                     String? @db.Text
+  communicationConsent       Boolean @default(false)
+  notes                      String? @db.Text
 
   voidedAt     DateTime?
   voidedReason String?
@@ -138,29 +152,33 @@ model Patient {
   photoUrl        String?
   ownershipStatus String? // e.g. "owned", "stray", "community cat" — confirm exact set with client
 
-  medicalAlerts     String? @db.Text
-  allergyAlerts     String? @db.Text
-  behavioralAlerts  String? @db.Text
+  medicalAlerts    String? @db.Text
+  allergyAlerts    String? @db.Text
+  behavioralAlerts String? @db.Text
 
   voidedAt     DateTime?
   voidedReason String?
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
 
-  appointments Appointment[]
-  consentForms ConsentForm[]
-  priorRecords PriorRecordUpload[]
+  appointments          Appointment[]
+  consentForms          ConsentForm[]
+  priorRecords          PriorRecordUpload[]
+  vaccinationRecords    VaccinationRecord[]
+  microchipRecords      MicrochipRecord[]
+  prescriptions         Prescription[]
+  complicationFollowUps ComplicationFollowUp[]
 
   @@map("patients")
 }
 
 // Spec section 4: "Upload prior records as PDFs, images or documents."
 model PriorRecordUpload {
-  id        String   @id @default(cuid())
-  patientId String
-  patient   Patient  @relation(fields: [patientId], references: [id])
-  fileUrl   String
-  fileName  String
+  id         String   @id @default(cuid())
+  patientId  String
+  patient    Patient  @relation(fields: [patientId], references: [id])
+  fileUrl    String
+  fileName   String
   uploadedAt DateTime @default(now())
 
   @@map("prior_record_uploads")
@@ -172,6 +190,64 @@ enum AppointmentType {
   VACCINE
   MICROCHIP
   RECHECK
+}
+
+// Spec section 20/26: "predefining services that each patient will be
+// getting for the day" — found while reviewing ClinicHQ's booking flow,
+// not in the original written spec, but necessary for pricing/receipts.
+model Service {
+  id         String  @id @default(cuid())
+  name       String
+  priceCents Int
+  active     Boolean @default(true)
+
+  packageItems        ServicePackageItem[]
+  appointmentServices AppointmentService[]
+
+  @@map("services")
+}
+
+// A bundle of services at one price (e.g. a "Puppy Package"), distinct
+// from booking several services à la carte.
+model ServicePackage {
+  id         String  @id @default(cuid())
+  name       String
+  priceCents Int
+  active     Boolean @default(true)
+
+  items               ServicePackageItem[]
+  appointmentServices AppointmentService[]
+
+  @@map("service_packages")
+}
+
+model ServicePackageItem {
+  id        String         @id @default(cuid())
+  packageId String
+  package   ServicePackage @relation(fields: [packageId], references: [id])
+  serviceId String
+  service   Service        @relation(fields: [serviceId], references: [id])
+
+  @@unique([packageId, serviceId])
+  @@map("service_package_items")
+}
+
+// What was actually selected for an appointment, with the price snapshot
+// at booking time — the catalog price can change later without silently
+// changing an already-booked appointment's total, same immutability
+// principle as receipts in both Second Chance apps.
+model AppointmentService {
+  id                  String          @id @default(cuid())
+  appointmentId       String
+  appointment         Appointment     @relation(fields: [appointmentId], references: [id])
+  serviceId           String?
+  service             Service?        @relation(fields: [serviceId], references: [id])
+  servicePackageId    String?
+  servicePackage      ServicePackage? @relation(fields: [servicePackageId], references: [id])
+  priceCentsAtBooking Int
+  createdAt           DateTime        @default(now())
+
+  @@map("appointment_services")
 }
 
 enum SurgeryCategory {
@@ -209,9 +285,9 @@ model Appointment {
   ownerId   String
   owner     Owner   @relation(fields: [ownerId], references: [id])
 
-  appointmentType AppointmentType
-  surgeryCategory SurgeryCategory?
-  scheduledDate   DateTime
+  appointmentType        AppointmentType
+  surgeryCategory        SurgeryCategory?
+  scheduledDate          DateTime
   weightRestrictionNotes String?
 
   assignedVeterinarianId String?
@@ -219,14 +295,24 @@ model Appointment {
 
   partnerAllocationNote String? // which community partner this slot is reserved for, if any
 
-  status AppointmentStatus @default(SCHEDULED)
-  statusChangedAt DateTime @default(now())
+  status          AppointmentStatus @default(SCHEDULED)
+  statusChangedAt DateTime          @default(now())
 
   cancellationReason String?
   noShowAt           DateTime?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  appointmentServices AppointmentService[]
+  preOpExam           PreOpExam?
+  anesthesiaRecord    AnesthesiaRecord?
+  surgicalRecord      SurgicalRecord?
+  vaccinationRecords  VaccinationRecord[]
+  microchipRecord     MicrochipRecord?
+  prescriptions       Prescription[]
+  recoveryRecord      RecoveryRecord?
+  dischargeRecord     DischargeRecord?
 
   @@map("appointments")
 }
@@ -254,15 +340,455 @@ model ConsentForm {
   ownerId   String
   owner     Owner    @relation(fields: [ownerId], references: [id])
 
-  formType    ConsentFormType
-  formVersion String
-  signedAt    DateTime
+  formType     ConsentFormType
+  formVersion  String
+  signedAt     DateTime
   signedByName String
-  documentUrl String // the rendered, signed PDF
+  documentUrl  String // the rendered, signed PDF
 
   createdAt DateTime @default(now())
 
   @@map("consent_forms")
+}
+
+// ============================================================
+// Clinical records (spec sections 8-16, 18). Built and tested with
+// synthetic data like everything else — see CLAUDE.md hard rule 6: these
+// do not go live on a real patient until a licensed veterinarian (Dr.
+// Daube or Dr. Boggs) has reviewed the anesthesia/surgical/rabies
+// workflows specifically.
+// ============================================================
+
+enum ExamFinding {
+  NORMAL
+  ABNORMAL
+  COULD_NOT_EXAM
+}
+
+enum ExamDecision {
+  APPROVED
+  DEFERRED
+  DECLINED
+}
+
+// Spec section 8. TPR/Subjective/Objective use the button-based
+// NORMAL/ABNORMAL quick-entry pattern seen in ClinicHQ's real exam
+// screen rather than free text, for the same reason it uses it: much
+// faster for a tech doing many exams in a day.
+model PreOpExam {
+  id            String      @id @default(cuid())
+  appointmentId String      @unique
+  appointment   Appointment @relation(fields: [appointmentId], references: [id])
+
+  examVeterinarianId String
+  examVeterinarian   AppUser  @relation("ExamVeterinarian", fields: [examVeterinarianId], references: [id])
+  examTime           DateTime @default(now())
+
+  weightLb        Decimal? @db.Decimal(6, 2)
+  temperatureF    Decimal? @db.Decimal(4, 1)
+  pulseBpm        Int?
+  respiratoryRate Int?
+
+  tpr        ExamFinding?
+  subjective ExamFinding?
+  objective  ExamFinding?
+
+  mucousMembranes     String?
+  capillaryRefill     String?
+  hydration           String?
+  bodyConditionScore  Int?
+  heartLungAssessment String? @db.Text
+
+  isPregnant    Boolean @default(false)
+  isInHeat      Boolean @default(false)
+  isLactating   Boolean @default(false)
+  isCryptorchid Boolean @default(false)
+
+  abnormalitiesNotes String? @db.Text
+  asaRiskClass       Int? // ASA 1-5
+
+  // Flexible checklist for the "extended exam" items (general appearance,
+  // oral cavity/teeth, eyes, ears, heart, etc.) — each NRM/Abnormal/Could
+  // Not Exam, per ClinicHQ's reference screen. Kept as JSON rather than a
+  // column per item since the checklist isn't individually
+  // safety-critical structured data and the exact item list may change.
+  extendedExamJson Json?
+
+  highRiskWaiverRequested Boolean @default(false)
+
+  decision             ExamDecision?
+  decisionReason       String?
+  veterinarianSignedAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("pre_op_exams")
+}
+
+// Spec section 9. The spec requires "clinical verification of
+// calculations" — calculatedDose/calculatedVolume are computed by
+// src/lib/anesthesia/dosing.ts (a pure function, tested first) and
+// verifiedByStaffId is who confirmed that calculation before
+// administration. actualDose/actualVolume is what was really given,
+// which may differ from the calculation (e.g. rounding to what the
+// syringe can measure) — never silently overwritten with the calculated
+// value.
+model AnesthesiaRecord {
+  id            String      @id @default(cuid())
+  appointmentId String      @unique
+  appointment   Appointment @relation(fields: [appointmentId], references: [id])
+
+  prescribingVeterinarianId String
+  prescribingVeterinarian   AppUser @relation("PrescribingVeterinarian", fields: [prescribingVeterinarianId], references: [id])
+
+  notes String? @db.Text
+
+  createdAt DateTime @default(now())
+
+  drugEntries       AnesthesiaDrugEntry[]
+  monitoringEntries AnesthesiaMonitoringEntry[]
+
+  @@map("anesthesia_records")
+}
+
+model AnesthesiaDrugEntry {
+  id                 String           @id @default(cuid())
+  anesthesiaRecordId String
+  anesthesiaRecord   AnesthesiaRecord @relation(fields: [anesthesiaRecordId], references: [id])
+
+  medicationName   String
+  concentration    String
+  prescribedDose   Decimal   @db.Decimal(8, 3)
+  calculatedDose   Decimal   @db.Decimal(8, 3)
+  calculatedVolume Decimal   @db.Decimal(8, 3)
+  actualDose       Decimal?  @db.Decimal(8, 3)
+  actualVolume     Decimal?  @db.Decimal(8, 3)
+  route            String
+  administeredAt   DateTime?
+
+  administeringStaffId String?
+  administeringStaff   AppUser? @relation("AdministeringStaff", fields: [administeringStaffId], references: [id])
+  verifiedByStaffId    String?
+  verifiedByStaff      AppUser? @relation("VerifyingStaff", fields: [verifiedByStaffId], references: [id])
+
+  lotNumber String?
+  notes     String? @db.Text
+
+  @@map("anesthesia_drug_entries")
+}
+
+model AnesthesiaMonitoringEntry {
+  id                 String           @id @default(cuid())
+  anesthesiaRecordId String
+  anesthesiaRecord   AnesthesiaRecord @relation(fields: [anesthesiaRecordId], references: [id])
+
+  recordedAt DateTime @default(now())
+
+  heartRate             Int?
+  respiratoryRate       Int?
+  spo2                  Int?
+  endTidalCo2           Decimal?  @db.Decimal(5, 1)
+  bloodPressure         String?
+  temperatureF          Decimal?  @db.Decimal(4, 1)
+  depth                 String?
+  oxygenFlow            Decimal?  @db.Decimal(5, 2)
+  inhalantConcentration Decimal?  @db.Decimal(5, 2)
+  fluids                String?
+  intubatedAt           DateTime?
+  extubatedAt           DateTime?
+  complicationsNotes    String?   @db.Text
+  interventionsNotes    String?   @db.Text
+
+  @@map("anesthesia_monitoring_entries")
+}
+
+// Spec section 10. Editable templates (canine/feline spay/neuter,
+// cryptorchid, pregnant spay, community cat ear tipping) live in code as
+// starting values for a new record, not as a separate DB model — "never
+// automatically attest to normal findings" means a template pre-fills
+// nothing that implies a finding, only structure.
+model SurgicalRecord {
+  id            String      @id @default(cuid())
+  appointmentId String      @unique
+  appointment   Appointment @relation(fields: [appointmentId], references: [id])
+
+  surgeonId   String
+  surgeon     AppUser  @relation("Surgeon", fields: [surgeonId], references: [id])
+  assistantId String?
+  assistant   AppUser? @relation("SurgicalAssistant", fields: [assistantId], references: [id])
+
+  procedure      String
+  surgeryStartAt DateTime?
+  surgeryEndAt   DateTime?
+  techniqueNotes String?   @db.Text
+  findings       String?   @db.Text
+
+  pregnancyOrCryptorchidStatus String?
+  sutureType                   String?
+  sutureSize                   String?
+  closureNotes                 String?  @db.Text
+  tattooLocation               String?
+  additionalProcedures         String?  @db.Text
+  complications                String?  @db.Text
+  estimatedBloodLossMl         Decimal? @db.Decimal(6, 2)
+  outcome                      String?
+  postOpOrders                 String?  @db.Text
+
+  surgeonSignedAt DateTime?
+
+  createdAt DateTime @default(now())
+
+  @@map("surgical_records")
+}
+
+enum VaccineType {
+  RABIES
+  FVRCP
+  DAPP_DHPP
+  FELV
+  BORDETELLA
+  OTHER
+}
+
+enum VaccineDoseType {
+  INITIAL
+  BOOSTER
+}
+
+// Spec section 11. One row per vaccine per encounter — "multiple
+// vaccines per encounter" is handled by multiple rows, not a single
+// record with repeated columns.
+model VaccinationRecord {
+  id            String      @id @default(cuid())
+  patientId     String
+  patient       Patient     @relation(fields: [patientId], references: [id])
+  appointmentId String
+  appointment   Appointment @relation(fields: [appointmentId], references: [id])
+
+  vaccineType    VaccineType
+  product        String
+  manufacturer   String
+  lotSerial      String
+  expirationDate DateTime
+
+  administrationDate DateTime
+  dose               String
+  route              String
+  site               String
+  doseType           VaccineDoseType
+  durationMonths     Int?
+  nextDueDate        DateTime?
+
+  administeringStaffId      String
+  administeringStaff        AppUser @relation("AdministeringVaccineStaff", fields: [administeringStaffId], references: [id])
+  supervisingVeterinarianId String
+  supervisingVeterinarian   AppUser @relation("SupervisingVaccineVet", fields: [supervisingVeterinarianId], references: [id])
+
+  adverseReactionNotes String? @db.Text
+
+  rabiesCertificate RabiesCertificate?
+
+  createdAt DateTime @default(now())
+
+  @@map("vaccination_records")
+}
+
+// Spec section 12. Immutable once issued — a correction voids this one
+// by reference and issues a new one, never edits a signed certificate in
+// place (same principle as receipts in both Second Chance apps).
+// ⚠️ NC-specific certificate field/tag requirements are not yet
+// verified — see DECISIONS.md. Don't assume this field list is complete
+// or correct for real use.
+model RabiesCertificate {
+  id                  String            @id @default(cuid())
+  vaccinationRecordId String            @unique
+  vaccinationRecord   VaccinationRecord @relation(fields: [vaccinationRecordId], references: [id])
+
+  certificateNumber String  @unique
+  tagNumber         String?
+
+  issuedAt  DateTime  @default(now())
+  printedAt DateTime?
+  emailedAt DateTime?
+
+  voidedAt                DateTime?
+  voidedReason            String?
+  // A void references its replacement, same "new one, not an edit" rule.
+  replacedByCertificateId String?   @unique
+
+  @@map("rabies_certificates")
+}
+
+// Spec section 13.
+model MicrochipRecord {
+  id            String      @id @default(cuid())
+  patientId     String
+  patient       Patient     @relation(fields: [patientId], references: [id])
+  appointmentId String      @unique
+  appointment   Appointment @relation(fields: [appointmentId], references: [id])
+
+  chipNumber       String
+  manufacturer     String?
+  implantedAt      DateTime?
+  implantationSite String?
+  staffId          String?
+  staff            AppUser?  @relation("MicrochipStaff", fields: [staffId], references: [id])
+
+  postImplantScanVerified Boolean   @default(false)
+  registryName            String?
+  registrationStatus      String?
+  registrationDate        DateTime?
+
+  createdAt DateTime @default(now())
+
+  @@map("microchip_records")
+}
+
+// Spec section 14 medication library — catalog, not patient data.
+model Medication {
+  id                  String  @id @default(cuid())
+  genericName         String
+  brandName           String?
+  drugClass           String?
+  concentration       String?
+  dosageForm          String?
+  routes              String?
+  defaultInstructions String? @db.Text
+  speciesRestrictions String?
+  controlledSubstance Boolean @default(false)
+  manufacturer        String?
+  inventoryUnit       String?
+  costCents           Int?
+  active              Boolean @default(true)
+
+  prescriptions Prescription[]
+
+  @@map("medications")
+}
+
+// Spec section 14 prescriptions — distinguishes administered-in-clinic
+// from take-home via isTakeHome; both share this model since the fields
+// are the same, only the workflow differs.
+model Prescription {
+  id            String      @id @default(cuid())
+  appointmentId String
+  appointment   Appointment @relation(fields: [appointmentId], references: [id])
+  patientId     String
+  patient       Patient     @relation(fields: [patientId], references: [id])
+  medicationId  String
+  medication    Medication  @relation(fields: [medicationId], references: [id])
+
+  strength  String?
+  dose      String
+  route     String
+  frequency String
+  duration  String
+  quantity  String
+  startAt   DateTime
+  refills   Int      @default(0)
+
+  ownerInstructions String? @db.Text
+  precautions       String? @db.Text
+
+  prescribingVeterinarianId String
+  prescribingVeterinarian   AppUser   @relation("PrescribingVet", fields: [prescribingVeterinarianId], references: [id])
+  dispensingStaffId         String?
+  dispensingStaff           AppUser?  @relation("DispensingStaff", fields: [dispensingStaffId], references: [id])
+  dispensedAt               DateTime?
+
+  isTakeHome Boolean @default(true)
+
+  createdAt DateTime @default(now())
+
+  @@map("prescriptions")
+}
+
+// Spec section 15.
+model RecoveryRecord {
+  id            String      @id @default(cuid())
+  appointmentId String      @unique
+  appointment   Appointment @relation(fields: [appointmentId], references: [id])
+
+  recoveryArrivalAt DateTime?
+  staffId           String?
+  staff             AppUser?  @relation("RecoveryStaff", fields: [staffId], references: [id])
+
+  extubatedAt                DateTime?
+  painScore                  Int?
+  incisionNotes              String?   @db.Text
+  bleedingNotes              String?   @db.Text
+  additionalMedicationsNotes String?   @db.Text
+  complicationsNotes         String?   @db.Text
+  alertnessMobilityNotes     String?   @db.Text
+
+  clearedForDischargeAt DateTime?
+  clearedByStaffId      String?
+  clearedByStaff        AppUser?  @relation("ClearingStaff", fields: [clearedByStaffId], references: [id])
+
+  vitalEntries RecoveryVitalEntry[]
+
+  createdAt DateTime @default(now())
+
+  @@map("recovery_records")
+}
+
+model RecoveryVitalEntry {
+  id               String         @id @default(cuid())
+  recoveryRecordId String
+  recoveryRecord   RecoveryRecord @relation(fields: [recoveryRecordId], references: [id])
+
+  recordedAt      DateTime @default(now())
+  temperatureF    Decimal? @db.Decimal(4, 1)
+  heartRate       Int?
+  respiratoryRate Int?
+  mucousMembranes String?
+
+  @@map("recovery_vital_entries")
+}
+
+// Spec section 16 — the record that a discharge packet was generated;
+// actual packet rendering (PDF/print) is a later increment, not built
+// yet. This just tracks that discharge happened and was acknowledged.
+model DischargeRecord {
+  id            String      @id @default(cuid())
+  appointmentId String      @unique
+  appointment   Appointment @relation(fields: [appointmentId], references: [id])
+
+  generatedAt DateTime @default(now())
+  packetUrl   String?
+
+  acknowledgedAt     DateTime?
+  acknowledgedByName String?
+
+  @@map("discharge_records")
+}
+
+// Spec section 18.
+model ComplicationFollowUp {
+  id        String  @id @default(cuid())
+  patientId String
+  patient   Patient @relation(fields: [patientId], references: [id])
+
+  contactMethod String?
+  contactAt     DateTime @default(now())
+  ownerConcerns String?  @db.Text
+  photoUrls     String[]
+
+  incisionIssues              String? @db.Text
+  medicationReactions         String? @db.Text
+  complicationType            String?
+  severity                    String?
+  veterinarianRecommendations String? @db.Text
+  externalReferralNotes       String? @db.Text
+  treatmentCostCents          Int?
+
+  outcome  String?
+  closedAt DateTime?
+
+  createdAt DateTime @default(now())
+
+  @@map("complication_follow_ups")
 }
 
 // Every mutation that touches a medical record or money writes one of
