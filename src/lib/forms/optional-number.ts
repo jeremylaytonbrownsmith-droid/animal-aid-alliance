@@ -12,3 +12,14 @@ export function optionalPositiveNumber() {
     z.coerce.number().positive().optional(),
   );
 }
+
+/** Same blank-field problem applies to any `z.enum(...).optional()` fed
+ * by a plain HTML <select> with no value selected: the browser submits
+ * an empty string, not an absent field, so `.optional()` never sees it
+ * as absent either. */
+export function optionalEnum<const T extends readonly [string, ...string[]]>(values: T) {
+  return z.preprocess(
+    (value) => (value === "" || value === undefined || value === null ? undefined : value),
+    z.enum(values).optional(),
+  );
+}

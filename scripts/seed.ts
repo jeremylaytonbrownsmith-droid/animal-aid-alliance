@@ -26,6 +26,20 @@ async function main() {
     },
   });
 
+  // Seeded for local testing of clinical workflows, which per
+  // src/lib/auth/permissions.ts require a VETERINARIAN/CLINIC_DIRECTOR
+  // role to sign — not a real staff account.
+  const vet = await prisma.appUser.upsert({
+    where: { email: "vet@example.com" },
+    update: {},
+    create: {
+      name: "Dr. Test Vet",
+      email: "vet@example.com",
+      passwordHash: hashPassword(process.env.SEED_VET_PASSWORD ?? "localdevpassword123"),
+      role: "VETERINARIAN",
+    },
+  });
+
   // Service catalog — synthetic prices/names for development, not what
   // the clinic actually charges. Confirm real pricing before using this
   // for anything but local testing (see DECISIONS.md: clinic fee $15 is
@@ -67,10 +81,31 @@ async function main() {
     });
   }
 
+  // Synthetic medication catalog for local testing of the prescriptions
+  // workflow — not a real formulary. Buprenorphine seeded as a controlled
+  // substance specifically to exercise that gate (CLAUDE.md hard rule 6).
+  const medications = await Promise.all(
+    [
+      { genericName: "Carprofen", brandName: "Rimadyl", drugClass: "NSAID", controlledSubstance: false },
+      { genericName: "Meloxicam", brandName: "Metacam", drugClass: "NSAID", controlledSubstance: false },
+      { genericName: "Amoxicillin-clavulanate", brandName: "Clavamox", drugClass: "Antibiotic", controlledSubstance: false },
+      { genericName: "Maropitant", brandName: "Cerenia", drugClass: "Antiemetic", controlledSubstance: false },
+      { genericName: "Buprenorphine", brandName: "Simbadol", drugClass: "Opioid analgesic", controlledSubstance: true },
+    ].map((m) =>
+      prisma.medication.upsert({
+        where: { id: `seed-${m.genericName.toLowerCase().replace(/[^a-z0-9]+/g, "-")}` },
+        update: {},
+        create: { id: `seed-${m.genericName.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`, ...m },
+      }),
+    ),
+  );
+
   console.log("Seeded:", {
     location: location.name,
     admin: admin.email,
+    vet: vet.email,
     services: services.length,
+    medications: medications.length,
     package: puppyPackage.name,
   });
 }

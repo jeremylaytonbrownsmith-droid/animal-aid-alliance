@@ -1,8 +1,24 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { getAllowedNextStatuses, type AppointmentStatus } from "@/lib/scheduling/status-transitions";
+
+// Which clinical record form applies while an appointment sits in a
+// given stage — surfaced on the board so staff don't have to guess the
+// URL. Filled in as each Stage 4 workflow is built.
+const CLINICAL_ROUTES: Partial<Record<AppointmentStatus, { path: string; label: string }[]>> = {
+  PRE_OP: [{ path: "exam", label: "Exam" }],
+  ANESTHESIA: [{ path: "anesthesia", label: "Anesthesia" }],
+  SURGERY: [{ path: "surgery", label: "Surgery" }],
+  VACCINATION_MICROCHIP: [{ path: "vaccination", label: "Vaccines" }],
+  RECOVERY: [
+    { path: "recovery", label: "Recovery" },
+    { path: "prescriptions", label: "Rx" },
+  ],
+  READY_FOR_DISCHARGE: [{ path: "discharge", label: "Discharge" }],
+};
 
 const STATUS_STYLES: Record<string, string> = {
   CHECKED_IN: "bg-brand-slate-tint text-brand-teal",
@@ -92,6 +108,15 @@ export function BoardRow({
         <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${STATUS_STYLES[status] ?? "bg-neutral-100 text-neutral-600"}`}>
           {LABELS[status] ?? status}
         </span>
+        {(CLINICAL_ROUTES[status] ?? []).map((route) => (
+          <Link
+            key={route.path}
+            href={`/clinical/${appointmentId}/${route.path}`}
+            className="rounded-md border border-brand-teal-bright px-2 py-1 text-xs font-medium text-brand-teal transition-colors duration-150 hover:bg-brand-slate-tint"
+          >
+            {route.label}
+          </Link>
+        ))}
         <select
           disabled={pending || nextOptions.length === 0}
           onChange={(e) => e.target.value && advance(e.target.value as AppointmentStatus)}
