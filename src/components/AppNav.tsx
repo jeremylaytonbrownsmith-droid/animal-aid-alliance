@@ -93,27 +93,33 @@ export function AppNav({ userName }: { userName: string }) {
           open ? "grid-rows-[1fr]" : "grid-rows-[0fr] border-t-0"
         }`}
       >
-        <div className="flex min-h-0 flex-col gap-1 px-4 py-3">
-          {LINKS.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              onClick={() => setOpen(false)}
-              className="rounded-md px-2 py-2 text-sm font-medium text-neutral-700 transition-colors duration-150 hover:bg-brand-slate-tint hover:text-brand-teal"
-            >
-              {link.label}
-            </Link>
-          ))}
-          <div className="mt-2 flex items-center justify-between border-t border-neutral-200 pt-3">
-            <span className="text-xs text-neutral-400">{userName}</span>
-            <form action="/api/auth/logout" method="POST">
-              <button
-                type="submit"
-                className="rounded-md border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-600 hover:bg-neutral-50"
+        {/* Padding lives on this inner wrapper, not the grid item itself —
+            a grid item's own padding resists shrinking to a true 0fr row,
+            which otherwise leaves a sliver of the first link visible even
+            while "closed". */}
+        <div className="min-h-0">
+          <div className="flex flex-col gap-1 px-4 py-3">
+            {LINKS.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                onClick={() => setOpen(false)}
+                className="rounded-md px-2 py-2 text-sm font-medium text-neutral-700 transition-colors duration-150 hover:bg-brand-slate-tint hover:text-brand-teal"
               >
-                Sign out
-              </button>
-            </form>
+                {link.label}
+              </Link>
+            ))}
+            <div className="mt-2 flex items-center justify-between border-t border-neutral-200 pt-3">
+              <span className="text-xs text-neutral-400">{userName}</span>
+              <form action="/api/auth/logout" method="POST">
+                <button
+                  type="submit"
+                  className="rounded-md border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-600 hover:bg-neutral-50"
+                >
+                  Sign out
+                </button>
+              </form>
+            </div>
           </div>
         </div>
       </nav>

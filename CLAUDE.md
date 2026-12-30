@@ -38,7 +38,15 @@ environment variables, or secrets between them.
 7. **Verify before implementing, don't guess**: North Carolina rabies
    certificate requirements and controlled-substance recordkeeping
    requirements (spec sections 12, 19) need real verification, not
-   assumption. Track in `DECISIONS.md` until confirmed.
+   assumption. Now researched with statute/rule citations in
+   `DECISIONS.md` — the big-ticket facts (1-year certificate validity
+   regardless of vaccine label; NC controlled-substance recordkeeping
+   defers wholly to federal 21 CFR Part 1304; a real CSRS reporting
+   duty exists) are sourced and built against. The exact certificate
+   field list and the witness-for-waste requirement are still not
+   confirmed from a primary source — don't treat either as settled
+   without a direct statute/rule read or legal sign-off before this
+   goes live on a real patient.
 
 ## Build pathway (sequenced by risk, not by the spec's own phase numbers)
 
@@ -118,6 +126,25 @@ environment variables, or secrets between them.
   booking confirmations — logs to the server console until a real
   email/SMS vendor is chosen, same pattern as payments. Only fires when
   the owner has actually consented to contact.
+- A printable take-home medication label (`/rx-label/[id]`, spec
+  section 14) and a printable rabies vaccination certificate
+  (`/rabies-certificate/[id]`, spec section 13) — the certificate's
+  "valid until" is administration + 1 year per NC law, computed
+  separately from the vaccine's own medical booster schedule. See
+  DECISIONS.md for what's sourced vs. still unconfirmed.
+- Touch/mouse signature capture (`src/components/SignaturePad.tsx`,
+  Pointer Events — works on iPad, phone, and desktop) wired into
+  registration as a real `ConsentForm` record, not just a checkbox.
+  Only the `OWNER_REGISTRATION` form type is wired so far; the other
+  seven `ConsentFormType` values (most notably
+  `SURGICAL_ANESTHESIA_CONSENT` and `DISCHARGE_ACKNOWLEDGMENT`) have no
+  signing UI yet, and the on-screen consent text is placeholder,
+  `[UNVERIFIED]` legal language pending real wording from the client —
+  same caution as the tax logic rule at the top of this file.
+- A scannable Code128 barcode on the cage card
+  (`src/components/Barcode.tsx`, via `jsbarcode`), encoding the
+  appointment ID — any standard USB/Bluetooth scanner reads it as
+  keyboard input with no special software.
 
 ## What's left, and why
 
@@ -128,14 +155,25 @@ for them:
 - **Clinical review** (hard rule 6): Dr. Daube or Dr. Boggs reviewing
   the anesthesia/surgical/rabies workflows before any real patient
   touches them. Nothing here goes live without it.
-- **Legal verification** (hard rule 7): NC rabies certificate format
-  and controlled-substance recordkeeping requirements — both still
-  `[UNVERIFIED]`, deliberately not guessed at.
+- **Legal verification** (hard rule 7): now sourced with statute/rule
+  citations (DECISIONS.md), not blind guesses — but a web search isn't
+  a lawyer. NC's CSRS controlled-substance reporting duty is a newly
+  found *real* requirement with no reporting mechanism built yet
+  (needs a client decision, like the payment processor); the rabies
+  certificate's exact required field list and a witness-for-waste
+  requirement remain genuinely unconfirmed from any primary source.
 - **Payment processor**: Square or Stripe (spec section 24), not
   chosen. `src/lib/payments/adapter.ts` is ready for whichever it is.
-- **Integrations needing a vendor account**: Jotform, AKC Reunite,
-  DYMO/Zebra label printing, accounting software — none evaluated or
-  connected yet (DECISIONS.md has the questions to ask each vendor).
+- **Integrations needing a vendor account or contract**: all four
+  researched now (DECISIONS.md has the detail). Jotform has a real API
+  and a nonprofit discount — worth building once there's an account.
+  AKC Reunite's API needs a direct conversation with their integration
+  team (no public signup, and the only spec found is from 2021) — keep
+  registering chips on their portal manually until that happens.
+  DYMO/Zebra label printing needs a desktop helper app per workstation
+  for marginal gain over the paper cage card/Rx label already built —
+  recommend skipping. Accounting software not yet researched; revisit
+  once a payment processor is chosen.
 - **Clinic fee and a few free-text fields**: the $15/animal fee,
   `preferredCommunication`'s exact value set, `ownershipStatus`'s exact
   set — all noted `[UNVERIFIED]` pending Julie's confirmation.

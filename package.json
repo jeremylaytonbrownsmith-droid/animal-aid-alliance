@@ -15,6 +15,7 @@
   },
   "dependencies": {
     "@prisma/client": "6.19.3",
+    "jsbarcode": "^3.12.3",
     "next": "^16.5.3",
     "pg": "^8.23.0",
     "prisma": "6.19.3",
@@ -24,6 +25,7 @@
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
+    "@types/jsbarcode": "^3.11.4",
     "@types/node": "^20",
     "@types/pg": "^8.21.0",
     "@types/react": "^19",

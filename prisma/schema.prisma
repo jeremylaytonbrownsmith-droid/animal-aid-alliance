@@ -40,6 +40,12 @@ model AppUser {
   active       Boolean   @default(true)
   createdAt    DateTime  @default(now())
 
+  // NC veterinary license number — required on a rabies certificate
+  // (NASPHV Form 51 practice) and usable for NC CSRS controlled-substance
+  // reporting as a "state license failover" when no DEA/NPI number is on
+  // file (NCGS 90-113.73(f)). Only meaningful for veterinarian roles.
+  licenseNumber String?
+
   assignedAppointments Appointment[] @relation("AssignedVeterinarian")
   auditEntries         AuditLog[]
 
@@ -354,7 +360,12 @@ model ConsentForm {
   formVersion  String
   signedAt     DateTime
   signedByName String
-  documentUrl  String // the rendered, signed PDF
+  // For now, a base64 PNG data URL of the captured signature
+  // (src/components/SignaturePad.tsx) — there's no file-storage adapter
+  // or PDF-rendering pipeline yet. A real implementation renders the
+  // full consent text + signature to a PDF in real storage once that
+  // exists; this captures the signature itself without blocking on it.
+  documentUrl String @db.Text
 
   createdAt DateTime @default(now())
 
@@ -649,6 +660,14 @@ model RabiesCertificate {
 
   certificateNumber String  @unique
   tagNumber         String?
+
+  // NC law (NCGS 130A-189; 10A NCAC 41G .0101) makes a rabies certificate
+  // valid for exactly one year from administration, regardless of the
+  // vaccine manufacturer's labeled duration (e.g. a 3-year-labeled
+  // vaccine still yields a 1-year-valid NC certificate). This is
+  // deliberately separate from VaccinationRecord.nextDueDate, which
+  // reflects the vaccine's medical booster schedule, not legal validity.
+  legalExpiresAt DateTime
 
   issuedAt  DateTime  @default(now())
   printedAt DateTime?

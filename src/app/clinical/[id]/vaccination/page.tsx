@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth/session";
@@ -66,9 +67,12 @@ export default async function VaccinationPage({
                     ({v.vaccineType}, {v.doseType.toLowerCase()}, lot {v.lotSerial})
                   </span>
                   {v.rabiesCertificate && (
-                    <span className="ml-2 rounded-full bg-brand-slate-tint px-2 py-0.5 text-xs font-semibold text-brand-teal">
+                    <Link
+                      href={`/rabies-certificate/${v.rabiesCertificate.id}`}
+                      className="ml-2 rounded-full bg-brand-slate-tint px-2 py-0.5 text-xs font-semibold text-brand-teal hover:underline"
+                    >
                       Rabies cert {v.rabiesCertificate.certificateNumber}
-                    </span>
+                    </Link>
                   )}
                 </li>
               ))}
@@ -118,6 +122,7 @@ export default async function VaccinationPage({
             <TextField label="Route" name="route" required />
             <TextField label="Site" name="site" required />
             <NumberField label="Duration (months, if known)" name="durationMonths" />
+            <TextField label="Rabies tag # (rabies vaccine only)" name="tagNumber" />
             <div className="sm:col-span-2 lg:col-span-1">
               <label className="mb-1 block text-xs font-medium text-neutral-600">
                 Supervising veterinarian <span className="text-red-500">*</span>

@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth/session";
 import { calculateAge, formatAge } from "@/lib/patients/age";
 import { PrintButton } from "@/components/PrintButton";
+import { Barcode } from "@/components/Barcode";
 
 export const dynamic = "force-dynamic";
 
@@ -46,6 +47,11 @@ export default async function CageCardPage({ params }: { params: Promise<{ id: s
         <div className="flex items-baseline justify-between border-b-2 border-brand-teal pb-2">
           <h1 className="text-2xl font-extrabold text-brand-teal">{patient.name}</h1>
           <span className="text-sm text-neutral-500">{new Date(appointment.scheduledDate).toLocaleDateString()}</span>
+        </div>
+
+        <div className="mt-3 flex flex-col items-center">
+          <Barcode value={appointment.id} height={36} />
+          <span className="mt-1 text-[10px] tracking-wide text-neutral-400">{appointment.id}</span>
         </div>
 
         <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { getCurrentUser } from "@/lib/auth/session";
 import { AppNav } from "@/components/AppNav";
+import { AppFooter } from "@/components/AppFooter";
 import { ServiceWorkerRegistration } from "@/components/ServiceWorkerRegistration";
 import "./globals.css";
 
@@ -39,10 +40,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
   return (
     <html lang="en">
-      <body className="min-h-screen bg-background antialiased">
+      <body className="flex min-h-screen flex-col bg-background antialiased">
         <ServiceWorkerRegistration />
         {user && <AppNav userName={user.name} />}
-        {children}
+        <div className="flex-1">{children}</div>
+        {user && <AppFooter />}
       </body>
     </html>
   );

@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/session";
+import { SignaturePad } from "@/components/SignaturePad";
 
 export default async function RegisterPage({
   searchParams,
@@ -63,6 +64,24 @@ export default async function RegisterPage({
             <Field label="Sex" name="sex" />
             <Field label="Weight (lb)" name="weightLb" type="number" />
             <Field label="Microchip number" name="microchipNumber" className="sm:col-span-2 lg:col-span-1" />
+          </div>
+        </section>
+
+        <section className="rounded-xl border border-neutral-200 bg-white p-5 shadow-sm transition-shadow duration-200 sm:p-6 hover:shadow-md">
+          <h2 className="mb-2 font-semibold text-neutral-900">Owner acknowledgment &amp; consent</h2>
+          <p className="mb-4 rounded-md bg-amber-50 px-3 py-2 text-xs text-amber-800">
+            [UNVERIFIED — placeholder text, not reviewed by counsel] I acknowledge that Animal Aid
+            Alliance has explained the services requested, that veterinary care carries inherent
+            risk, and I authorize the clinic to provide the care selected for my animal.
+          </p>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <Field label="Signed by (full name)" name="signedByName" required />
+          </div>
+          <div className="mt-4">
+            <label className="mb-1 block text-xs font-medium text-neutral-600">
+              Signature <span className="text-red-500">*</span>
+            </label>
+            <SignaturePad name="signatureDataUrl" required />
           </div>
         </section>
 

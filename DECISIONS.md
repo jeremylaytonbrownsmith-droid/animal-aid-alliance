@@ -13,19 +13,61 @@ Resolved by the real spec (functional requirements, Dec 2026):
 Still open, blocked on verification or the client:
 
 - **North Carolina rabies certificate requirements** (spec section 12) —
-  the spec itself says "verify before implementation." Don't guess at
-  certificate fields or tag-inventory rules.
+  researched (web research, not a full direct read of the cited statute
+  text — confirm firsthand before relying on this for a real patient).
+  **Confirmed from NCGS 130A-185, 130A-189, 130A-186, and 10A NCAC
+  41G .0101**: a rabies certificate is legally valid for exactly **one
+  year from the date administered, regardless of the vaccine
+  manufacturer's labeled duration** — a 3-year-labeled vaccine still
+  only yields a 1-year-valid NC certificate. Built: `RabiesCertificate
+  .legalExpiresAt` is computed as administration date + 1 year
+  (`legalRabiesExpiry` in
+  `src/app/api/appointments/[id]/vaccination/route.ts`), deliberately
+  separate from `VaccinationRecord.nextDueDate` (the vaccine's medical
+  booster schedule). Original certificate goes to the owner, vaccinator
+  keeps a copy — printable at `/rabies-certificate/[id]`, linked from
+  the vaccination page and patient record. A rabies tag number must
+  also be issued and recorded (`RabiesCertificate.tagNumber`, now
+  captured on the vaccination form) — only administered by a licensed
+  vet, a supervised registered vet tech, or a certified rabies
+  vaccinator, with a USDA-licensed vaccine.
+  **Not confirmed**: the exact Commission-mandated certificate field
+  list (the rule required by NCGS 130A-189 wasn't directly located).
+  The certificate's fields follow the national NASPHV Form 51 model,
+  which NC practice uses as the de facto standard — a reasonable,
+  well-sourced model, not a confirmed exact legal template. Added
+  `AppUser.licenseNumber` so the certificate can show the supervising
+  vet's NC license number (also useful for CSRS reporting below).
 - **Controlled substance recordkeeping requirements** (spec section 19) —
-  the spec itself says "verify applicable controlled substance
-  requirements." Anesthetic/pain medications used in surgery are likely
-  DEA-regulated even in veterinary use; confirm what reconciliation and
-  logging is legally required before building that module for real use.
-  Built so far (`InventoryItem`/`InventoryTransaction`,
+  researched. **Confirmed from NCGS § 90-104 and 10A NCAC 26E .0202**:
+  NC statute doesn't layer its own separate recordkeeping format on top
+  — it explicitly defers compliance to **federal 21 CFR Part 1304**:
+  a perpetual running inventory of receipt/administration/dispensing/
+  waste, a biennial (every 2 years) complete physical inventory, and
+  records retained at least 2 years, open to inspection. Built so far
+  (`InventoryItem`/`InventoryTransaction`,
   `canManageControlledSubstances` in `src/lib/auth/permissions.ts`):
   receive/use/waste/adjust/count tracking with a running on-hand
-  balance, and a required witness on controlled-substance waste. The
-  witness requirement is a conservative default, not a confirmed legal
-  one — don't treat it as compliant until verified.
+  balance already matches this shape. **21 NCAC 66 .0207** sets a
+  longer *general* veterinary record retention floor of 3 years — use
+  whichever is longer where the two overlap.
+  **New finding, not previously known**: **NCGS § 90-113.73(f)**
+  explicitly makes a NC-licensed veterinarian a "dispenser" for NC's
+  **Controlled Substances Reporting System (CSRS)** when dispensing
+  Schedule II–V drugs (ketamine — commonly used in HQHVSN anesthesia
+  protocols — is Schedule III) — AAA's clinic has a real CSRS reporting
+  duty, not an exemption. A vet without a DEA/NPI number can report
+  using their NC veterinary license number as a "state license
+  failover." **Not built** — the reporting mechanics (how to actually
+  submit: a portal, a batch file, an API) aren't confirmed, and this is
+  a new regulatory integration, not a UI gap, so it needs a client
+  decision before building anything, the same way a payment processor
+  does. Gabapentin reporting is a March 2025 addition to this area and
+  should be re-verified close to go-live since it's actively changing.
+  **Still not confirmed**: a witness-for-waste requirement specifically
+  — no NC or federal source was found mandating it. The existing
+  required witness on controlled-substance waste remains a conservative
+  default, not a confirmed legal one.
 - **Cost-per-surgery / true clinic financials** — not built, and
   shouldn't be estimated. `AnesthesiaDrugEntry.medicationName` is
   free-text (not a `Medication` foreign key) and `Prescription.quantity`
@@ -44,10 +86,46 @@ Still open, blocked on verification or the client:
 - **Payment processor**: spec recommends Square or Stripe (section 24).
   Not chosen yet — follow the same adapter-behind-an-interface pattern as
   both Second Chance apps.
-- **Integrations to evaluate** (section 24): Jotform for registration,
-  AKC Reunite for microchips, DYMO/Zebra label printing, barcode
-  scanners, accounting software. "Evaluate API availability, costs and
-  reliability" per the spec — not yet done.
+- **Integrations evaluated** (section 24) — researched, not yet built or
+  contracted; still needs the client to choose and fund an account:
+  - **Jotform** — a real, well-documented REST API + webhooks
+    ([jotform.com/apidocs](https://www.jotform.com/apidocs/)); a
+    submission can push straight to `/api/registrations` instead of
+    staff re-keying it. Free tier exists; Bronze is ~$408/yr with a
+    documented **50% nonprofit discount** — worth applying for.
+    Realistic effort: a weekend. **Worth building** once an account
+    exists.
+  - **AKC Reunite** — a REST enrollment API exists in a PDF spec dated
+    2021 ([AKC Reunite enrollment API
+    doc](https://www.akcreunite.org/wp-content/uploads/AKCReunitePetRecoveryServiceEnrollmentRESTAPIDocumentation.pdf)),
+    but there's no public self-serve signup; the normal path is through
+    commercial practice-management software they integrate with
+    directly, with a per-clinic account manager
+    (microchip@akcreunite.org / 800-252-7894). No annual fee for
+    clinics. Same story for 24PetWatch/PetLink/HomeAgain — none publish
+    an open developer API; PetLink requires a manually-reviewed
+    "Animal Professional Account." **Needs a direct conversation with
+    AKC Reunite's integration team before building anything** — don't
+    build against the 2021 PDF without confirming it's current. Until
+    then, staff keep registering chips on AKC Reunite's own portal
+    (today's actual workflow).
+  - **DYMO/Zebra label printing** — neither vendor supports printing
+    from a browser with zero install; both require a small desktop
+    helper app per workstation (DYMO Connect; Zebra Browser Print) that
+    the web app talks to locally. A known Zebra gotcha: an HTTP→HTTPS
+    migration can break Browser Print's local connection. Real but
+    bounded effort (a few days, not a weekend). **Skip for now** — the
+    cage card and Rx label already work as printed paper pages; a real
+    sticker-label workflow is a marginal UX gain for a real new
+    dependency per workstation.
+  - **Barcode scanners** — confirmed still true: the overwhelming
+    majority are USB/Bluetooth keyboard-wedge devices needing zero
+    special software — a scan just types into whatever input has
+    focus. Cheap to add whenever a feature actually calls for it;
+    nothing in the app asks for it yet.
+  - **Accounting software** — not yet researched (no specific package
+    named in the spec to start from); revisit once a payment processor
+    is chosen, since that choice affects what needs to reconcile with it.
 - **Data dictionary** — the spec's own next step (section 26): field
   types, required/optional status, validation, defaults, permissions,
   and record relationships, beyond what Stage 1's schema already
@@ -60,6 +138,33 @@ Still open, blocked on verification or the client:
   owner actually takes home — unlike most `[UNVERIFIED]` items, this one
   is client-facing. Must be set to the real number before the label is
   ever used on a real prescription.
+- **E-forms/consent coverage is partial** (spec section 2) — a model
+  audit found `ConsentForm` had a schema but zero signing UI anywhere.
+  Only `OWNER_REGISTRATION` is wired now (registration page, via the
+  new `SignaturePad`). The other seven `ConsentFormType` values aren't:
+  `MEDICAL_HISTORY`, `SURGICAL_ANESTHESIA_CONSENT`,
+  `VACCINATION_MICROCHIP_AUTHORIZATION`,
+  `EMERGENCY_TREATMENT_AUTHORIZATION`, `FINANCIAL_AGREEMENT`,
+  `FINANCIAL_ASSISTANCE_ELIGIBILITY`, `DISCHARGE_ACKNOWLEDGMENT`. The
+  two with the most real legal/safety weight —
+  `SURGICAL_ANESTHESIA_CONSENT` before surgery and
+  `DISCHARGE_ACKNOWLEDGMENT` at discharge — are the natural next ones
+  to wire up with the same component. The on-screen consent wording
+  everywhere is `[UNVERIFIED]` placeholder text, not reviewed by
+  counsel — same caution as the tax logic rule.
+- **`PriorRecordUpload` has a schema but no UI at all** — a patient's
+  prior veterinary records (e.g. an existing rabies certificate from
+  another clinic) can't actually be attached anywhere in the app. No
+  file-storage adapter exists yet either (not S3 or similar) — needs a
+  storage decision before a real upload (vs. the signature pad's
+  data-URL-in-Postgres shortcut, which only works because a signature
+  is tiny).
+- **Consent document storage is a placeholder, not a real pipeline** —
+  `ConsentForm.documentUrl` currently stores the signature itself as a
+  base64 PNG data URL directly in Postgres, since there's no file
+  storage adapter yet. A real implementation renders the full consent
+  text + signature into a PDF in real storage. Fine for a few KB
+  signature image; not a path to put a multi-page scanned document on.
 
 ## UI/UX reference from real competitor products (ClinicHQ, IDEXX Neo)
 

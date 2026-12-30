@@ -23,7 +23,20 @@ const registrationSchema = z.object({
   sex: z.string().optional(),
   weightLb: optionalPositiveNumber(),
   microchipNumber: z.string().optional(),
+
+  signedByName: z.string().trim().min(1, "A signature name is required"),
+  signatureDataUrl: z
+    .string()
+    .trim()
+    .startsWith("data:image/png;base64,", "A drawn signature is required"),
 });
+
+// [UNVERIFIED] — placeholder acknowledgment text shown on /register, not
+// reviewed by counsel. Bump this version string whenever the wording
+// changes, so existing signed ConsentForm rows keep referring to the
+// exact text the owner actually saw and signed (consent forms are
+// immutable — see CLAUDE.md hard rule 4).
+const OWNER_REGISTRATION_CONSENT_VERSION = "owner-registration-v1-unverified";
 
 export async function POST(request: Request) {
   let user;
@@ -68,6 +81,18 @@ export async function POST(request: Request) {
         sex: data.sex || null,
         weightLb: data.weightLb ?? null,
         microchipNumber: data.microchipNumber || null,
+      },
+    });
+
+    await tx.consentForm.create({
+      data: {
+        ownerId: owner.id,
+        patientId: patient.id,
+        formType: "OWNER_REGISTRATION",
+        formVersion: OWNER_REGISTRATION_CONSENT_VERSION,
+        signedAt: new Date(),
+        signedByName: data.signedByName,
+        documentUrl: data.signatureDataUrl,
       },
     });
 

@@ -120,7 +120,9 @@ export default async function PatientRecordPage({ params }: { params: Promise<{ 
                   {v.nextDueDate && ` · next due ${new Date(v.nextDueDate).toLocaleDateString()}`}
                 </p>
                 {v.rabiesCertificate && (
-                  <p className="text-xs text-neutral-400">Rabies certificate #{v.rabiesCertificate.certificateNumber}</p>
+                  <Link href={`/rabies-certificate/${v.rabiesCertificate.id}`} className="block text-xs text-brand-teal hover:underline">
+                    Rabies certificate #{v.rabiesCertificate.certificateNumber}
+                  </Link>
                 )}
               </li>
             ))}

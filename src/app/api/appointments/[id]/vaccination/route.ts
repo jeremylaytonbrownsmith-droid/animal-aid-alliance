@@ -18,18 +18,26 @@ const bodySchema = z.object({
   site: z.string().trim().min(1),
   doseType: z.enum(["INITIAL", "BOOSTER"]),
   durationMonths: optionalPositiveNumber(),
+  tagNumber: z.string().trim().optional(),
   supervisingVeterinarianId: z.string().trim().min(1, "A supervising veterinarian is required"),
   adverseReactionNotes: z.string().optional(),
 });
 
-// [UNVERIFIED] — North Carolina's actual rabies certificate numbering/tag
-// requirements haven't been confirmed (tracked in DECISIONS.md, per
-// CLAUDE.md hard rule 7). This format is a readable placeholder, not a
-// compliance claim.
+// [UNVERIFIED] — the exact numbering format isn't mandated by any NC rule
+// found (tracked in DECISIONS.md). Anything unique and readable works.
 function generateCertificateNumber(now: Date): string {
   const year = now.getFullYear();
   const suffix = randomBytes(4).toString("hex").toUpperCase();
   return `RAB-${year}-${suffix}`;
+}
+
+// NCGS 130A-189 and 10A NCAC 41G .0101: a rabies certificate is legally
+// valid for exactly one year from administration in NC, regardless of
+// the vaccine manufacturer's labeled duration. Do not confuse this with
+// VaccinationRecord.nextDueDate, which reflects the vaccine's medical
+// booster schedule.
+function legalRabiesExpiry(administrationDate: Date): Date {
+  return new Date(administrationDate.getFullYear() + 1, administrationDate.getMonth(), administrationDate.getDate());
 }
 
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -97,6 +105,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       data: {
         vaccinationRecordId: record.id,
         certificateNumber,
+        tagNumber: data.tagNumber || null,
+        legalExpiresAt: legalRabiesExpiry(now),
       },
     });
   }
