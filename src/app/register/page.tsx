@@ -11,8 +11,8 @@ export default async function RegisterPage({
   const { error } = await searchParams;
 
   return (
-    <main className="mx-auto max-w-2xl px-6 py-12">
-      <h1 className="text-2xl font-bold text-brand-teal">New registration</h1>
+    <main className="mx-auto max-w-2xl px-4 py-8 sm:px-6 sm:py-12">
+      <h1 className="text-xl font-bold text-brand-teal sm:text-2xl">New registration</h1>
       <p className="mt-1 text-sm text-neutral-500">Owner and patient information — spec sections 3 &amp; 4.</p>
 
       {error && (
@@ -22,14 +22,14 @@ export default async function RegisterPage({
       )}
 
       <form action="/api/registrations" method="POST" className="mt-6 space-y-6">
-        <section className="rounded-xl border border-neutral-200 bg-white p-6 shadow-sm">
+        <section className="rounded-xl border border-neutral-200 bg-white p-5 shadow-sm transition-shadow duration-200 sm:p-6 hover:shadow-md">
           <h2 className="mb-4 font-semibold text-neutral-900">Owner</h2>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label="First name" name="firstName" required />
             <Field label="Last name" name="lastName" required />
             <Field label="Primary phone" name="primaryPhone" type="tel" />
             <Field label="Email" name="email" type="email" />
-            <Field label="Street" name="street" className="col-span-2" />
+            <Field label="Street" name="street" className="sm:col-span-2" />
             <Field label="City" name="city" />
             <Field label="State" name="state" />
             <Field label="ZIP" name="zip" />
@@ -40,9 +40,9 @@ export default async function RegisterPage({
           </label>
         </section>
 
-        <section className="rounded-xl border border-neutral-200 bg-white p-6 shadow-sm">
+        <section className="rounded-xl border border-neutral-200 bg-white p-5 shadow-sm transition-shadow duration-200 sm:p-6 hover:shadow-md">
           <h2 className="mb-4 font-semibold text-neutral-900">Patient</h2>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label="Pet name" name="patientName" required />
             <div>
               <label className="mb-1 block text-xs font-medium text-neutral-600">
@@ -51,7 +51,7 @@ export default async function RegisterPage({
               <select
                 name="species"
                 required
-                className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm focus:border-brand-teal-bright focus:outline-none"
+                className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm transition-colors duration-150 focus:border-brand-teal-bright focus:outline-none"
               >
                 <option value="CANINE">Canine</option>
                 <option value="FELINE">Feline</option>
@@ -62,13 +62,13 @@ export default async function RegisterPage({
             <Field label="Color" name="color" />
             <Field label="Sex" name="sex" />
             <Field label="Weight (lb)" name="weightLb" type="number" />
-            <Field label="Microchip number" name="microchipNumber" className="col-span-2" />
+            <Field label="Microchip number" name="microchipNumber" className="sm:col-span-2" />
           </div>
         </section>
 
         <button
           type="submit"
-          className="rounded-md bg-brand-pink px-5 py-2.5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-brand-pink-dark"
+          className="w-full rounded-md bg-brand-pink px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-brand-pink-dark hover:shadow-md active:translate-y-0 sm:w-auto"
         >
           Save and continue to scheduling
         </button>
@@ -100,7 +100,7 @@ function Field({
         name={name}
         type={type}
         required={required}
-        className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm focus:border-brand-teal-bright focus:outline-none"
+        className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm transition-colors duration-150 focus:border-brand-teal-bright focus:outline-none"
       />
     </div>
   );

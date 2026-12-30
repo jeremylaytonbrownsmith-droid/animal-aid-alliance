@@ -76,7 +76,7 @@ export function BoardRow({
   }
 
   return (
-    <div className="flex items-center justify-between rounded-xl border border-neutral-200 bg-white px-6 py-4 shadow-sm">
+    <div className="flex flex-col items-start justify-between gap-3 rounded-xl border border-neutral-200 bg-white px-4 py-4 shadow-sm transition-shadow duration-200 hover:shadow-md sm:flex-row sm:items-center sm:gap-4 sm:px-6">
       <div className="flex items-center gap-4">
         <div>
           <p className="font-semibold text-neutral-900">{patientName}</p>
@@ -87,7 +87,7 @@ export function BoardRow({
           </p>
         </div>
       </div>
-      <div className="flex items-center gap-3">
+      <div className="flex w-full flex-wrap items-center gap-3 sm:w-auto sm:flex-nowrap">
         <span className="text-xs text-neutral-400">{minutesInStage} min</span>
         <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${STATUS_STYLES[status] ?? "bg-neutral-100 text-neutral-600"}`}>
           {LABELS[status] ?? status}
@@ -96,7 +96,7 @@ export function BoardRow({
           disabled={pending || nextOptions.length === 0}
           onChange={(e) => e.target.value && advance(e.target.value as AppointmentStatus)}
           defaultValue=""
-          className="rounded-md border border-neutral-300 px-2 py-1 text-xs disabled:opacity-40"
+          className="rounded-md border border-neutral-300 px-2 py-1 text-xs transition-colors duration-150 focus:border-brand-teal-bright focus:outline-none disabled:opacity-40"
         >
           <option value="" disabled>
             Move to…

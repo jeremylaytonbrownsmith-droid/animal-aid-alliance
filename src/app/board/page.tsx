@@ -29,8 +29,8 @@ export default async function BoardPage() {
   });
 
   return (
-    <main className="mx-auto max-w-5xl px-6 py-12">
-      <h1 className="text-2xl font-bold text-brand-teal">Live clinic board</h1>
+    <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
+      <h1 className="text-xl font-bold text-brand-teal sm:text-2xl">Live clinic board</h1>
       <p className="mt-1 text-sm text-neutral-500">
         Spec section 17 — real-time status for everyone currently in the clinic.
       </p>

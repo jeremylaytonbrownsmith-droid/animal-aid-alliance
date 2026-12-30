@@ -45,15 +45,15 @@ export default async function DashboardPage() {
   ];
 
   return (
-    <main className="mx-auto max-w-5xl px-6 py-12">
-      <h1 className="text-3xl font-bold text-brand-teal">Animal Aid Alliance</h1>
+    <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
+      <h1 className="text-2xl font-bold text-brand-teal sm:text-3xl">Animal Aid Alliance</h1>
       <p className="mt-1 text-sm text-neutral-500">Spay &amp; neuter clinic EMR</p>
 
-      <div className="mt-8 grid grid-cols-3 gap-4">
+      <div className="mt-6 grid grid-cols-1 gap-4 sm:mt-8 sm:grid-cols-3">
         {stats.map((stat) => (
           <div
             key={stat.label}
-            className="rounded-xl border border-neutral-200 bg-white p-6 text-center shadow-sm"
+            className="rounded-xl border border-neutral-200 bg-white p-6 text-center shadow-sm transition-shadow duration-200 hover:shadow-md"
           >
             <p className="text-3xl font-bold text-brand-pink">{stat.value}</p>
             <p className="mt-1 text-xs uppercase tracking-wide text-neutral-500">{stat.label}</p>
@@ -61,45 +61,47 @@ export default async function DashboardPage() {
         ))}
       </div>
 
-      <div className="mt-8 rounded-xl border border-neutral-200 bg-white shadow-sm">
-        <div className="border-b border-neutral-200 px-6 py-4">
+      <div className="mt-6 overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm sm:mt-8">
+        <div className="border-b border-neutral-200 px-4 py-4 sm:px-6">
           <h2 className="font-semibold text-neutral-900">Today&rsquo;s schedule</h2>
         </div>
-        <table className="w-full text-left text-sm">
-          <thead className="border-b border-neutral-200 text-xs uppercase tracking-wide text-neutral-500">
-            <tr>
-              <th className="px-6 py-2 font-medium">Patient</th>
-              <th className="px-6 py-2 font-medium">Owner</th>
-              <th className="px-6 py-2 font-medium">Type</th>
-              <th className="px-6 py-2 font-medium">Status</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-neutral-100">
-            {todaysAppointments.map((appt) => (
-              <tr key={appt.id}>
-                <td className="px-6 py-3 font-medium text-neutral-900">{appt.patient.name}</td>
-                <td className="px-6 py-3 text-neutral-600">
-                  {appt.owner.firstName} {appt.owner.lastName}
-                </td>
-                <td className="px-6 py-3 text-neutral-500">{appt.appointmentType}</td>
-                <td className="px-6 py-3">
-                  <span
-                    className={`rounded-full px-2.5 py-1 text-xs font-semibold ${STATUS_STYLES[appt.status] ?? "bg-neutral-100 text-neutral-600"}`}
-                  >
-                    {appt.status.replaceAll("_", " ")}
-                  </span>
-                </td>
-              </tr>
-            ))}
-            {todaysAppointments.length === 0 && (
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[560px] text-left text-sm">
+            <thead className="border-b border-neutral-200 text-xs uppercase tracking-wide text-neutral-500">
               <tr>
-                <td colSpan={4} className="px-6 py-8 text-center text-neutral-400">
-                  No appointments scheduled for today.
-                </td>
+                <th className="px-4 py-2 font-medium sm:px-6">Patient</th>
+                <th className="px-4 py-2 font-medium sm:px-6">Owner</th>
+                <th className="px-4 py-2 font-medium sm:px-6">Type</th>
+                <th className="px-4 py-2 font-medium sm:px-6">Status</th>
               </tr>
-            )}
-          </tbody>
-        </table>
+            </thead>
+            <tbody className="divide-y divide-neutral-100">
+              {todaysAppointments.map((appt) => (
+                <tr key={appt.id} className="transition-colors duration-150 hover:bg-brand-slate-tint/40">
+                  <td className="px-4 py-3 font-medium text-neutral-900 sm:px-6">{appt.patient.name}</td>
+                  <td className="px-4 py-3 text-neutral-600 sm:px-6">
+                    {appt.owner.firstName} {appt.owner.lastName}
+                  </td>
+                  <td className="px-4 py-3 text-neutral-500 sm:px-6">{appt.appointmentType}</td>
+                  <td className="px-4 py-3 sm:px-6">
+                    <span
+                      className={`rounded-full px-2.5 py-1 text-xs font-semibold ${STATUS_STYLES[appt.status] ?? "bg-neutral-100 text-neutral-600"}`}
+                    >
+                      {appt.status.replaceAll("_", " ")}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+              {todaysAppointments.length === 0 && (
+                <tr>
+                  <td colSpan={4} className="px-6 py-8 text-center text-neutral-400">
+                    No appointments scheduled for today.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
     </main>
   );

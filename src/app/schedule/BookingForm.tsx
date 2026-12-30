@@ -129,15 +129,15 @@ export function BookingForm({
         </div>
       )}
 
-      <section className="rounded-xl border border-neutral-200 bg-white p-6 shadow-sm">
+      <section className="rounded-xl border border-neutral-200 bg-white p-5 shadow-sm transition-shadow duration-200 sm:p-6 hover:shadow-md">
         <h2 className="mb-4 font-semibold text-neutral-900">Appointment</h2>
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <label className="mb-1 block text-xs font-medium text-neutral-600">Patient</label>
             <select
               value={patientId}
               onChange={(e) => setPatientId(e.target.value)}
-              className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm"
+              className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm transition-colors duration-150 focus:border-brand-teal-bright focus:outline-none"
             >
               {patients.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -153,7 +153,7 @@ export function BookingForm({
               value={scheduledDate}
               onChange={(e) => setScheduledDate(e.target.value)}
               required
-              className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm"
+              className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm transition-colors duration-150 focus:border-brand-teal-bright focus:outline-none"
             />
           </div>
           <div>
@@ -161,7 +161,7 @@ export function BookingForm({
             <select
               value={appointmentType}
               onChange={(e) => setAppointmentType(e.target.value)}
-              className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm"
+              className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm transition-colors duration-150 focus:border-brand-teal-bright focus:outline-none"
             >
               <option value="SPAY">Spay</option>
               <option value="NEUTER">Neuter</option>
@@ -176,7 +176,7 @@ export function BookingForm({
               <select
                 value={surgeryCategory}
                 onChange={(e) => setSurgeryCategory(e.target.value)}
-                className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm"
+                className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm transition-colors duration-150 focus:border-brand-teal-bright focus:outline-none"
               >
                 <option value="CANINE_SPAY">Canine spay</option>
                 <option value="CANINE_NEUTER">Canine neuter</option>
@@ -188,7 +188,7 @@ export function BookingForm({
         </div>
       </section>
 
-      <section className="rounded-xl border border-neutral-200 bg-white p-6 shadow-sm">
+      <section className="rounded-xl border border-neutral-200 bg-white p-5 shadow-sm transition-shadow duration-200 sm:p-6 hover:shadow-md">
         <h2 className="mb-4 font-semibold text-neutral-900">Services &amp; packages</h2>
         <p className="mb-3 text-xs text-neutral-500">
           Predefine what this patient gets for the day — pick a package or individual services.
@@ -197,7 +197,7 @@ export function BookingForm({
           {packages.map((pkg) => (
             <label
               key={pkg.id}
-              className="flex items-center justify-between rounded-md border border-neutral-200 px-3 py-2 text-sm hover:bg-brand-slate-tint"
+              className="flex flex-col gap-1 rounded-md border border-neutral-200 px-3 py-2 text-sm transition-colors duration-150 hover:bg-brand-slate-tint sm:flex-row sm:items-center sm:justify-between"
             >
               <span className="flex items-center gap-2">
                 <input
@@ -211,13 +211,13 @@ export function BookingForm({
                   <span className="block text-xs text-neutral-400">{pkg.includes.join(", ")}</span>
                 </span>
               </span>
-              <span className="font-medium text-neutral-700">{formatCents(pkg.priceCents)}</span>
+              <span className="pl-6 font-medium text-neutral-700 sm:pl-0">{formatCents(pkg.priceCents)}</span>
             </label>
           ))}
           {services.map((service) => (
             <label
               key={service.id}
-              className="flex items-center justify-between rounded-md border border-neutral-200 px-3 py-2 text-sm hover:bg-brand-slate-tint"
+              className="flex items-center justify-between rounded-md border border-neutral-200 px-3 py-2 text-sm transition-colors duration-150 hover:bg-brand-slate-tint"
             >
               <span className="flex items-center gap-2">
                 <input
@@ -242,7 +242,7 @@ export function BookingForm({
         type="button"
         disabled={submitting || !scheduledDate}
         onClick={() => submit(false)}
-        className="rounded-md bg-brand-pink px-5 py-2.5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-brand-pink-dark disabled:opacity-50"
+        className="w-full rounded-md bg-brand-pink px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-brand-pink-dark hover:shadow-md active:translate-y-0 disabled:translate-y-0 disabled:opacity-50 disabled:shadow-none sm:w-auto"
       >
         {submitting ? "Booking…" : "Book appointment"}
       </button>

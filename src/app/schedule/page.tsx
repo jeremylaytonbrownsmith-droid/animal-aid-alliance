@@ -31,8 +31,8 @@ export default async function SchedulePage({
   ]);
 
   return (
-    <main className="mx-auto max-w-2xl px-6 py-12">
-      <h1 className="text-2xl font-bold text-brand-teal">Schedule an appointment</h1>
+    <main className="mx-auto max-w-2xl px-4 py-8 sm:px-6 sm:py-12">
+      <h1 className="text-xl font-bold text-brand-teal sm:text-2xl">Schedule an appointment</h1>
       <p className="mt-1 text-sm text-neutral-500">Spec section 5 — booking with capacity checking.</p>
 
       <BookingForm
