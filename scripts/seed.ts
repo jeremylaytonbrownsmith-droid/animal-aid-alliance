@@ -1,0 +1,85 @@
+import { PrismaClient } from "@prisma/client";
+import { hashPassword } from "../src/lib/auth/password";
+
+const prisma = new PrismaClient();
+
+async function main() {
+  const location = await prisma.clinicLocation.upsert({
+    where: { id: "seed-main-clinic" },
+    update: {},
+    create: {
+      id: "seed-main-clinic",
+      name: "Main Clinic",
+      city: "Durham",
+      state: "NC",
+    },
+  });
+
+  const admin = await prisma.appUser.upsert({
+    where: { email: "admin@example.com" },
+    update: {},
+    create: {
+      name: "Clinic Admin",
+      email: "admin@example.com",
+      passwordHash: hashPassword(process.env.SEED_ADMIN_PASSWORD ?? "localdevpassword123"),
+      role: "ADMINISTRATOR",
+    },
+  });
+
+  // Service catalog — synthetic prices/names for development, not what
+  // the clinic actually charges. Confirm real pricing before using this
+  // for anything but local testing (see DECISIONS.md: clinic fee $15 is
+  // the only real figure from the spec; the rest here are placeholders).
+  const services = await Promise.all(
+    [
+      { name: "Dog Spay", priceCents: 13800 },
+      { name: "Dog Neuter", priceCents: 11800 },
+      { name: "Cat Spay", priceCents: 9800 },
+      { name: "Cat Neuter", priceCents: 7800 },
+      { name: "Rabies 1 year vaccine", priceCents: 1500 },
+      { name: "DA2PP - 1 year", priceCents: 1800 },
+      { name: "Bordetella Vaccine", priceCents: 1800 },
+      { name: "FeLV Vaccine", priceCents: 2200 },
+      { name: "Flea Treatment", priceCents: 1200 },
+      { name: "Microchip", priceCents: 2500 },
+    ].map((s) =>
+      prisma.service.upsert({
+        where: { id: `seed-${s.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}` },
+        update: {},
+        create: { id: `seed-${s.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`, ...s },
+      }),
+    ),
+  );
+
+  const byName = (name: string) => services.find((s) => s.name === name)!;
+
+  const puppyPackage = await prisma.servicePackage.upsert({
+    where: { id: "seed-puppy-package" },
+    update: {},
+    create: { id: "seed-puppy-package", name: "Puppy Package", priceCents: 6500 },
+  });
+
+  for (const name of ["Bordetella Vaccine", "DA2PP - 1 year", "Rabies 1 year vaccine", "Flea Treatment"]) {
+    await prisma.servicePackageItem.upsert({
+      where: { packageId_serviceId: { packageId: puppyPackage.id, serviceId: byName(name).id } },
+      update: {},
+      create: { packageId: puppyPackage.id, serviceId: byName(name).id },
+    });
+  }
+
+  console.log("Seeded:", {
+    location: location.name,
+    admin: admin.email,
+    services: services.length,
+    package: puppyPackage.name,
+  });
+}
+
+main()
+  .catch((error) => {
+    console.error(error);
+    process.exitCode = 1;
+  })
+  .finally(async () => {
+    await prisma.$disconnect();
+  });
