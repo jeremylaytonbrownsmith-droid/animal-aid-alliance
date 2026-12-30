@@ -1,27 +1,39 @@
-# Open questions — blocked on Julie's specs
+# Open questions
 
-Nothing in this repo should be built against these assumptions. Confirm
-with the client first; this just tracks what's unknown.
+Resolved by the real spec (functional requirements, Dec 2026):
+- ~~Scope: narrow medical tool vs. fuller shelter-management shape?~~ —
+  resolved: full veterinary clinic EMR for HQHVSN, not a shelter system.
+  No fundraising/donor portal in the spec at all (the earlier
+  fundraising-tie-in concept doesn't apply — glad it wasn't built first).
+- ~~Existing systems~~ — resolved: nothing to migrate from; this replaces
+  paying for IDEXX Neo/ezyVet/Clinic HQ/Avamark/EZ Vet going forward.
+- ~~Aesthetic direction~~ — resolved: the client's real brand (dark/bright
+  teal, hot pink), not the earlier Buzz-inspired guess.
 
-- **Scope**: does "EMR" mean a narrow medical-records tool, or something
-  closer to Buzz's fuller shelter-management shape (intake, foster,
-  adoption, medical, financial all together)? Her own word was "simple,"
-  but that's the only signal so far.
-- **Species/scale**: what animals, how many, how many staff/locations.
-- **Existing systems**: is there a current EMR, spreadsheet, or donor-CRM
-  in use today that this needs to replace or integrate with?
-- **Fundraising tie-in**: confirmed as wanted (per Jeremy — "nice to have
-  a portal... access some of that fundraising piece... how many pets come
-  through from that fundraising perspective") but not yet confirmed by
-  the client. What exactly should donors see — per-animal sponsorship,
-  aggregate impact numbers, both?
-- **Payment processor**: none chosen yet. Follow the same
-  adapter-behind-an-interface pattern as both Second Chance apps so this
-  isn't a rearchitecture later.
-- **Legal/compliance**: animal medical records aren't HIPAA-covered, but
-  check whether the client's state has its own veterinary-record
-  requirements, and get the client's sign-off before any donor-facing
-  claims about how funds are used (CLAUDE.md rule 6).
-- **Aesthetic direction**: leaning toward Buzz Rescue Group's look (warm,
-  card-based, modern) over OERCA's dated enterprise style — confirm once
-  the client has a say, or brand assets exist.
+Still open, blocked on verification or the client:
+
+- **North Carolina rabies certificate requirements** (spec section 12) —
+  the spec itself says "verify before implementation." Don't guess at
+  certificate fields or tag-inventory rules.
+- **Controlled substance recordkeeping requirements** (spec section 19) —
+  the spec itself says "verify applicable controlled substance
+  requirements." Anesthetic/pain medications used in surgery are likely
+  DEA-regulated even in veterinary use; confirm what reconciliation and
+  logging is legally required before building that module for real use.
+- **Clinical review commitment** — confirm with Julie that Dr. Daube or
+  Dr. Boggs will formally review the anesthesia/surgical/rabies workflows
+  before they go live (see CLAUDE.md hard rule 6). Board membership alone
+  isn't the same as a committed review.
+- **Payment processor**: spec recommends Square or Stripe (section 24).
+  Not chosen yet — follow the same adapter-behind-an-interface pattern as
+  both Second Chance apps.
+- **Integrations to evaluate** (section 24): Jotform for registration,
+  AKC Reunite for microchips, DYMO/Zebra label printing, barcode
+  scanners, accounting software. "Evaluate API availability, costs and
+  reliability" per the spec — not yet done.
+- **Data dictionary** — the spec's own next step (section 26): field
+  types, required/optional status, validation, defaults, permissions,
+  and record relationships, beyond what Stage 1's schema already
+  captures. Needed before Stage 4 (clinical records) in particular.
+- **Clinic fee** — spec says "$15 per owner animal, configurable." Confirm
+  current fee and any per-location variation before building financials.

@@ -1,0 +1,283 @@
+// Stage 1 schema: foundation, registration, and scheduling (per the build
+// pathway — registration/scheduling first, clinical records come later and
+// are gated on veterinary review before any real patient data touches them).
+// Field choices follow the client's functional requirements spec directly
+// (AAA EMR Functional Requirements v1.0, Dec 2026), not a generic EMR guess.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum StaffRole {
+  ADMINISTRATOR
+  CLINIC_DIRECTOR
+  VETERINARIAN
+  REGISTERED_VET_TECH
+  VET_ASSISTANT
+  SUPERVISED_STUDENT
+  CHECKIN_VOLUNTEER
+  RECOVERY_VOLUNTEER
+  DISCHARGE_VOLUNTEER
+  FINANCE_ADMINISTRATOR
+  COMMUNITY_PARTNER
+
+  // Spec section 22: "restrict clinical orders, prescriptions and
+  // signatures to authorized users." Which of these roles may do what is
+  // enforced in code (src/lib/auth/permissions.ts), not just by this list.
+}
+
+model AppUser {
+  id           String    @id @default(cuid())
+  name         String
+  email        String    @unique
+  passwordHash String
+  role         StaffRole
+  active       Boolean   @default(true)
+  createdAt    DateTime  @default(now())
+
+  assignedAppointments Appointment[] @relation("AssignedVeterinarian")
+  auditEntries         AuditLog[]
+
+  @@map("app_users")
+}
+
+model ClinicLocation {
+  id      String  @id @default(cuid())
+  name    String
+  address String?
+  city    String?
+  state   String?
+  zip     String?
+  active  Boolean @default(true)
+
+  appointments Appointment[]
+
+  @@map("clinic_locations")
+}
+
+// Spec section 3. One owner may have multiple patients.
+model Owner {
+  id      String  @id @default(cuid())
+
+  firstName String
+  lastName  String
+
+  street String?
+  city   String?
+  state  String?
+  zip    String?
+  county String?
+
+  primaryPhone   String?
+  secondaryPhone String?
+  email          String?
+  preferredCommunication String? // "phone" | "email" | "text" — free text for now, pending her confirmation of the exact set
+
+  emergencyContactName  String?
+  emergencyContactPhone String?
+
+  referralSource            String?
+  financialAssistanceProgram String?
+  communicationConsent      Boolean @default(false)
+  notes                     String? @db.Text
+
+  voidedAt     DateTime?
+  voidedReason String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  patients     Patient[]
+  appointments Appointment[]
+  consentForms ConsentForm[]
+
+  @@map("owners")
+}
+
+enum Species {
+  CANINE
+  FELINE
+  OTHER
+}
+
+enum ReproductiveStatus {
+  INTACT
+  SPAYED
+  NEUTERED
+  UNKNOWN
+}
+
+// Spec section 4: permanent record, never overwritten. Historical
+// encounters/surgeries/vaccines/meds/labs attach to this via their own
+// models in later stages — this model only holds identity + alerts.
+model Patient {
+  id String @id @default(cuid())
+
+  ownerId String
+  owner   Owner  @relation(fields: [ownerId], references: [id])
+
+  name               String
+  species            Species
+  primaryBreed       String?
+  secondaryBreed     String?
+  color              String?
+  sex                String? // "male" | "female" — kept as free text pending her confirmation this isn't an enum (intersex/unknown cases)
+  reproductiveStatus ReproductiveStatus @default(UNKNOWN)
+
+  birthDateActual    DateTime?
+  birthDateEstimated DateTime?
+
+  weightLb Decimal? @db.Decimal(6, 2)
+  weightKg Decimal? @db.Decimal(6, 2)
+
+  microchipNumber String?
+  photoUrl        String?
+  ownershipStatus String? // e.g. "owned", "stray", "community cat" — confirm exact set with client
+
+  medicalAlerts     String? @db.Text
+  allergyAlerts     String? @db.Text
+  behavioralAlerts  String? @db.Text
+
+  voidedAt     DateTime?
+  voidedReason String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  appointments Appointment[]
+  consentForms ConsentForm[]
+  priorRecords PriorRecordUpload[]
+
+  @@map("patients")
+}
+
+// Spec section 4: "Upload prior records as PDFs, images or documents."
+model PriorRecordUpload {
+  id        String   @id @default(cuid())
+  patientId String
+  patient   Patient  @relation(fields: [patientId], references: [id])
+  fileUrl   String
+  fileName  String
+  uploadedAt DateTime @default(now())
+
+  @@map("prior_record_uploads")
+}
+
+enum AppointmentType {
+  SPAY
+  NEUTER
+  VACCINE
+  MICROCHIP
+  RECHECK
+}
+
+enum SurgeryCategory {
+  CANINE_SPAY
+  CANINE_NEUTER
+  FELINE_SPAY
+  FELINE_NEUTER
+}
+
+// Spec section 17's exact status list — the real-time workflow dashboard
+// (a later stage) will just be a view over this field's transitions.
+enum AppointmentStatus {
+  SCHEDULED
+  CHECKED_IN
+  PRE_OP
+  ANESTHESIA
+  SURGERY
+  VACCINATION_MICROCHIP
+  RECOVERY
+  READY_FOR_DISCHARGE
+  DISCHARGED
+  MEDICAL_HOLD
+  CANCELLED
+  NO_SHOW
+}
+
+model Appointment {
+  id String @id @default(cuid())
+
+  clinicLocationId String
+  clinicLocation   ClinicLocation @relation(fields: [clinicLocationId], references: [id])
+
+  patientId String
+  patient   Patient @relation(fields: [patientId], references: [id])
+  ownerId   String
+  owner     Owner   @relation(fields: [ownerId], references: [id])
+
+  appointmentType AppointmentType
+  surgeryCategory SurgeryCategory?
+  scheduledDate   DateTime
+  weightRestrictionNotes String?
+
+  assignedVeterinarianId String?
+  assignedVeterinarian   AppUser? @relation("AssignedVeterinarian", fields: [assignedVeterinarianId], references: [id])
+
+  partnerAllocationNote String? // which community partner this slot is reserved for, if any
+
+  status AppointmentStatus @default(SCHEDULED)
+  statusChangedAt DateTime @default(now())
+
+  cancellationReason String?
+  noShowAt           DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("appointments")
+}
+
+enum ConsentFormType {
+  OWNER_REGISTRATION
+  MEDICAL_HISTORY
+  SURGICAL_ANESTHESIA_CONSENT
+  VACCINATION_MICROCHIP_AUTHORIZATION
+  EMERGENCY_TREATMENT_AUTHORIZATION
+  FINANCIAL_AGREEMENT
+  FINANCIAL_ASSISTANCE_ELIGIBILITY
+  DISCHARGE_ACKNOWLEDGMENT
+}
+
+// Spec section 6: "Save signed forms with date, time and form version in
+// the patient record." Signed forms are immutable once signed — a
+// correction creates a new row, same pattern as receipts in the other two
+// apps (never edit a signed record in place).
+model ConsentForm {
+  id String @id @default(cuid())
+
+  patientId String?
+  patient   Patient? @relation(fields: [patientId], references: [id])
+  ownerId   String
+  owner     Owner    @relation(fields: [ownerId], references: [id])
+
+  formType    ConsentFormType
+  formVersion String
+  signedAt    DateTime
+  signedByName String
+  documentUrl String // the rendered, signed PDF
+
+  createdAt DateTime @default(now())
+
+  @@map("consent_forms")
+}
+
+// Every mutation that touches a medical record or money writes one of
+// these — who, what, when, before/after. Same pattern as both Second
+// Chance apps' audit logs.
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  actor      AppUser? @relation(fields: [actorId], references: [id])
+  action     String
+  targetType String?
+  targetId   String?
+  before     Json?
+  after      Json?
+  createdAt  DateTime @default(now())
+
+  @@map("audit_logs")
+}
