@@ -62,7 +62,7 @@ export default async function RegisterPage({
             <Field label="Breed" name="primaryBreed" />
             <Field label="Color" name="color" />
             <Field label="Sex" name="sex" />
-            <Field label="Weight (lb)" name="weightLb" type="number" />
+            <Field label="Weight (lb)" name="weightLb" type="number" step="0.1" />
             <Field label="Microchip number" name="microchipNumber" className="sm:col-span-2 lg:col-span-1" />
           </div>
           <div className="mt-4">
@@ -146,12 +146,14 @@ function Field({
   type = "text",
   required,
   className,
+  step,
 }: {
   label: string;
   name: string;
   type?: string;
   required?: boolean;
   className?: string;
+  step?: string;
 }) {
   return (
     <div className={className}>
@@ -162,6 +164,7 @@ function Field({
         id={name}
         name={name}
         type={type}
+        step={step}
         required={required}
         className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm transition-colors duration-150 focus:border-brand-teal-bright focus:outline-none"
       />

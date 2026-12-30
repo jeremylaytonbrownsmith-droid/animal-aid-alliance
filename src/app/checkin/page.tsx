@@ -103,7 +103,7 @@ export default async function CheckInPage({
               </div>
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <Field label="Measured weight (lb)" name="measuredWeightLb" type="number" />
+                <Field label="Measured weight (lb)" name="measuredWeightLb" type="number" step="0.1" />
                 <Field label="Existing microchip #" name="existingMicrochipNumber" />
                 <Field label="Crate assignment" name="crateAssignment" />
                 <div>
@@ -147,13 +147,24 @@ export default async function CheckInPage({
   );
 }
 
-function Field({ label, name, type = "text" }: { label: string; name: string; type?: string }) {
+function Field({
+  label,
+  name,
+  type = "text",
+  step,
+}: {
+  label: string;
+  name: string;
+  type?: string;
+  step?: string;
+}) {
   return (
     <div>
       <label className="mb-1 block text-xs font-medium text-neutral-600">{label}</label>
       <input
         name={name}
         type={type}
+        step={step}
         className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm transition-colors duration-150 focus:border-brand-teal-bright focus:outline-none"
       />
     </div>

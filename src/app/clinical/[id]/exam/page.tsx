@@ -66,7 +66,7 @@ export default async function ExamPage({
       <form action={`/api/appointments/${id}/exam`} method="POST" className="mt-6 space-y-6">
         <Section title="Vitals">
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-            <NumberField label="Weight (lb)" name="weightLb" />
+            <NumberField label="Weight (lb)" name="weightLb" step="0.1" />
             <NumberField label="Temp (°F)" name="temperatureF" step="0.1" />
             <NumberField label="Pulse (bpm)" name="pulseBpm" />
             <NumberField label="Resp. rate" name="respiratoryRate" />
