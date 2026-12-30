@@ -70,12 +70,17 @@ export default async function CheckInPage({
 
               <div className="rounded-lg border border-neutral-200 bg-brand-slate-tint/30 p-4">
                 <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-neutral-500">
-                  Surgical &amp; anesthesia consent
+                  Intake consent packet
                 </p>
                 <p className="mb-3 rounded-md bg-amber-50 px-3 py-2 text-xs text-amber-800">
                   [UNVERIFIED — placeholder text, not reviewed by counsel] I authorize Animal Aid
-                  Alliance to perform the surgical and anesthesia procedures discussed for my
-                  animal, and understand that anesthesia and surgery carry inherent risk.
+                  Alliance to (1) perform the surgical and anesthesia procedures discussed for my
+                  animal, understanding that anesthesia and surgery carry inherent risk; (2)
+                  administer vaccinations and implant a microchip as part of this visit; (3)
+                  provide emergency treatment at the clinic&rsquo;s discretion if my animal&rsquo;s
+                  condition changes and I cannot be reached; and (4) I agree to pay for the
+                  services rendered on this visit. One signature below covers all four
+                  authorizations.
                 </p>
                 <div className="mb-3">
                   <label className="mb-1 block text-xs font-medium text-neutral-600">

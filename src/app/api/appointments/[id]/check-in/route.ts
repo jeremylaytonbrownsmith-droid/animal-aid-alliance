@@ -26,9 +26,17 @@ const checkInSchema = z.object({
 });
 
 // [UNVERIFIED] — placeholder consent text shown on /checkin, not
-// reviewed by counsel. Bump this version string whenever the wording
-// changes (ConsentForm rows are immutable — CLAUDE.md hard rule 4).
-const SURGICAL_ANESTHESIA_CONSENT_VERSION = "surgical-anesthesia-consent-v1-unverified";
+// reviewed by counsel. One signature on that intake packet covers all
+// four form types below; bump this version whenever the on-screen
+// wording changes (ConsentForm rows are immutable — CLAUDE.md hard
+// rule 4).
+const CHECKIN_INTAKE_CONSENT_VERSION = "checkin-intake-packet-v1-unverified";
+const CHECKIN_CONSENT_FORM_TYPES = [
+  "SURGICAL_ANESTHESIA_CONSENT",
+  "VACCINATION_MICROCHIP_AUTHORIZATION",
+  "EMERGENCY_TREATMENT_AUTHORIZATION",
+  "FINANCIAL_AGREEMENT",
+] as const;
 
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   let user;
@@ -58,6 +66,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     return NextResponse.redirect(url, 303);
   }
   const data = parsed.data;
+  const signedAt = new Date();
 
   await prisma.$transaction([
     prisma.checkInRecord.create({
@@ -80,17 +89,19 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       where: { id },
       data: { status: "CHECKED_IN", statusChangedAt: new Date() },
     }),
-    prisma.consentForm.create({
-      data: {
-        ownerId: appointment.ownerId,
-        patientId: appointment.patientId,
-        formType: "SURGICAL_ANESTHESIA_CONSENT",
-        formVersion: SURGICAL_ANESTHESIA_CONSENT_VERSION,
-        signedAt: new Date(),
-        signedByName: data.consentSignedByName,
-        documentUrl: data.consentSignatureDataUrl,
-      },
-    }),
+    ...CHECKIN_CONSENT_FORM_TYPES.map((formType) =>
+      prisma.consentForm.create({
+        data: {
+          ownerId: appointment.ownerId,
+          patientId: appointment.patientId,
+          formType,
+          formVersion: CHECKIN_INTAKE_CONSENT_VERSION,
+          signedAt,
+          signedByName: data.consentSignedByName,
+          documentUrl: data.consentSignatureDataUrl,
+        },
+      }),
+    ),
   ]);
 
   await logAction({

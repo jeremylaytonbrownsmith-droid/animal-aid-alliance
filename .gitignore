@@ -13,6 +13,10 @@
 # production
 /build
 
+# locally stored prior-record files (src/lib/storage/adapter.ts) —
+# never commit real patient documents to git
+/uploads
+
 # misc
 .DS_Store
 *.pem

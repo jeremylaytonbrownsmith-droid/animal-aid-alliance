@@ -23,6 +23,10 @@ const registrationSchema = z.object({
   sex: z.string().optional(),
   weightLb: optionalPositiveNumber(),
   microchipNumber: z.string().optional(),
+  knownMedicalHistory: z.string().optional(),
+
+  requestFinancialAssistance: z.literal("on").optional(),
+  financialAssistanceNotes: z.string().optional(),
 
   signedByName: z.string().trim().min(1, "A signature name is required"),
   signatureDataUrl: z
@@ -32,11 +36,14 @@ const registrationSchema = z.object({
 });
 
 // [UNVERIFIED] — placeholder acknowledgment text shown on /register, not
-// reviewed by counsel. Bump this version string whenever the wording
-// changes, so existing signed ConsentForm rows keep referring to the
-// exact text the owner actually saw and signed (consent forms are
+// reviewed by counsel. Bump these version strings whenever the matching
+// wording changes, so existing signed ConsentForm rows keep referring to
+// the exact text the owner actually saw and signed (consent forms are
 // immutable — see CLAUDE.md hard rule 4).
 const OWNER_REGISTRATION_CONSENT_VERSION = "owner-registration-v1-unverified";
+const MEDICAL_HISTORY_CONSENT_VERSION = "medical-history-v1-unverified";
+const FINANCIAL_ASSISTANCE_ELIGIBILITY_CONSENT_VERSION =
+  "financial-assistance-eligibility-v1-unverified";
 
 export async function POST(request: Request) {
   let user;
@@ -68,6 +75,11 @@ export async function POST(request: Request) {
         state: data.state || null,
         zip: data.zip || null,
         communicationConsent: data.communicationConsent === "on",
+        financialAssistanceProgram:
+          data.requestFinancialAssistance === "on" ? "Requested — pending staff review" : null,
+        notes: data.financialAssistanceNotes
+          ? `Financial assistance request notes: ${data.financialAssistanceNotes}`
+          : null,
       },
     });
 
@@ -81,8 +93,11 @@ export async function POST(request: Request) {
         sex: data.sex || null,
         weightLb: data.weightLb ?? null,
         microchipNumber: data.microchipNumber || null,
+        medicalAlerts: data.knownMedicalHistory || null,
       },
     });
+
+    const signedAt = new Date();
 
     await tx.consentForm.create({
       data: {
@@ -90,11 +105,37 @@ export async function POST(request: Request) {
         patientId: patient.id,
         formType: "OWNER_REGISTRATION",
         formVersion: OWNER_REGISTRATION_CONSENT_VERSION,
-        signedAt: new Date(),
+        signedAt,
         signedByName: data.signedByName,
         documentUrl: data.signatureDataUrl,
       },
     });
+
+    await tx.consentForm.create({
+      data: {
+        ownerId: owner.id,
+        patientId: patient.id,
+        formType: "MEDICAL_HISTORY",
+        formVersion: MEDICAL_HISTORY_CONSENT_VERSION,
+        signedAt,
+        signedByName: data.signedByName,
+        documentUrl: data.signatureDataUrl,
+      },
+    });
+
+    if (data.requestFinancialAssistance === "on") {
+      await tx.consentForm.create({
+        data: {
+          ownerId: owner.id,
+          patientId: patient.id,
+          formType: "FINANCIAL_ASSISTANCE_ELIGIBILITY",
+          formVersion: FINANCIAL_ASSISTANCE_ELIGIBILITY_CONSENT_VERSION,
+          signedAt,
+          signedByName: data.signedByName,
+          documentUrl: data.signatureDataUrl,
+        },
+      });
+    }
 
     return { owner, patient };
   });

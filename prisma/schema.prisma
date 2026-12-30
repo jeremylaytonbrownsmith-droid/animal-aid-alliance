@@ -48,6 +48,7 @@ model AppUser {
 
   assignedAppointments Appointment[] @relation("AssignedVeterinarian")
   auditEntries         AuditLog[]
+  priorRecordsUploaded PriorRecordUpload[]
 
   checkInsStaffed             CheckInRecord[]       @relation("CheckInStaff")
   examsAsVeterinarian         PreOpExam[]           @relation("ExamVeterinarian")
@@ -187,12 +188,26 @@ model Patient {
 
 // Spec section 4: "Upload prior records as PDFs, images or documents."
 model PriorRecordUpload {
-  id         String   @id @default(cuid())
-  patientId  String
-  patient    Patient  @relation(fields: [patientId], references: [id])
-  fileUrl    String
-  fileName   String
+  id        String  @id @default(cuid())
+  patientId String
+  patient   Patient @relation(fields: [patientId], references: [id])
+
+  uploadedByStaffId String
+  uploadedByStaff   AppUser @relation(fields: [uploadedByStaffId], references: [id])
+
+  // Opaque key into the storage adapter (src/lib/storage/adapter.ts),
+  // not a public URL — these are prior veterinary/medical records and
+  // are served only through an authenticated route, never statically.
+  storageKey    String
+  fileName      String
+  mimeType      String
+  fileSizeBytes Int
+  description   String?
+
   uploadedAt DateTime @default(now())
+
+  voidedAt     DateTime?
+  voidedReason String?
 
   @@map("prior_record_uploads")
 }

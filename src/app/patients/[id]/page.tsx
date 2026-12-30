@@ -18,10 +18,17 @@ const CLINICAL_ROUTES: Record<string, { path: string; label: string }[]> = {
   READY_FOR_DISCHARGE: [{ path: "discharge", label: "Discharge" }],
 };
 
-export default async function PatientRecordPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function PatientRecordPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ error?: string }>;
+}) {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
   const { id } = await params;
+  const { error } = await searchParams;
 
   const patient = await prisma.patient.findUnique({
     where: { id },
@@ -32,6 +39,7 @@ export default async function PatientRecordPage({ params }: { params: Promise<{ 
       microchipRecords: { orderBy: { createdAt: "desc" } },
       prescriptions: { orderBy: { createdAt: "desc" }, include: { medication: true } },
       complicationFollowUps: { orderBy: { createdAt: "desc" } },
+      priorRecords: { orderBy: { uploadedAt: "desc" }, include: { uploadedByStaff: true } },
     },
   });
   if (!patient || patient.voidedAt) notFound();
@@ -55,6 +63,12 @@ export default async function PatientRecordPage({ params }: { params: Promise<{ 
         {patient.weightLb && ` · ${patient.weightLb} lb`}
         {patient.microchipNumber && ` · chip ${patient.microchipNumber}`}
       </p>
+
+      {error && (
+        <p className="mt-4 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+          {error}
+        </p>
+      )}
 
       {(patient.medicalAlerts || patient.allergyAlerts || patient.behavioralAlerts) && (
         <section className="mt-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800 shadow-sm">
@@ -175,6 +189,93 @@ export default async function PatientRecordPage({ params }: { params: Promise<{ 
             ))}
           </ul>
         )}
+      </section>
+
+      <section className="mt-6 rounded-xl border border-neutral-200 bg-white p-5 shadow-sm sm:p-6">
+        <div className="mb-4 flex items-center justify-between">
+          <h2 className="font-semibold text-neutral-900">
+            Prior records{" "}
+            <span className="font-normal text-neutral-400">
+              ({patient.priorRecords.filter((r) => !r.voidedAt).length})
+            </span>
+          </h2>
+          <a href="/api/prior-records/export" className="text-xs font-medium text-brand-teal hover:underline">
+            Export CSV
+          </a>
+        </div>
+        <p className="mb-4 text-sm text-neutral-500">
+          Records from another clinic — e.g. an existing rabies certificate — spec section 4.
+        </p>
+        {patient.priorRecords.filter((r) => !r.voidedAt).length === 0 ? (
+          <p className="text-sm text-neutral-500">No prior records uploaded.</p>
+        ) : (
+          <ul className="mb-4 divide-y divide-neutral-100 text-sm">
+            {patient.priorRecords
+              .filter((r) => !r.voidedAt)
+              .map((rec) => (
+                <li key={rec.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+                  <div>
+                    <a
+                      href={`/api/prior-records/${rec.id}/file`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="font-medium text-brand-teal hover:underline"
+                    >
+                      {rec.fileName}
+                    </a>
+                    <span className="ml-2 text-xs text-neutral-400">
+                      {(rec.fileSizeBytes / 1024).toFixed(0)} KB · uploaded by {rec.uploadedByStaff.name} ·{" "}
+                      {new Date(rec.uploadedAt).toLocaleDateString()}
+                    </span>
+                    {rec.description && <p className="text-xs text-neutral-500">{rec.description}</p>}
+                  </div>
+                  <form action={`/api/prior-records/${rec.id}/void`} method="POST" className="flex items-center gap-1">
+                    <input type="hidden" name="voidedReason" value="Removed from patient record" />
+                    <button
+                      type="submit"
+                      className="rounded-md border border-neutral-300 px-2 py-1 text-xs font-medium text-neutral-500 transition-colors duration-150 hover:border-red-300 hover:text-red-600"
+                    >
+                      Remove
+                    </button>
+                  </form>
+                </li>
+              ))}
+          </ul>
+        )}
+        <form
+          action={`/api/patients/${patient.id}/prior-records`}
+          method="POST"
+          encType="multipart/form-data"
+          className="flex flex-wrap items-end gap-3 border-t border-neutral-100 pt-4"
+        >
+          <div>
+            <label className="mb-1 block text-xs font-medium text-neutral-600">
+              File (PDF, JPEG, PNG, or WebP — max 15 MB)
+            </label>
+            <input
+              type="file"
+              name="file"
+              accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp"
+              required
+              className="text-sm"
+            />
+          </div>
+          <div className="flex-1">
+            <label className="mb-1 block text-xs font-medium text-neutral-600">Description (optional)</label>
+            <input
+              name="description"
+              type="text"
+              placeholder="e.g. Rabies certificate from previous clinic"
+              className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm transition-colors duration-150 focus:border-brand-teal-bright focus:outline-none"
+            />
+          </div>
+          <button
+            type="submit"
+            className="rounded-md bg-brand-pink px-4 py-2 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-brand-pink-dark hover:shadow-md active:translate-y-0"
+          >
+            Upload
+          </button>
+        </form>
       </section>
 
       {patient.complicationFollowUps.length > 0 && (

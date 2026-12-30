@@ -134,17 +134,22 @@ environment variables, or secrets between them.
   DECISIONS.md for what's sourced vs. still unconfirmed.
 - Touch/mouse signature capture (`src/components/SignaturePad.tsx`,
   Pointer Events — works on iPad, phone, and desktop) wired into real
-  `ConsentForm` records, not just checkboxes, at the three points with
-  the most legal/safety weight: registration (`OWNER_REGISTRATION`),
-  check-in (`SURGICAL_ANESTHESIA_CONSENT`, alongside the existing
-  "Consent forms completed" checkbox), and discharge
-  (`DISCHARGE_ACKNOWLEDGMENT`). The remaining five `ConsentFormType`
-  values (`MEDICAL_HISTORY`, `VACCINATION_MICROCHIP_AUTHORIZATION`,
-  `EMERGENCY_TREATMENT_AUTHORIZATION`, `FINANCIAL_AGREEMENT`,
-  `FINANCIAL_ASSISTANCE_ELIGIBILITY`) have no signing UI yet. All the
-  on-screen consent text is placeholder, `[UNVERIFIED]` legal language
-  pending real wording from the client — same caution as the tax logic
-  rule at the top of this file.
+  `ConsentForm` records, not just checkboxes. All eight
+  `ConsentFormType` values are now signed somewhere, reusing one
+  signature per visit rather than asking the owner to draw it
+  repeatedly: registration captures `OWNER_REGISTRATION`,
+  `MEDICAL_HISTORY`, and (if requested) `FINANCIAL_ASSISTANCE_ELIGIBILITY`
+  from one signature; check-in's intake packet captures
+  `SURGICAL_ANESTHESIA_CONSENT`, `VACCINATION_MICROCHIP_AUTHORIZATION`,
+  `EMERGENCY_TREATMENT_AUTHORIZATION`, and `FINANCIAL_AGREEMENT` from
+  one signature; discharge captures `DISCHARGE_ACKNOWLEDGMENT`. All
+  the on-screen consent text is placeholder, `[UNVERIFIED]` legal
+  language pending real wording from the client — same caution as the
+  tax logic rule at the top of this file.
+- Prior-record file uploads (`/patients/[id]`, spec section 4) behind a
+  local-disk `FileStorage` adapter (`src/lib/storage/adapter.ts`) —
+  same adapter pattern as payments, swap in real cloud storage before
+  a multi-instance deployment. See DECISIONS.md.
 - A scannable Code128 barcode on the cage card
   (`src/components/Barcode.tsx`, via `jsbarcode`), encoding the
   appointment ID — any standard USB/Bluetooth scanner reads it as

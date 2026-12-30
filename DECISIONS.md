@@ -153,13 +153,20 @@ Still open, blocked on verification or the client:
   `FINANCIAL_ASSISTANCE_ELIGIBILITY` — aren't wired to any UI yet. The
   on-screen consent wording everywhere is `[UNVERIFIED]` placeholder
   text, not reviewed by counsel — same caution as the tax logic rule.
-- **`PriorRecordUpload` has a schema but no UI at all** — a patient's
-  prior veterinary records (e.g. an existing rabies certificate from
-  another clinic) can't actually be attached anywhere in the app. No
-  file-storage adapter exists yet either (not S3 or similar) — needs a
-  storage decision before a real upload (vs. the signature pad's
-  data-URL-in-Postgres shortcut, which only works because a signature
-  is tiny).
+- **`PriorRecordUpload` is now wired up** (spec section 4), on
+  `/patients/[id]`. A patient's prior veterinary records (e.g. an
+  existing rabies certificate from another clinic) can be uploaded as
+  PDF/JPEG/PNG/WebP up to 15 MB, viewed inline, and removed (soft
+  delete, per hard rule 4). No cloud storage account (S3 or similar)
+  has been chosen, so `src/lib/storage/adapter.ts` writes to local
+  disk behind a `FileStorage` interface, the same adapter-behind-an-
+  interface pattern as payments and eTapestry. **This only works for a
+  single-server deployment** — if the app is ever deployed across
+  multiple instances or serverless, swap in an S3-backed (or similar)
+  implementation behind the same interface before relying on uploads,
+  since a file written to one instance's disk wouldn't be visible to
+  the others. Files are served only through an authenticated route
+  (`/api/prior-records/[id]/file`), never from a public/static path.
 - **Consent document storage is a placeholder, not a real pipeline** —
   `ConsentForm.documentUrl` currently stores the signature itself as a
   base64 PNG data URL directly in Postgres, since there's no file
