@@ -12,8 +12,13 @@ async function main() {
       name: "Main Clinic",
       city: "Durham",
       state: "NC",
-      phone: "[UNVERIFIED — set real clinic phone]",
     },
+  });
+
+  // Clears a placeholder that earlier versions of this script stored.
+  await prisma.clinicLocation.updateMany({
+    where: { id: location.id, phone: { startsWith: "[UNVERIFIED" } },
+    data: { phone: null },
   });
 
   const admin = await prisma.appUser.upsert({

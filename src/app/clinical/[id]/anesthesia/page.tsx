@@ -49,7 +49,7 @@ export default async function AnesthesiaPage({
         Anesthesia — {appointment.patient.name}
       </h1>
       <p className="mt-1 text-sm text-neutral-500">
-        {appointment.owner.firstName} {appointment.owner.lastName} &middot; spec section 9.
+        {appointment.owner.firstName} {appointment.owner.lastName}
       </p>
 
       {error && (

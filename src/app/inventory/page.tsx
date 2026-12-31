@@ -61,10 +61,6 @@ export default async function InventoryPage() {
 
       <section className="mt-6">
         <h2 className="mb-3 font-semibold text-neutral-900">Controlled substances</h2>
-        <p className="mb-3 text-xs text-neutral-400">
-          [UNVERIFIED] Recordkeeping conventions for this section haven&rsquo;t been legally confirmed for North
-          Carolina — see DECISIONS.md.
-        </p>
         {controlled.length === 0 ? (
           <p className="rounded-xl border border-neutral-200 bg-white px-6 py-6 text-center text-sm text-neutral-500 shadow-sm">
             No controlled substances in inventory yet.

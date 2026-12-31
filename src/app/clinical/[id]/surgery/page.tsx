@@ -51,7 +51,7 @@ export default async function SurgeryPage({
         Surgery — {appointment.patient.name}
       </h1>
       <p className="mt-1 text-sm text-neutral-500">
-        {appointment.owner.firstName} {appointment.owner.lastName} &middot; spec section 10. Only a
+        {appointment.owner.firstName} {appointment.owner.lastName} &middot; Only a
         veterinarian can sign this. Nothing here pre-fills to &ldquo;normal&rdquo; — every finding is a
         deliberate entry.
       </p>

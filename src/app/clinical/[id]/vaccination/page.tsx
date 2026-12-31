@@ -42,7 +42,7 @@ export default async function VaccinationPage({
         Vaccination &amp; microchip — {appointment.patient.name}
       </h1>
       <p className="mt-1 text-sm text-neutral-500">
-        {appointment.owner.firstName} {appointment.owner.lastName} &middot; spec sections 11-13.
+        {appointment.owner.firstName} {appointment.owner.lastName}
       </p>
 
       {error && (

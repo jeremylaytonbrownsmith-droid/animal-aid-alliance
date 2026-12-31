@@ -14,7 +14,7 @@ export default async function RegisterPage({
   return (
     <main className="mx-auto max-w-4xl px-4 py-8 sm:px-8 sm:py-12">
       <h1 className="text-xl font-bold text-brand-teal sm:text-2xl">New registration</h1>
-      <p className="mt-1 text-sm text-neutral-500">Owner and patient information — spec sections 3 &amp; 4.</p>
+      <p className="mt-1 text-sm text-neutral-500">Owner and patient information.</p>
 
       {error && (
         <p className="mt-4 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
@@ -82,7 +82,7 @@ export default async function RegisterPage({
           <h2 className="mb-2 font-semibold text-neutral-900">Financial assistance</h2>
           <p className="mb-3 text-sm text-neutral-500">
             Optional. Animal Aid Alliance may offer reduced-fee or waived services for qualifying
-            households — spec section 2.
+            households.
           </p>
           <label className="flex items-center gap-2 text-sm text-neutral-700">
             <input
@@ -103,8 +103,7 @@ export default async function RegisterPage({
             />
           </div>
           <p className="mt-3 rounded-md bg-amber-50 px-3 py-2 text-xs text-amber-800">
-            [UNVERIFIED — eligibility criteria not yet confirmed with the client] This only
-            records a request to be considered. Staff must follow up manually; no automatic
+            This only records a request to be considered. Staff must follow up manually; no automatic
             eligibility determination is made here.
           </p>
         </section>
@@ -112,7 +111,7 @@ export default async function RegisterPage({
         <section className="rounded-xl border border-neutral-200 bg-white p-5 shadow-sm transition-shadow duration-200 sm:p-6 hover:shadow-md">
           <h2 className="mb-2 font-semibold text-neutral-900">Owner acknowledgment &amp; consent</h2>
           <p className="mb-4 rounded-md bg-amber-50 px-3 py-2 text-xs text-amber-800">
-            [UNVERIFIED — placeholder text, not reviewed by counsel] I acknowledge that Animal Aid
+            <strong>Draft wording, pending legal review.</strong> I acknowledge that Animal Aid
             Alliance has explained the services requested, that veterinary care carries inherent
             risk, and I authorize the clinic to provide the care selected for my animal. I confirm
             that the medical/allergy/behavioral history provided above (or lack thereof) is

@@ -204,7 +204,7 @@ export default async function PatientRecordPage({
           </a>
         </div>
         <p className="mb-4 text-sm text-neutral-500">
-          Records from another clinic — e.g. an existing rabies certificate — spec section 4.
+          Records from another clinic, such as an existing rabies certificate.
         </p>
         {patient.priorRecords.filter((r) => !r.voidedAt).length === 0 ? (
           <p className="text-sm text-neutral-500">No prior records uploaded.</p>

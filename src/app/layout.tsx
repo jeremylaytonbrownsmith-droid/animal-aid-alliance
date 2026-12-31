@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { getCurrentUser } from "@/lib/auth/session";
 import { AppSidebar } from "@/components/AppSidebar";
 import { AppFooter } from "@/components/AppFooter";
+import { DemoBanner } from "@/components/DemoBanner";
 import { ServiceWorkerRegistration } from "@/components/ServiceWorkerRegistration";
 import "./globals.css";
 
@@ -46,6 +47,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <ServiceWorkerRegistration />
         {user && <AppSidebar userName={user.name} />}
         <div className="flex min-h-screen flex-1 flex-col">
+          <DemoBanner signedIn={user !== null} />
           <div className="flex-1">{children}</div>
           {user && <AppFooter />}
         </div>

@@ -5,9 +5,8 @@ export function ClinicalGateBanner() {
         ⚠️
       </span>
       <p>
-        <strong>Not cleared for real patients yet.</strong> This workflow is built and tested with synthetic
-        data only. Per CLAUDE.md hard rule 6, it goes live on a real animal only after a licensed
-        veterinarian (Dr. Daube or Dr. Boggs) reviews it.
+        <strong>Not cleared for real patients yet.</strong> A licensed veterinarian needs to review
+        this form before it&rsquo;s used on a real animal.
       </p>
     </div>
   );

@@ -31,7 +31,7 @@ export default async function CheckInPage({
   return (
     <main className="mx-auto max-w-5xl px-4 py-8 sm:px-8 sm:py-12">
       <h1 className="text-xl font-bold text-brand-teal sm:text-2xl">Check-in</h1>
-      <p className="mt-1 text-sm text-neutral-500">Spec section 7 — today&rsquo;s scheduled arrivals.</p>
+      <p className="mt-1 text-sm text-neutral-500">Today&rsquo;s scheduled arrivals.</p>
 
       {error && (
         <p className="mt-4 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
@@ -73,7 +73,7 @@ export default async function CheckInPage({
                   Intake consent packet
                 </p>
                 <p className="mb-3 rounded-md bg-amber-50 px-3 py-2 text-xs text-amber-800">
-                  [UNVERIFIED — placeholder text, not reviewed by counsel] I authorize Animal Aid
+                  <strong>Draft wording, pending legal review.</strong> I authorize Animal Aid
                   Alliance to (1) perform the surgical and anesthesia procedures discussed for my
                   animal, understanding that anesthesia and surgery carry inherent risk; (2)
                   administer vaccinations and implant a microchip as part of this visit; (3)

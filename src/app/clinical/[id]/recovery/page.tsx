@@ -29,7 +29,7 @@ export default async function RecoveryPage({ params }: { params: Promise<{ id: s
         Recovery — {appointment.patient.name}
       </h1>
       <p className="mt-1 text-sm text-neutral-500">
-        {appointment.owner.firstName} {appointment.owner.lastName} &middot; spec section 15.
+        {appointment.owner.firstName} {appointment.owner.lastName}
       </p>
 
       {!record ? (

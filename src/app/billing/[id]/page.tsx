@@ -162,8 +162,7 @@ export default async function BillingPage({
           </button>
         </form>
         <p className="mt-3 text-xs text-neutral-400">
-          No payment processor is connected yet — card payments are recorded here but not actually charged through this
-          app. See DECISIONS.md.
+          Card payments are recorded here but not charged. Card processing isn&rsquo;t connected yet.
         </p>
       </section>
     </main>

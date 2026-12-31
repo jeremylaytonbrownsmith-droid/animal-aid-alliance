@@ -38,7 +38,7 @@ export default async function PrescriptionsPage({
         Prescriptions — {appointment.patient.name}
       </h1>
       <p className="mt-1 text-sm text-neutral-500">
-        {appointment.owner.firstName} {appointment.owner.lastName} &middot; spec section 14. Only a
+        {appointment.owner.firstName} {appointment.owner.lastName} &middot; Only a
         veterinarian can write these.
       </p>
 

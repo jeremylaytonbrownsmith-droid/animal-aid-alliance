@@ -34,7 +34,7 @@ export default async function IntakeQueuePage({
         <div>
           <h1 className="text-xl font-bold text-brand-teal sm:text-2xl">Intake queue</h1>
           <p className="mt-1 text-sm text-neutral-500">
-            Online registration submissions awaiting review — spec section 24.
+            Online registrations waiting for staff to review.
           </p>
         </div>
         <a
@@ -51,8 +51,7 @@ export default async function IntakeQueuePage({
 
       {!configured && (
         <p className="mt-4 rounded-md border border-neutral-200 bg-brand-slate-tint px-3 py-2 text-xs text-neutral-600">
-          No online intake form is connected yet — this page will fill up once a Jotform account exists and
-          `JOTFORM_WEBHOOK_TOKEN`/`JOTFORM_FIELD_MAP` are configured. See DECISIONS.md &quot;Jotform&quot;.
+          The online registration form isn&rsquo;t connected yet. Once it is, new sign-ups will appear here.
         </p>
       )}
 
@@ -66,7 +65,7 @@ export default async function IntakeQueuePage({
             <div key={submission.id} className="rounded-xl border border-neutral-200 bg-white p-5 shadow-sm sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="text-xs font-semibold uppercase tracking-wide text-neutral-400">
-                  {submission.source} &middot; submitted {submission.createdAt.toLocaleString()}
+                  {submission.source.toLowerCase() === "jotform" ? "Online form" : submission.source} &middot; submitted {submission.createdAt.toLocaleString()}
                 </p>
                 {Array.isArray(submission.unmappedFieldKeys) && submission.unmappedFieldKeys.length > 0 && (
                   <p className="rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-700">
