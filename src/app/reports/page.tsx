@@ -76,6 +76,9 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
         <div>
           <h1 className="text-xl font-bold text-brand-teal sm:text-2xl">Daily operations report</h1>
           <p className="mt-1 text-sm text-neutral-500">Spec section 21 — counts are this team&rsquo;s interpretation of the spec&rsquo;s categories; see DECISIONS.md.</p>
+          <Link href="/reports/board" className="mt-1 inline-block text-xs font-semibold text-brand-teal-bright hover:underline">
+            Board report (monthly/quarterly rollup) &rarr;
+          </Link>
         </div>
         <ReportDatePicker date={date} />
       </div>

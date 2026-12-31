@@ -347,3 +347,32 @@ share code... between them" line exists to prevent:
 Audited the rest of the repo for the same pattern (`grep -rn "Second
 Chance\|eTapestry\|second-chance"`); nothing else turned up outside
 CLAUDE.md's own legitimate, intentional boundary statements.
+
+## Board report (`/reports/board`)
+
+A separate rollup from the daily operations report, for board
+governance rather than day-to-day ops — the "weekly/monthly trends"
+view flagged as deliberately out of scope for the daily dashboard
+earlier in this file.
+
+- Headline tiles for a selected period (this month / last month / this
+  quarter / year to date): revenue collected, total appointments, and
+  the same category breakdown as the daily report (successful
+  surgeries, wellness, rechecks, declined, deaths, cancelled/no-show) —
+  reuses `calculateDailySummary` unchanged over a wider date range
+  rather than inventing a second set of category rules that could
+  drift from the daily report's.
+- A trailing 6-month trend table (always the last 6 months from today,
+  independent of the period picker above it) so a board sees momentum,
+  not just a snapshot.
+- A governance/risk section with the two real, already-tracked signals
+  that matter for oversight: unwitnessed controlled-substance waste
+  (scoped to the selected period) and patients currently on medical
+  hold (a point-in-time count — holds aren't period-scoped events).
+  Deliberately didn't invent an "audit gap" metric or similar that
+  isn't backed by a real, already-tracked signal.
+- Revenue is `Payment.amountCents` summed where `voidedAt` is null,
+  grouped by `collectedAt`'s month — nothing new, same fields the
+  Payments page already uses.
+- CSV export (hard rule 5) exports the trend table, since that's the
+  more useful board-packet artifact than a raw appointment list.
