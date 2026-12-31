@@ -55,14 +55,33 @@ Still open, blocked on verification or the client:
   explicitly makes a NC-licensed veterinarian a "dispenser" for NC's
   **Controlled Substances Reporting System (CSRS)** when dispensing
   Schedule II–V drugs (ketamine — commonly used in HQHVSN anesthesia
-  protocols — is Schedule III) — AAA's clinic has a real CSRS reporting
-  duty, not an exemption. A vet without a DEA/NPI number can report
-  using their NC veterinary license number as a "state license
-  failover." **Not built** — the reporting mechanics (how to actually
-  submit: a portal, a batch file, an API) aren't confirmed, and this is
-  a new regulatory integration, not a UI gap, so it needs a client
-  decision before building anything, the same way a payment processor
-  does. Gabapentin reporting is a March 2025 addition to this area and
+  protocols — is Schedule III).
+  **Follow-up research, correcting the "not an exemption" line above**:
+  CSRS is run by NC DHHS's Drug Control Unit; actual data submission
+  goes through a vendor, **PMP Clearinghouse (Bamboo Health)**, in the
+  **ASAP 4.2** telecommunication format — both a web-portal manual-
+  entry path and a real batch-file upload path exist (NC Data
+  Submission Dispenser Guide v4.0), due by close of the next business
+  day after dispensing. Enrollment uses a DEA number, or the state-
+  license failover confirmed above (NC license number in the ASAP
+  record's PRE04 field) for a vet without a DEA/NPI. Civil penalties
+  ($100/$250/$500 for 1st/2nd/3rd+ violations) only apply after DHHS
+  gives notice of missing/incomplete reporting — not an automatic
+  per-miss fine.
+  **But**: NCGS § 90-113.73(c) exempts a dispenser from reporting when
+  a controlled substance is "provided directly to the ultimate user in
+  a quantity not exceeding a 48-hour supply." A single in-house
+  ketamine dose given during surgery — administered directly to the
+  patient, nothing sent home — looks like it should plausibly qualify,
+  but "48-hour supply" isn't defined anywhere found for a one-time
+  surgical dose, so this is a plausible reading, not a confirmed one.
+  **Not built, and deliberately not yet** — if routine HQHVSN surgical
+  dosing is exempt, an ASAP 4.2 reporting pipeline would be solving a
+  problem the clinic doesn't have; if it isn't exempt, under-reporting
+  has real regulatory exposure. Either way this needs a direct answer
+  from NC CSRS before a single line of reporting code gets written —
+  a specific, ready-to-send question for this is drafted below.
+  Gabapentin reporting is a March 2025 addition to this area and
   should be re-verified close to go-live since it's actively changing.
   **Still not confirmed**: a witness-for-waste requirement specifically
   — no NC or federal source was found mandating it. The existing
@@ -450,3 +469,33 @@ included** — needs that smoke test before it ever replaces
 unchanged and still use the fake adapter today. Swapping it in once a
 sandbox account exists is a one-line change at each call site plus
 setting `SQUARE_ACCESS_TOKEN`/`SQUARE_LOCATION_ID`/`SQUARE_DEVICE_ID`.
+
+## NC CSRS reporting — the one open question blocking it
+
+See the "Controlled substance recordkeeping requirements" entry above
+for the full research. The single thing blocking a decision either way
+(build an ASAP 4.2 reporting pipeline, or build nothing because it's
+exempt) is whether NCGS § 90-113.73(c)'s 48-hour-supply direct-to-
+patient exemption covers a routine in-house surgical dose. NC DHHS has
+already fielded animal-specific CSRS questions before (a published
+gabapentin/shelter FAQ exists), so asking them directly is realistic.
+Draft question, ready to send to NC CSRS (nccsrs@dhhs.nc.gov):
+
+> We run [clinic name], a high-quality/high-volume spay-neuter clinic
+> in North Carolina. Our veterinarians administer Schedule II–V
+> controlled substances (primarily ketamine) directly to animal
+> patients during surgery, as a single in-house dose — nothing is
+> dispensed to the owner to take home. Does this fall under the
+> 48-hour-supply direct-to-patient exemption in NCGS § 90-113.73(c),
+> or does it require CSRS/ASAP 4.2 reporting? If it is reportable, is
+> there any veterinary-specific guidance on how to complete the ASAP
+> 4.2 record given the "patient" is an animal rather than a human
+> (e.g. the Patient ID/DOB/Gender fields)?
+
+Sending this is Julie's to do, not this team's — it needs to come from
+the clinic as the actual (prospective) CSRS dispenser. Once there's an
+answer: if exempt, nothing to build; if not, the submission mechanism
+is confirmed real and buildable (ASAP 4.2 batch file to PMP
+Clearinghouse) and can follow the same adapter-behind-an-interface,
+build-a-real-implementation-before-an-account-exists pattern already
+used for the Square payment adapter.
