@@ -15,16 +15,31 @@ Still open, blocked on verification or the client:
 - **North Carolina rabies certificate requirements** (spec section 12) —
   researched (web research, not a full direct read of the cited statute
   text — confirm firsthand before relying on this for a real patient).
-  **Confirmed from NCGS 130A-185, 130A-189, 130A-186, and 10A NCAC
-  41G .0101**: a rabies certificate is legally valid for exactly **one
-  year from the date administered, regardless of the vaccine
-  manufacturer's labeled duration** — a 3-year-labeled vaccine still
-  only yields a 1-year-valid NC certificate. Built: `RabiesCertificate
-  .legalExpiresAt` is computed as administration date + 1 year
-  (`legalRabiesExpiry` in
+  **Correction (Dec 31)**: an earlier pass of this entry claimed a rabies
+  certificate is valid for exactly **one year from the date administered,
+  regardless of the vaccine manufacturer's labeled duration**, full stop.
+  That's only true when a **certified rabies vaccinator** gives the shot.
+  For a **licensed veterinarian**, annual revaccination is required for
+  every rabies vaccine *except* the USDA-approved 3-year vaccine — so a
+  vet-administered booster with a 3-year vaccine can legitimately be valid
+  for 3 years. Per NC DHHS guidance, a booster is due within one year of
+  the first vaccination, then every 1, 3, or 4 years depending on species
+  and vaccine product. Confirmed from NCGS 130A-185, 130A-189, 130A-186,
+  and 10A NCAC 41G .0101 that who administers the shot, and the 1-year-only
+  rule for a certified vaccinator specifically, and these statute numbers,
+  all still check out.
+  Built: `RabiesCertificate.legalExpiresAt` is computed as administration
+  date + 1 year, always (`legalRabiesExpiry` in
   `src/app/api/appointments/[id]/vaccination/route.ts`), deliberately
   separate from `VaccinationRecord.nextDueDate` (the vaccine's medical
-  booster schedule). Original certificate goes to the owner, vaccinator
+  booster schedule). **This is a known gap, not an oversight**: the
+  hardcoded 1-year value is safe (never overstates validity) but will
+  understate a licensed vet's 3-year booster. See
+  `CLINICAL_REVIEW_PACKET.md` section 3 — once the vets confirm which
+  vaccine product(s) this clinic actually uses and the real interval,
+  whoever builds the app next needs to decide whether to add a
+  species/vaccine-dependent interval or keep the conservative 1-year
+  default. Original certificate goes to the owner, vaccinator
   keeps a copy — printable at `/rabies-certificate/[id]`, linked from
   the vaccination page and patient record. A rabies tag number must
   also be issued and recorded (`RabiesCertificate.tagNumber`, now
@@ -40,11 +55,15 @@ Still open, blocked on verification or the client:
   vet's NC license number (also useful for CSRS reporting below).
 - **Controlled substance recordkeeping requirements** (spec section 19) —
   researched. **Confirmed from NCGS § 90-104 and 10A NCAC 26E .0202**:
-  NC statute doesn't layer its own separate recordkeeping format on top
-  — it explicitly defers compliance to **federal 21 CFR Part 1304**:
-  a perpetual running inventory of receipt/administration/dispensing/
-  waste, a biennial (every 2 years) complete physical inventory, and
-  records retained at least 2 years, open to inspection. Built so far
+  NC's rule doesn't define its own recordkeeping format — it simply says
+  that complying with **federal 21 CFR Part 1304** satisfies the state
+  requirement. The specifics (what counts as adequate records, physical-
+  count timing, retention period) come from that federal rule itself, not
+  a separate NC-specific number. **Caveat (Dec 31)**: the ~2-year
+  retention and roughly-every-2-years physical count figures below reflect
+  general knowledge of Part 1304, not a fresh re-check of the current
+  federal rule text this round — re-verify those two figures directly
+  before relying on them. Built so far
   (`InventoryItem`/`InventoryTransaction`,
   `canManageControlledSubstances` in `src/lib/auth/permissions.ts`):
   receive/use/waste/adjust/count tracking with a running on-hand
