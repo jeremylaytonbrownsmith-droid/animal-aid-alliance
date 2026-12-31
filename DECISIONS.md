@@ -257,3 +257,39 @@ names (Pending/Declined/Deaths/Successful Surgeries/Wellness/
 Rechecks/Total) — the written spec names the categories but not their
 exact boundary rules. Confirm with the client if the counts don't
 match what they expect in practice.
+
+## Sidebar nav + dashboard redesign
+
+Replaced the top `AppNav` bar with a persistent left `AppSidebar`
+(teal, icon + label per section, active-section accent bar) and
+rebuilt the dashboard (`src/app/page.tsx`) around real operational
+stats instead of static owner/patient totals: today's appointments,
+checked-in count, in-procedure count, and low-stock alerts, plus a
+live board of today's appointments and a "needs attention" panel.
+Approved by the client from a throwaway visual mockup before any
+real code changed, per their own request to see "option 2" (the
+bigger redesign) made concrete rather than described in prose.
+
+The three "needs attention" signals are all real, already-tracked
+app state, not placeholders:
+- Low stock: `InventoryItem.quantityOnHand <= reorderThresholdQty`
+  (same predicate already used on `/inventory`).
+- A `WASTED` transaction on a controlled-substance item with no
+  `witnessedByStaffId` — a real compliance gap, not cosmetic.
+- Any appointment in `MEDICAL_HOLD` status.
+Each line only renders when its count is nonzero — an empty "Needs
+attention" card says so, it never shows placeholder copy.
+
+`public/brand/logo-mark.png` is a second, sidebar-specific export of
+the client's logo: same circle/paw/lettering artwork, recolored
+(white disc, teal line art, transparent outside the circle) so it
+reads clearly against the sidebar's dark teal background. The
+original `public/brand/logo.png` (teal disc, light lettering) is
+unchanged and still used everywhere the background is white (login,
+the mobile top bar, favicons) — recoloring that one too was out of
+scope for what was asked here.
+
+Small hand-rolled icon set (`src/components/icons.tsx`, stroke-only
+SVGs) backs both the sidebar nav and the new stat tiles — not worth
+adding an icon library dependency for a dozen simple shapes, and it
+matches how `AppNav`'s old hamburger icon was already done.
