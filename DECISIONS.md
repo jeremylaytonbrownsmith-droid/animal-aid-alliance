@@ -84,8 +84,14 @@ Still open, blocked on verification or the client:
   before they go live (see CLAUDE.md hard rule 6). Board membership alone
   isn't the same as a committed review.
 - **Payment processor**: spec recommends Square or Stripe (section 24).
-  Not chosen yet — follow the same adapter-behind-an-interface pattern
-  already used for storage and notifications in this app.
+  Researched both for this clinic's actual situation (in-person-only
+  payment, walk-in front desk, nonprofit, no online checkout today);
+  see the "Payment processor research" entry below for the sourced
+  comparison and recommendation. **The account itself still needs
+  Julie** — opening it requires the org's banking/EIN details and is a
+  real business decision, not something this team can do. The real
+  Square adapter below is built and tested but has never run against an
+  actual account (even sandbox), since none exists yet.
 - **Integrations evaluated** (section 24) — researched, not yet built or
   contracted; still needs the client to choose and fund an account:
   - **Jotform** — a real, well-documented REST API + webhooks
@@ -376,3 +382,62 @@ earlier in this file.
   Payments page already uses.
 - CSV export (hard rule 5) exports the trend table, since that's the
   more useful board-packet artifact than a raw appointment list.
+
+## Payment processor research (sourced, not a final decision)
+
+Researched Square vs Stripe specifically for how this clinic actually
+takes payment: an in-person, walk-in front desk, no online checkout or
+remote invoicing today. Current as of this research — rates/programs
+change; re-verify before actually opening an account.
+
+- **Rates**: Square in-person is 2.6% + 15¢ (free plan) or 2.4% + 15¢
+  on a $149/mo plan; Stripe in-person is a flat 2.7% + 5¢ with no
+  monthly fee either way. In practice these are nearly identical at
+  this clinic's typical transaction size (~$100) and Stripe is
+  marginally cheaper on smaller line items (its 5¢ fixed fee vs
+  Square's 15¢). Neither requires a monthly fee to accept payments at
+  all.
+- **Hardware**: both offer a ~$59 basic card reader and a ~$299
+  smart-terminal option; comparable.
+- **Nonprofit discount — don't assume either applies**: Square has
+  none. Stripe does have a nonprofit fee-discount program, but it only
+  applies when 80%+ of payment volume is tax-deductible donations —
+  this clinic's payments are spay/neuter service fees, not donations,
+  so **the Stripe nonprofit discount almost certainly would not apply**
+  to day-to-day billing here. Don't factor it into the decision.
+- **Integration fit — the deciding factor**: Square's Terminal API is
+  plain REST (create a checkout, poll or get a webhook on completion)
+  with no required client-side SDK, explicitly supporting a plain web
+  app with no native POS app. Stripe Terminal is comparably capable but
+  expects a thicker client-side JS SDK handling the reader-pairing
+  handshake. This app is already deliberately light on client-side JS
+  (most pages are server-rendered forms; `"use client"` components are
+  the exception, not the rule) — Square's pure-REST model is the
+  better architectural fit here, not just a marginally cheaper one.
+
+**Recommendation: Square**, primarily for integration fit (REST-only,
+no new client-side payment SDK to adopt) given this app's existing
+architecture, with cost being a near-wash either way. This is a
+recommendation, not a decision — Julie can override it, and either way
+opening the actual merchant account is hers to do.
+
+**Built in anticipation of that account**:
+`src/lib/payments/square-adapter.ts` is a real (not fake)
+`PaymentProcessor` implementation against Square's documented Terminal
+API — creates a checkout for the exact integer-cent amount, then polls
+for completion (COMPLETED/CANCELED) rather than requiring a webhook
+endpoint, since standing up a public webhook before the clinic is even
+deployed isn't practical, and a single-location clinic doesn't need
+one yet. Implemented with plain `fetch` rather than Square's Node SDK —
+their Terminal API is a handful of JSON calls, not worth a new
+dependency for, same reasoning as this app's hand-rolled icon set.
+Exhaustively unit-tested with a mocked fetch (checkout creation,
+polling through intermediate statuses, decline, timeout, malformed
+responses) but **never run against a real Square account, sandbox
+included** — needs that smoke test before it ever replaces
+`FakePaymentProcessor` at either call site
+(`src/app/api/appointments/route.ts`,
+`src/app/api/appointments/[id]/payments/route.ts`), which are
+unchanged and still use the fake adapter today. Swapping it in once a
+sandbox account exists is a one-line change at each call site plus
+setting `SQUARE_ACCESS_TOKEN`/`SQUARE_LOCATION_ID`/`SQUARE_DEVICE_ID`.
