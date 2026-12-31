@@ -69,6 +69,8 @@ model AppUser {
   inventoryTransactions          InventoryTransaction[] @relation("InventoryPerformedBy")
   inventoryTransactionsWitnessed InventoryTransaction[] @relation("InventoryWitness")
 
+  onlineRegistrationsReviewed OnlineRegistrationSubmission[]
+
   @@map("app_users")
 }
 
@@ -119,9 +121,10 @@ model Owner {
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
 
-  patients     Patient[]
-  appointments Appointment[]
-  consentForms ConsentForm[]
+  patients                       Patient[]
+  appointments                   Appointment[]
+  consentForms                   ConsentForm[]
+  createdFromOnlineRegistrations OnlineRegistrationSubmission[]
 
   @@map("owners")
 }
@@ -182,8 +185,62 @@ model Patient {
   microchipRecords      MicrochipRecord[]
   prescriptions         Prescription[]
   complicationFollowUps ComplicationFollowUp[]
+  createdFromOnlineRegistrations OnlineRegistrationSubmission[]
 
   @@map("patients")
+}
+
+enum OnlineRegistrationSource {
+  JOTFORM
+}
+
+enum OnlineRegistrationStatus {
+  PENDING_REVIEW
+  APPROVED
+  REJECTED
+}
+
+// spec section 24 / DECISIONS.md "Jotform". A submitted online intake
+// form lands here first, never straight into Owner/Patient — the field
+// mapping from Jotform's payload is inherently best-effort (see
+// src/lib/integrations/jotform/map-submission.ts), so a human reviews
+// and approves before anything becomes a real record. Approving still
+// doesn't create a signed consent form; the owner signs that in person
+// at check-in exactly as today, via the existing SignaturePad flow —
+// this only saves re-keying the demographic fields, not the legal
+// signature step.
+model OnlineRegistrationSubmission {
+  id String @id @default(cuid())
+
+  source               OnlineRegistrationSource
+  externalSubmissionId String
+  externalFormId       String?
+  rawPayload           Json
+
+  parsedOwnerFirstName  String?
+  parsedOwnerLastName   String?
+  parsedEmail           String?
+  parsedPhone           String?
+  parsedPatientName     String?
+  parsedSpecies         String?
+  parsedMicrochipNumber String?
+  unmappedFieldKeys     Json?
+
+  status            OnlineRegistrationStatus @default(PENDING_REVIEW)
+  reviewedByStaffId String?
+  reviewedByStaff   AppUser?                 @relation(fields: [reviewedByStaffId], references: [id])
+  reviewedAt        DateTime?
+  rejectionReason   String?
+
+  createdOwnerId   String?
+  createdOwner     Owner?   @relation(fields: [createdOwnerId], references: [id])
+  createdPatientId String?
+  createdPatient   Patient? @relation(fields: [createdPatientId], references: [id])
+
+  createdAt DateTime @default(now())
+
+  @@unique([source, externalSubmissionId])
+  @@map("online_registration_submissions")
 }
 
 // Spec section 4: "Upload prior records as PDFs, images or documents."

@@ -123,11 +123,40 @@ Still open, blocked on verification or the client:
 - **Integrations evaluated** (section 24) — researched, not yet built or
   contracted; still needs the client to choose and fund an account:
   - **Jotform** — a real, well-documented REST API + webhooks
-    ([jotform.com/apidocs](https://www.jotform.com/apidocs/)); a
-    submission can push straight to `/api/registrations` instead of
-    staff re-keying it. Free tier exists; Bronze is ~$408/yr with a
-    documented **50% nonprofit discount** — worth applying for.
-    Realistic effort: a weekend. **Worth building** once an account
+    ([jotform.com/apidocs](https://www.jotform.com/apidocs/)). Free
+    tier exists; Bronze is ~$408/yr with a documented **50% nonprofit
+    discount** — worth applying for.
+    **Built, dormant, ready for an account**: the original plan ("push
+    straight to `/api/registrations`") turned out not to fit — that
+    route requires a signed-in staff session and a drawn signature, and
+    Jotform's webhook is an unauthenticated POST from their servers, not
+    a staff browser. Built instead as its own ingestion path: a webhook
+    endpoint (`src/app/api/integrations/jotform/webhook/[token]/route.ts`,
+    gated by a URL-path secret token since Jotform signs nothing — no
+    HMAC, no shared secret, no IP allowlist exists on their side,
+    confirmed from their own docs) lands every submission in a new
+    `OnlineRegistrationSubmission` staging table, never straight into
+    Owner/Patient. A staff member reviews it at `/intake-queue`,
+    edits/confirms the parsed fields, and approving creates the real
+    Owner + Patient — but deliberately does *not* create a signed
+    consent form; the owner still signs that in person at check-in
+    exactly as today. This only removes re-keying demographic fields,
+    not the legal signature step, so it doesn't touch any of the
+    unresolved `[UNVERIFIED]` consent-wording items. Field mapping
+    (`src/lib/integrations/jotform/map-submission.ts` +
+    `field-map.ts`) is pure and fully unit-tested, but ships with *no*
+    default mapping — Jotform identifies fields by auto-assigned
+    `q<N>_...` keys tied to a form's build order, which can't be known
+    until a real form exists, so a wrong guess would fail silently.
+    `JOTFORM_FIELD_MAP` (env var) configures it once a real form is
+    built; every raw key shows as "unmapped" to the reviewing staff
+    member until then, not silently dropped. Verified end-to-end
+    locally (simulated webhook → staging row → review page → approve →
+    real Owner/Patient + audit log → duplicate redelivery correctly
+    deduped), with all test data cleaned up after. Still needed before
+    this goes live: the actual Jotform account/form, `JOTFORM_WEBHOOK_TOKEN`
+    and `JOTFORM_FIELD_MAP` set, and the webhook URL pasted into that
+    form's integration settings — all Julie's to do once an account
     exists.
   - **AKC Reunite** — a REST enrollment API exists in a PDF spec dated
     2021 ([AKC Reunite enrollment API
@@ -140,9 +169,22 @@ Still open, blocked on verification or the client:
     an open developer API; PetLink requires a manually-reviewed
     "Animal Professional Account." **Needs a direct conversation with
     AKC Reunite's integration team before building anything** — don't
-    build against the 2021 PDF without confirming it's current. Until
-    then, staff keep registering chips on AKC Reunite's own portal
-    (today's actual workflow).
+    build against the 2021 PDF without confirming it's current. Unlike
+    Jotform, there's no safe "build it dormant" step here: without a
+    real account or confirmed-current docs, code written against the
+    2021 PDF could easily be wrong in a way nobody would notice until
+    it's wired to a real microchip registration. The one concrete next
+    step is a phone call or email to AKC Reunite's integration team
+    (microchip@akcreunite.org / 800-252-7894) asking: (1) is the 2021
+    REST enrollment API doc still current, (2) what does onboarding as
+    a clinic actually require (account manager conversation, a
+    contract, practice-management-software certification?), and (3)
+    once that's answered, whether building against it is worthwhile
+    given how few HQHVSN patients likely need registry enrollment vs.
+    just a microchip implant logged in our own system. That call is
+    Julie's to make, not this team's — until then, staff keep
+    registering chips on AKC Reunite's own portal (today's actual
+    workflow), which is already fine.
   - **DYMO/Zebra label printing** — neither vendor supports printing
     from a browser with zero install; both require a small desktop
     helper app per workstation (DYMO Connect; Zebra Browser Print) that
