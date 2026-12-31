@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { verifyPassword } from "@/lib/auth/password";
+import { parseArea } from "@/lib/auth/sign-in-area";
 import { createSessionToken, SESSION_COOKIE } from "@/lib/auth/session";
 import { rollDemoDayForward } from "@/lib/demo/roll-demo-day";
 
@@ -11,6 +12,7 @@ export async function POST(request: Request) {
 
   const errorRedirect = (message: string) => {
     const url = new URL("/login", request.url);
+    url.searchParams.set("as", parseArea(formData.get("as")));
     url.searchParams.set("error", message);
     return NextResponse.redirect(url, 303);
   };
