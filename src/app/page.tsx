@@ -35,6 +35,16 @@ const CHECKED_IN_OR_LATER = [
 
 const IN_PROCEDURE = ["ANESTHESIA", "SURGERY"] as const;
 
+function DeltaBadge({ delta }: { delta: number }) {
+  if (delta === 0) return <p className="mt-1 text-[11px] text-neutral-400">Same as yesterday</p>;
+  return (
+    <p className="mt-1 text-[11px] text-neutral-400">
+      {delta > 0 ? "+" : ""}
+      {delta} vs yesterday
+    </p>
+  );
+}
+
 function StatTile({
   icon,
   tint,
@@ -42,6 +52,7 @@ function StatTile({
   value,
   label,
   href,
+  yesterday,
 }: {
   icon: IconName;
   tint: string;
@@ -49,6 +60,7 @@ function StatTile({
   value: number;
   label: string;
   href: string;
+  yesterday?: number;
 }) {
   return (
     <Link
@@ -61,6 +73,7 @@ function StatTile({
       <div className="min-w-0">
         <p className="text-xl font-bold leading-tight text-neutral-900">{value}</p>
         <p className="mt-0.5 text-xs text-neutral-500">{label}</p>
+        {yesterday !== undefined && <DeltaBadge delta={value - yesterday} />}
       </div>
     </Link>
   );
@@ -76,6 +89,10 @@ export default async function DashboardPage() {
   endOfToday.setDate(endOfToday.getDate() + 1);
   const todayRange = { gte: startOfToday, lt: endOfToday };
 
+  const startOfYesterday = new Date(startOfToday);
+  startOfYesterday.setDate(startOfYesterday.getDate() - 1);
+  const yesterdayRange = { gte: startOfYesterday, lt: startOfToday };
+
   const [
     todaysAppointments,
     checkedInCount,
@@ -83,6 +100,8 @@ export default async function DashboardPage() {
     lowStockItems,
     unwitnessedWasteCount,
     medicalHoldCount,
+    yesterdayAppointmentCount,
+    yesterdayCheckedInCount,
   ] = await Promise.all([
     prisma.appointment.findMany({
       where: { scheduledDate: todayRange },
@@ -99,6 +118,8 @@ export default async function DashboardPage() {
       where: { type: "WASTED", witnessedByStaffId: null, inventoryItem: { controlledSubstance: true } },
     }),
     prisma.appointment.count({ where: { status: "MEDICAL_HOLD" } }),
+    prisma.appointment.count({ where: { scheduledDate: yesterdayRange } }),
+    prisma.appointment.count({ where: { scheduledDate: yesterdayRange, status: { in: [...CHECKED_IN_OR_LATER] } } }),
   ]);
 
   const lowStockCount = lowStockItems.filter(
@@ -113,6 +134,7 @@ export default async function DashboardPage() {
       value: todaysAppointments.length,
       label: "Today's appointments",
       href: "/schedule",
+      yesterday: yesterdayAppointmentCount,
     },
     {
       icon: "clipboard" as const,
@@ -121,6 +143,7 @@ export default async function DashboardPage() {
       value: checkedInCount,
       label: "Checked in today",
       href: "/board",
+      yesterday: yesterdayCheckedInCount,
     },
     {
       icon: "pulse" as const,
