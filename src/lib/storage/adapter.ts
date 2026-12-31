@@ -14,7 +14,8 @@
 // similar) implementation behind this same interface before deploying
 // to one of those.
 
-import { mkdir, readFile, unlink, writeFile } from "node:fs/promises";
+import { constants } from "node:fs";
+import { access, mkdir, readFile, unlink, writeFile } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 import path from "node:path";
 
@@ -23,6 +24,8 @@ export interface StoredFile {
 }
 
 export interface FileStorage {
+  /** False where files can't be kept, such as the hosted demo's read-only disk. */
+  isAvailable(): Promise<boolean>;
   save(buffer: Buffer): Promise<StoredFile>;
   read(storageKey: string): Promise<Buffer>;
   delete(storageKey: string): Promise<void>;
@@ -33,6 +36,15 @@ export interface FileStorage {
 const STORAGE_ROOT = path.join(process.cwd(), "uploads", "prior-records");
 
 export class LocalDiskStorage implements FileStorage {
+  async isAvailable(): Promise<boolean> {
+    try {
+      await access(process.cwd(), constants.W_OK);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   async save(buffer: Buffer): Promise<StoredFile> {
     await mkdir(STORAGE_ROOT, { recursive: true });
     const storageKey = randomUUID();

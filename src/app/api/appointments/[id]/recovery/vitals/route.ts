@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { errorResponse } from "@/lib/forms/error-response";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth/session";
@@ -17,10 +18,10 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   try {
     user = await requireUser();
   } catch {
-    return NextResponse.json({ error: "Sign in required" }, { status: 401 });
+    return errorResponse(request, "Sign in required", 401);
   }
   if (!canStaffRecovery(user.role)) {
-    return NextResponse.json({ error: "Not authorized to record recovery vitals" }, { status: 403 });
+    return errorResponse(request, "Not authorized to record recovery vitals", 403);
   }
 
   const { id } = await params;
@@ -29,7 +30,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     include: { recoveryRecord: true },
   });
   if (!appointment?.recoveryRecord) {
-    return NextResponse.json({ error: "Recovery hasn't been opened for this appointment yet" }, { status: 404 });
+    return errorResponse(request, "Recovery hasn't been opened for this appointment yet", 404);
   }
 
   const formData = await request.formData();

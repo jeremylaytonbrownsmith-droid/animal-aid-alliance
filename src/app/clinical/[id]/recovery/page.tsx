@@ -5,10 +5,17 @@ import { ClinicalGateBanner } from "@/components/ClinicalGateBanner";
 
 export const dynamic = "force-dynamic";
 
-export default async function RecoveryPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function RecoveryPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ error?: string }>;
+}) {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
   const { id } = await params;
+  const { error } = await searchParams;
 
   const appointment = await prisma.appointment.findUnique({
     where: { id },
@@ -31,6 +38,12 @@ export default async function RecoveryPage({ params }: { params: Promise<{ id: s
       <p className="mt-1 text-sm text-neutral-500">
         {appointment.owner.firstName} {appointment.owner.lastName}
       </p>
+
+      {error && (
+        <p className="mt-4 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+          {error}
+        </p>
+      )}
 
       {!record ? (
         <section className="mt-6 rounded-xl border border-neutral-200 bg-white p-5 shadow-sm sm:p-6">

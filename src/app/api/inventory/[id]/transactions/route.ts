@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { errorResponse } from "@/lib/forms/error-response";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth/session";
@@ -22,16 +23,16 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   try {
     user = await requireUser();
   } catch {
-    return NextResponse.json({ error: "Sign in required" }, { status: 401 });
+    return errorResponse(request, "Sign in required", 401);
   }
   if (!canManageControlledSubstances(user.role)) {
-    return NextResponse.json({ error: "Not authorized to record inventory transactions" }, { status: 403 });
+    return errorResponse(request, "Not authorized to record inventory transactions", 403);
   }
 
   const { id } = await params;
   const item = await prisma.inventoryItem.findUnique({ where: { id } });
   if (!item) {
-    return NextResponse.json({ error: "Inventory item not found" }, { status: 404 });
+    return errorResponse(request, "Inventory item not found", 404);
   }
 
   const formData = await request.formData();

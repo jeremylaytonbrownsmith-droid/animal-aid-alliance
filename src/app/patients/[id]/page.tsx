@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { fileStorage } from "@/lib/storage/adapter";
 import { toLabel } from "@/lib/labels";
 import { CLINICAL_ROUTES } from "@/lib/scheduling/clinical-routes";
 import { notFound, redirect } from "next/navigation";
@@ -19,6 +20,7 @@ export default async function PatientRecordPage({
   if (!user) redirect("/login");
   const { id } = await params;
   const { error } = await searchParams;
+  const uploadsAvailable = await fileStorage.isAvailable();
 
   const patient = await prisma.patient.findUnique({
     where: { id },
@@ -232,6 +234,7 @@ export default async function PatientRecordPage({
               ))}
           </ul>
         )}
+        {uploadsAvailable ? (
         <form
           action={`/api/patients/${patient.id}/prior-records`}
           method="POST"
@@ -266,6 +269,11 @@ export default async function PatientRecordPage({
             Upload
           </button>
         </form>
+        ) : (
+          <p className="border-t border-neutral-100 pt-4 text-sm text-neutral-600">
+            File uploads aren&rsquo;t available in this demo yet.
+          </p>
+        )}
       </section>
 
       {patient.complicationFollowUps.length > 0 && (

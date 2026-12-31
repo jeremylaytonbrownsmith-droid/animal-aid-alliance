@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { errorResponse } from "@/lib/forms/error-response";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth/session";
@@ -30,10 +31,10 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   try {
     user = await requireUser();
   } catch {
-    return NextResponse.json({ error: "Sign in required" }, { status: 401 });
+    return errorResponse(request, "Sign in required", 401);
   }
   if (!canSignClinicalRecord(user.role)) {
-    return NextResponse.json({ error: "Only a veterinarian can sign a surgical record" }, { status: 403 });
+    return errorResponse(request, "Only a veterinarian can sign a surgical record", 403);
   }
 
   const { id } = await params;
@@ -42,10 +43,10 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     include: { surgicalRecord: true },
   });
   if (!appointment) {
-    return NextResponse.json({ error: "Appointment not found" }, { status: 404 });
+    return errorResponse(request, "Appointment not found", 404);
   }
   if (appointment.surgicalRecord) {
-    return NextResponse.json({ error: "This appointment already has a signed surgical record" }, { status: 409 });
+    return errorResponse(request, "This appointment already has a signed surgical record", 409);
   }
 
   const formData = await request.formData();

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { errorResponse } from "@/lib/forms/error-response";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth/session";
 import { logAction } from "@/lib/audit";
@@ -15,13 +16,13 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   try {
     user = await requireUser();
   } catch {
-    return NextResponse.json({ error: "Sign in required" }, { status: 401 });
+    return errorResponse(request, "Sign in required", 401);
   }
 
   const { id: patientId } = await params;
   const patient = await prisma.patient.findUnique({ where: { id: patientId } });
   if (!patient || patient.voidedAt) {
-    return NextResponse.json({ error: "Patient not found" }, { status: 404 });
+    return errorResponse(request, "Patient not found", 404);
   }
 
   const redirectWithError = (message: string) => {
@@ -41,6 +42,10 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   }
   if (file.size > MAX_FILE_SIZE_BYTES) {
     return redirectWithError("File is larger than the 15 MB limit");
+  }
+
+  if (!(await fileStorage.isAvailable())) {
+    return redirectWithError("File uploads aren't available in this demo yet");
   }
 
   const buffer = Buffer.from(await file.arrayBuffer());

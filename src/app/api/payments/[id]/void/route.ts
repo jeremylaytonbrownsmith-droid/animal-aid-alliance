@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { errorResponse } from "@/lib/forms/error-response";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth/session";
@@ -17,19 +18,19 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   try {
     user = await requireUser();
   } catch {
-    return NextResponse.json({ error: "Sign in required" }, { status: 401 });
+    return errorResponse(request, "Sign in required", 401);
   }
   if (!canManageFinance(user.role)) {
-    return NextResponse.json({ error: "Not authorized to void payments" }, { status: 403 });
+    return errorResponse(request, "Not authorized to void payments", 403);
   }
 
   const { id } = await params;
   const payment = await prisma.payment.findUnique({ where: { id } });
   if (!payment) {
-    return NextResponse.json({ error: "Payment not found" }, { status: 404 });
+    return errorResponse(request, "Payment not found", 404);
   }
   if (payment.voidedAt) {
-    return NextResponse.json({ error: "This payment is already voided" }, { status: 409 });
+    return errorResponse(request, "This payment is already voided", 409);
   }
 
   const formData = await request.formData();

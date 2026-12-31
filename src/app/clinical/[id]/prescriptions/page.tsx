@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { ReadOnlyNotice } from "@/components/ReadOnlyNotice";
+import { canSignClinicalRecord } from "@/lib/auth/permissions";
 import { notFound, redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth/session";
@@ -41,6 +43,12 @@ export default async function PrescriptionsPage({
         {appointment.owner.firstName} {appointment.owner.lastName} &middot; Only a
         veterinarian can write prescriptions.
       </p>
+
+      {!canSignClinicalRecord(user.role) && (
+        <ReadOnlyNotice>
+          You can look through this page, but only a veterinarian login can write a prescription.
+        </ReadOnlyNotice>
+      )}
 
       {error && (
         <p className="mt-4 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">

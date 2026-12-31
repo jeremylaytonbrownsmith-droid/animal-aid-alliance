@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { errorResponse } from "@/lib/forms/error-response";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth/session";
@@ -33,18 +34,18 @@ export async function POST(request: Request) {
   try {
     user = await requireUser();
   } catch {
-    return NextResponse.json({ error: "Sign in required" }, { status: 401 });
+    return errorResponse(request, "Sign in required", 401);
   }
 
   const body = await request.json().catch(() => null);
   const parsed = bookingSchema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Invalid booking" }, { status: 400 });
+    return errorResponse(request, parsed.error.issues[0]?.message ?? "Invalid booking", 400);
   }
   const input = parsed.data;
   const scheduledDate = new Date(input.scheduledDate);
   if (Number.isNaN(scheduledDate.getTime())) {
-    return NextResponse.json({ error: "Invalid date" }, { status: 400 });
+    return errorResponse(request, "Invalid date", 400);
   }
 
   // Capacity check — only meaningful for surgery categories (spec
@@ -70,7 +71,7 @@ export async function POST(request: Request) {
       override: input.overrideCapacity,
     });
     if (!capacityResult.allowed) {
-      return NextResponse.json({ error: capacityResult.reason }, { status: 409 });
+      return errorResponse(request, capacityResult.reason ?? "That day is full", 409);
     }
   }
 

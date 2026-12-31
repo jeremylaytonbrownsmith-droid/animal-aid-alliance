@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { errorResponse } from "@/lib/forms/error-response";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth/session";
 import { canPerformClinicalCare } from "@/lib/auth/permissions";
@@ -9,19 +10,19 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   try {
     user = await requireUser();
   } catch {
-    return NextResponse.json({ error: "Sign in required" }, { status: 401 });
+    return errorResponse(request, "Sign in required", 401);
   }
   if (!canPerformClinicalCare(user.role)) {
-    return NextResponse.json({ error: "Not authorized to dispense a prescription" }, { status: 403 });
+    return errorResponse(request, "Not authorized to dispense a prescription", 403);
   }
 
   const { id } = await params;
   const prescription = await prisma.prescription.findUnique({ where: { id } });
   if (!prescription) {
-    return NextResponse.json({ error: "Prescription not found" }, { status: 404 });
+    return errorResponse(request, "Prescription not found", 404);
   }
   if (prescription.dispensedAt) {
-    return NextResponse.json({ error: "Already dispensed" }, { status: 409 });
+    return errorResponse(request, "Already dispensed", 409);
   }
 
   await prisma.prescription.update({

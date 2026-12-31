@@ -1,4 +1,6 @@
 import { notFound, redirect } from "next/navigation";
+import { ReadOnlyNotice } from "@/components/ReadOnlyNotice";
+import { canManageFinance } from "@/lib/auth/permissions";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth/session";
 import { calculateAppointmentBalance } from "@/lib/billing/appointment-balance";
@@ -28,6 +30,7 @@ export default async function BillingPage({
   const user = await getCurrentUser();
   if (!user) redirect("/login");
   const { id } = await params;
+  const managesFinance = canManageFinance(user.role);
   const { error } = await searchParams;
 
   const appointment = await prisma.appointment.findUnique({
@@ -105,7 +108,7 @@ export default async function BillingPage({
                   {payment.collectedByStaff.name} &middot; {new Date(payment.createdAt).toLocaleString()}
                   {payment.voidedAt && ` (voided: ${payment.voidedReason})`}
                 </span>
-                {!payment.voidedAt && (
+                {!payment.voidedAt && managesFinance && (
                   <form action={`/api/payments/${payment.id}/void`} method="POST" className="flex items-center gap-2">
                     <input
                       name="reason"
@@ -127,6 +130,7 @@ export default async function BillingPage({
           </ul>
         )}
 
+        {managesFinance ? (
         <form action={`/api/appointments/${id}/payments`} method="POST" className="mt-4 flex flex-wrap items-end gap-3 border-t border-neutral-100 pt-4">
           <div>
             <label className="mb-1.5 block text-sm font-medium text-neutral-800">Amount ($)</label>
@@ -161,6 +165,9 @@ export default async function BillingPage({
             Record payment
           </button>
         </form>
+        ) : (
+          <ReadOnlyNotice>You can view this bill, but only a staff login with billing access can record payments.</ReadOnlyNotice>
+        )}
         <p className="mt-3 text-xs text-neutral-400">
           Card payments are recorded here but not charged. Card processing isn&rsquo;t connected yet.
         </p>

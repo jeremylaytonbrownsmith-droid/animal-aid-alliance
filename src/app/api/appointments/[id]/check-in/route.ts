@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { errorResponse } from "@/lib/forms/error-response";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth/session";
@@ -43,19 +44,16 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   try {
     user = await requireUser();
   } catch {
-    return NextResponse.json({ error: "Sign in required" }, { status: 401 });
+    return errorResponse(request, "Sign in required", 401);
   }
 
   const { id } = await params;
   const appointment = await prisma.appointment.findUnique({ where: { id } });
   if (!appointment) {
-    return NextResponse.json({ error: "Appointment not found" }, { status: 404 });
+    return errorResponse(request, "Appointment not found", 404);
   }
   if (!canTransition(appointment.status as never, "CHECKED_IN")) {
-    return NextResponse.json(
-      { error: `Cannot check in an appointment that is ${appointment.status}` },
-      { status: 409 },
-    );
+    return errorResponse(request, `Cannot check in an appointment that is ${appointment.status}`, 409);
   }
 
   const formData = await request.formData();

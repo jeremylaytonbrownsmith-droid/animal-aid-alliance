@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { errorResponse } from "@/lib/forms/error-response";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth/session";
@@ -24,10 +25,10 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   try {
     user = await requireUser();
   } catch {
-    return NextResponse.json({ error: "Sign in required" }, { status: 401 });
+    return errorResponse(request, "Sign in required", 401);
   }
   if (!canStaffDischarge(user.role)) {
-    return NextResponse.json({ error: "Not authorized to discharge a patient" }, { status: 403 });
+    return errorResponse(request, "Not authorized to discharge a patient", 403);
   }
 
   const { id } = await params;
@@ -36,16 +37,13 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     include: { dischargeRecord: true },
   });
   if (!appointment) {
-    return NextResponse.json({ error: "Appointment not found" }, { status: 404 });
+    return errorResponse(request, "Appointment not found", 404);
   }
   if (appointment.dischargeRecord) {
-    return NextResponse.json({ error: "This appointment has already been discharged" }, { status: 409 });
+    return errorResponse(request, "This appointment has already been discharged", 409);
   }
   if (!canTransition(appointment.status as never, "DISCHARGED")) {
-    return NextResponse.json(
-      { error: `Cannot discharge while the appointment is ${appointment.status}` },
-      { status: 409 },
-    );
+    return errorResponse(request, `Cannot discharge while the appointment is ${appointment.status}`, 409);
   }
 
   const formData = await request.formData();
