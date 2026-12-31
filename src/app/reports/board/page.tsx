@@ -18,7 +18,7 @@ const TILES: { key: keyof ReturnType<typeof calculateDailySummary>; label: strin
   { key: "wellness", label: "Wellness visits", accent: "#0891b2" },
   { key: "rechecks", label: "Rechecks", accent: "#7c3aed" },
   { key: "declined", label: "Declined", accent: "#64748b" },
-  { key: "deaths", label: "Deaths", accent: "#dc2626" },
+  { key: "deaths", label: "Passed away", accent: "#64748b" },
   { key: "cancelledOrNoShow", label: "Cancelled / no-show", accent: "#ea580c" },
 ];
 

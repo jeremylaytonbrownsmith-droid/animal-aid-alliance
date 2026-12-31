@@ -28,11 +28,11 @@ const TILES: { key: string; label: string; accent: string; caption: (n: number) 
   { key: "total", label: "Total", accent: "#1a5c60", caption: () => "Appointments scheduled today" },
   { key: "pending", label: "Pending", accent: "#d97706", caption: () => "Still in progress or on hold" },
   { key: "declined", label: "Declined", accent: "#64748b", caption: () => "Declined at pre-op exam" },
-  { key: "deaths", label: "Deaths", accent: "#dc2626", caption: (n) => (n === 0 ? "None today" : "Needs follow-up") },
+  { key: "cancelledOrNoShow", label: "Cancelled / no-show", accent: "#ea580c", caption: () => "Didn't happen today" },
   { key: "successfulSurgeries", label: "Successful surgeries", accent: "#16a34a", caption: () => "Spay/neuter completed" },
   { key: "wellness", label: "Wellness", accent: "#0891b2", caption: () => "Vaccine/microchip visits completed" },
   { key: "rechecks", label: "Rechecks", accent: "#7c3aed", caption: () => "Recheck visits completed" },
-  { key: "cancelledOrNoShow", label: "Cancelled / no-show", accent: "#ea580c", caption: () => "Didn't happen today" },
+  { key: "deaths", label: "Passed away", accent: "#64748b", caption: (n) => (n === 0 ? "None today" : "Please review the record") },
 ];
 
 export default async function ReportsPage({ searchParams }: { searchParams: Promise<{ date?: string; f?: string }> }) {
@@ -103,7 +103,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
       <section className="mt-6 rounded-xl border border-neutral-200 bg-white p-5 shadow-sm sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-semibold text-neutral-900">
-            {filter ? `${TILES.find((t) => t.key === filter)?.label ?? "Filtered"} appointments` : "All appointments"}{" "}
+            {filter ? (TILES.find((t) => t.key === filter)?.label ?? "Filtered") : "All appointments"}{" "}
             <span className="font-normal text-neutral-400">({rows.length})</span>
           </h2>
           <div className="flex items-center gap-3">

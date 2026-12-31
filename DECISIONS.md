@@ -573,3 +573,6 @@ used for the Square payment adapter.
   Hosted servers default to UTC, which made "today" roll over at 7 or 8 PM.
 - **Prior-record uploads don't work on Vercel**: they're written to local
   disk, which is read-only there. Needs a hosted storage adapter.
+- **"Deaths" reads "Passed away" on screen** in both reports, in a muted
+  color. The count is unchanged, and the spreadsheet export and surgical
+  record keep the plain clinical wording.
