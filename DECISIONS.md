@@ -82,7 +82,16 @@ Still open, blocked on verification or the client:
 - **Clinical review commitment** — confirm with Julie that Dr. Daube or
   Dr. Boggs will formally review the anesthesia/surgical/rabies workflows
   before they go live (see CLAUDE.md hard rule 6). Board membership alone
-  isn't the same as a committed review.
+  isn't the same as a committed review. **Made this easier to actually get**:
+  `CLINICAL_REVIEW_PACKET.md` is a concrete, scoped ask — the four workflows
+  broken out with exactly what's built and specific open questions per
+  workflow (e.g. is the anesthesia dose-range table's drug list/ranges right
+  for this clinic's protocol, is a witness really required for controlled-
+  substance waste, does the rabies certificate's field list cover what's
+  needed, is anything missing from the surgical record). Meant for Julie to
+  forward as-is rather than asking Dr. Daube/Boggs to review the whole system
+  unscoped. Still needs Julie to actually send it and get a reply — that part
+  isn't something this team can do.
 - **Payment processor**: spec recommends Square or Stripe (section 24).
   Researched both for this clinic's actual situation (in-person-only
   payment, walk-in front desk, nonprofit, no online checkout today);
