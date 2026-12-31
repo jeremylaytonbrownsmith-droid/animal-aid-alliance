@@ -114,13 +114,13 @@ export default async function ExamPage({
         <Section title="Decision">
           <TextAreaField label="Abnormalities / notes" name="abnormalitiesNotes" />
           <div className="mt-4">
-            <label className="mb-1 block text-xs font-medium text-neutral-600">
+            <label className="mb-1.5 block text-sm font-medium text-neutral-800">
               Decision <span className="text-red-500">*</span>
             </label>
             <select
               name="decision"
               required
-              className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm transition-colors duration-150 focus:border-brand-teal-bright focus:outline-none sm:w-64"
+              className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-base text-neutral-900 transition duration-150 focus:border-brand-teal-bright focus:outline-none focus:ring-3 focus:ring-brand-teal-bright/20 sm:text-sm sm:w-64"
             >
               <option value="APPROVED">Approved for surgery</option>
               <option value="DEFERRED">Deferred — medical hold</option>
@@ -155,12 +155,12 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 function NumberField({ label, name, step }: { label: string; name: string; step?: string }) {
   return (
     <div>
-      <label className="mb-1 block text-xs font-medium text-neutral-600">{label}</label>
+      <label className="mb-1.5 block text-sm font-medium text-neutral-800">{label}</label>
       <input
         name={name}
         type="number"
         step={step}
-        className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm transition-colors duration-150 focus:border-brand-teal-bright focus:outline-none"
+        className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-base text-neutral-900 transition duration-150 focus:border-brand-teal-bright focus:outline-none focus:ring-3 focus:ring-brand-teal-bright/20 sm:text-sm"
       />
     </div>
   );
@@ -169,11 +169,11 @@ function NumberField({ label, name, step }: { label: string; name: string; step?
 function TextField({ label, name }: { label: string; name: string }) {
   return (
     <div>
-      <label className="mb-1 block text-xs font-medium text-neutral-600">{label}</label>
+      <label className="mb-1.5 block text-sm font-medium text-neutral-800">{label}</label>
       <input
         name={name}
         type="text"
-        className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm transition-colors duration-150 focus:border-brand-teal-bright focus:outline-none"
+        className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-base text-neutral-900 transition duration-150 focus:border-brand-teal-bright focus:outline-none focus:ring-3 focus:ring-brand-teal-bright/20 sm:text-sm"
       />
     </div>
   );
@@ -182,11 +182,11 @@ function TextField({ label, name }: { label: string; name: string }) {
 function TextAreaField({ label, name }: { label: string; name: string }) {
   return (
     <div>
-      <label className="mb-1 block text-xs font-medium text-neutral-600">{label}</label>
+      <label className="mb-1.5 block text-sm font-medium text-neutral-800">{label}</label>
       <textarea
         name={name}
         rows={2}
-        className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm transition-colors duration-150 focus:border-brand-teal-bright focus:outline-none"
+        className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-base text-neutral-900 transition duration-150 focus:border-brand-teal-bright focus:outline-none focus:ring-3 focus:ring-brand-teal-bright/20 sm:text-sm"
       />
     </div>
   );
@@ -195,11 +195,11 @@ function TextAreaField({ label, name }: { label: string; name: string }) {
 function FindingField({ label, name }: { label: string; name: string }) {
   return (
     <div>
-      <label className="mb-1 block text-xs font-medium text-neutral-600">{label}</label>
+      <label className="mb-1.5 block text-sm font-medium text-neutral-800">{label}</label>
       <select
         name={name}
         defaultValue=""
-        className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm transition-colors duration-150 focus:border-brand-teal-bright focus:outline-none"
+        className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-base text-neutral-900 transition duration-150 focus:border-brand-teal-bright focus:outline-none focus:ring-3 focus:ring-brand-teal-bright/20 sm:text-sm"
       >
         {FINDING_OPTIONS.map((opt) => (
           <option key={opt.value} value={opt.value}>

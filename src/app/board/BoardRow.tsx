@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { toLabel } from "@/lib/labels";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { getAllowedNextStatuses, type AppointmentStatus } from "@/lib/scheduling/status-transitions";
@@ -43,6 +44,11 @@ const LABELS: Record<string, string> = {
   MEDICAL_HOLD: "Medical hold",
   CANCELLED: "Cancelled",
 };
+
+/** "Canine spay", or "Canine, vaccine" when the procedure doesn't name the species. */
+function procedureLabel(species: string, procedure: string) {
+  return procedure.startsWith(species) ? toLabel(procedure) : `${toLabel(species)}, ${toLabel(procedure).toLowerCase()}`;
+}
 
 export function BoardRow({
   appointmentId,
@@ -97,7 +103,7 @@ export function BoardRow({
         <div>
           <p className="font-semibold text-neutral-900">{patientName}</p>
           <p className="text-xs text-neutral-500">
-            {species.toLowerCase()} · {procedure.replaceAll("_", " ").toLowerCase()}
+            {procedureLabel(species, procedure)}
             {veterinarianName && ` · ${veterinarianName}`}
             {crate && ` · Crate ${crate}`}
           </p>

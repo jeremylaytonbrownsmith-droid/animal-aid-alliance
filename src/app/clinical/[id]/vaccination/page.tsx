@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { toLabel } from "@/lib/labels";
 import { notFound, redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth/session";
@@ -64,7 +65,7 @@ export default async function VaccinationPage({
                 >
                   <span className="font-medium text-neutral-900">{v.product}</span>{" "}
                   <span className="text-neutral-500">
-                    ({v.vaccineType}, {v.doseType.toLowerCase()}, lot {v.lotSerial})
+                    ({toLabel(v.vaccineType)}, {v.doseType.toLowerCase()}, lot {v.lotSerial})
                   </span>
                   {v.rabiesCertificate && (
                     <Link
@@ -85,13 +86,13 @@ export default async function VaccinationPage({
             className="grid grid-cols-1 gap-3 border-t border-neutral-200 pt-4 sm:grid-cols-2 lg:grid-cols-3"
           >
             <div>
-              <label className="mb-1 block text-xs font-medium text-neutral-600">
+              <label className="mb-1.5 block text-sm font-medium text-neutral-800">
                 Vaccine type <span className="text-red-500">*</span>
               </label>
               <select
                 name="vaccineType"
                 required
-                className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm transition-colors duration-150 focus:border-brand-teal-bright focus:outline-none"
+                className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-base text-neutral-900 transition duration-150 focus:border-brand-teal-bright focus:outline-none focus:ring-3 focus:ring-brand-teal-bright/20 sm:text-sm"
               >
                 <option value="RABIES">Rabies</option>
                 <option value="FVRCP">FVRCP</option>
@@ -106,13 +107,13 @@ export default async function VaccinationPage({
             <TextField label="Lot / serial" name="lotSerial" required />
             <DateField label="Expiration date" name="expirationDate" required />
             <div>
-              <label className="mb-1 block text-xs font-medium text-neutral-600">
+              <label className="mb-1.5 block text-sm font-medium text-neutral-800">
                 Dose type <span className="text-red-500">*</span>
               </label>
               <select
                 name="doseType"
                 required
-                className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm transition-colors duration-150 focus:border-brand-teal-bright focus:outline-none"
+                className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-base text-neutral-900 transition duration-150 focus:border-brand-teal-bright focus:outline-none focus:ring-3 focus:ring-brand-teal-bright/20 sm:text-sm"
               >
                 <option value="INITIAL">Initial</option>
                 <option value="BOOSTER">Booster</option>
@@ -124,14 +125,14 @@ export default async function VaccinationPage({
             <NumberField label="Duration (months, if known)" name="durationMonths" />
             <TextField label="Rabies tag # (rabies vaccine only)" name="tagNumber" />
             <div className="sm:col-span-2 lg:col-span-1">
-              <label className="mb-1 block text-xs font-medium text-neutral-600">
+              <label className="mb-1.5 block text-sm font-medium text-neutral-800">
                 Supervising veterinarian <span className="text-red-500">*</span>
               </label>
               <select
                 name="supervisingVeterinarianId"
                 required
                 defaultValue=""
-                className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm transition-colors duration-150 focus:border-brand-teal-bright focus:outline-none"
+                className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-base text-neutral-900 transition duration-150 focus:border-brand-teal-bright focus:outline-none focus:ring-3 focus:ring-brand-teal-bright/20 sm:text-sm"
               >
                 <option value="" disabled>
                   Select veterinarian…
@@ -193,14 +194,14 @@ export default async function VaccinationPage({
 function TextField({ label, name, required }: { label: string; name: string; required?: boolean }) {
   return (
     <div>
-      <label className="mb-1 block text-xs font-medium text-neutral-600">
+      <label className="mb-1.5 block text-sm font-medium text-neutral-800">
         {label} {required && <span className="text-red-500">*</span>}
       </label>
       <input
         name={name}
         type="text"
         required={required}
-        className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm transition-colors duration-150 focus:border-brand-teal-bright focus:outline-none"
+        className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-base text-neutral-900 transition duration-150 focus:border-brand-teal-bright focus:outline-none focus:ring-3 focus:ring-brand-teal-bright/20 sm:text-sm"
       />
     </div>
   );
@@ -209,11 +210,11 @@ function TextField({ label, name, required }: { label: string; name: string; req
 function NumberField({ label, name }: { label: string; name: string }) {
   return (
     <div>
-      <label className="mb-1 block text-xs font-medium text-neutral-600">{label}</label>
+      <label className="mb-1.5 block text-sm font-medium text-neutral-800">{label}</label>
       <input
         name={name}
         type="number"
-        className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm transition-colors duration-150 focus:border-brand-teal-bright focus:outline-none"
+        className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-base text-neutral-900 transition duration-150 focus:border-brand-teal-bright focus:outline-none focus:ring-3 focus:ring-brand-teal-bright/20 sm:text-sm"
       />
     </div>
   );
@@ -222,14 +223,14 @@ function NumberField({ label, name }: { label: string; name: string }) {
 function DateField({ label, name, required }: { label: string; name: string; required?: boolean }) {
   return (
     <div>
-      <label className="mb-1 block text-xs font-medium text-neutral-600">
+      <label className="mb-1.5 block text-sm font-medium text-neutral-800">
         {label} {required && <span className="text-red-500">*</span>}
       </label>
       <input
         name={name}
         type="date"
         required={required}
-        className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm transition-colors duration-150 focus:border-brand-teal-bright focus:outline-none"
+        className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-base text-neutral-900 transition duration-150 focus:border-brand-teal-bright focus:outline-none focus:ring-3 focus:ring-brand-teal-bright/20 sm:text-sm"
       />
     </div>
   );

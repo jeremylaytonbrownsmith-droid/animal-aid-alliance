@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { toLabel } from "@/lib/labels";
 import { notFound, redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth/session";
@@ -57,7 +58,7 @@ export default async function PatientRecordPage({
       </Link>
       <h1 className="mt-2 text-xl font-bold text-brand-teal sm:text-2xl">{patient.name}</h1>
       <p className="mt-1 text-sm text-neutral-500">
-        {patient.species.toLowerCase()}
+        {toLabel(patient.species)}
         {patient.primaryBreed && ` · ${patient.primaryBreed}`}
         {age && ` · ${age}`}
         {patient.weightLb && ` · ${patient.weightLb} lb`}
@@ -89,10 +90,10 @@ export default async function PatientRecordPage({
             {patient.appointments.map((apt) => (
               <li key={apt.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
                 <div>
-                  <span className="font-medium text-neutral-900">{apt.appointmentType.toLowerCase()}</span>
+                  <span className="font-medium text-neutral-900">{toLabel(apt.appointmentType)}</span>
                   <span className="ml-2 text-xs text-neutral-400">{new Date(apt.scheduledDate).toLocaleDateString()}</span>
                   <span className="ml-2 rounded-full bg-neutral-100 px-2 py-0.5 text-xs text-neutral-600">
-                    {apt.status.replaceAll("_", " ")}
+                    {toLabel(apt.status)}
                   </span>
                 </div>
                 <div className="flex flex-wrap gap-2">
@@ -129,7 +130,7 @@ export default async function PatientRecordPage({
             {patient.vaccinationRecords.map((v) => (
               <li key={v.id} className="py-2">
                 <p className="text-neutral-700">
-                  {v.vaccineType.replaceAll("_", " ")} &middot; {v.product} &middot;{" "}
+                  {toLabel(v.vaccineType)} &middot; {v.product} &middot;{" "}
                   {new Date(v.administrationDate).toLocaleDateString()}
                   {v.nextDueDate && ` · next due ${new Date(v.nextDueDate).toLocaleDateString()}`}
                 </p>
@@ -249,7 +250,7 @@ export default async function PatientRecordPage({
           className="flex flex-wrap items-end gap-3 border-t border-neutral-100 pt-4"
         >
           <div>
-            <label className="mb-1 block text-xs font-medium text-neutral-600">
+            <label className="mb-1.5 block text-sm font-medium text-neutral-800">
               File (PDF, JPEG, PNG, or WebP — max 15 MB)
             </label>
             <input
@@ -261,12 +262,12 @@ export default async function PatientRecordPage({
             />
           </div>
           <div className="flex-1">
-            <label className="mb-1 block text-xs font-medium text-neutral-600">Description (optional)</label>
+            <label className="mb-1.5 block text-sm font-medium text-neutral-800">Description (optional)</label>
             <input
               name="description"
               type="text"
               placeholder="e.g. Rabies certificate from previous clinic"
-              className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm transition-colors duration-150 focus:border-brand-teal-bright focus:outline-none"
+              className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-base text-neutral-900 transition duration-150 focus:border-brand-teal-bright focus:outline-none focus:ring-3 focus:ring-brand-teal-bright/20 sm:text-sm"
             />
           </div>
           <button

@@ -69,7 +69,7 @@ export default async function AnesthesiaPage({
               name="notes"
               rows={2}
               placeholder="Notes (optional)"
-              className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm transition-colors duration-150 focus:border-brand-teal-bright focus:outline-none"
+              className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-base text-neutral-900 transition duration-150 focus:border-brand-teal-bright focus:outline-none focus:ring-3 focus:ring-brand-teal-bright/20 sm:text-sm"
             />
             <button
               type="submit"
@@ -89,7 +89,7 @@ export default async function AnesthesiaPage({
             {record.drugEntries.length > 0 && (
               <div className="mb-4 overflow-x-auto">
                 <table className="w-full min-w-[640px] text-left text-sm">
-                  <thead className="border-b border-neutral-200 text-xs uppercase tracking-wide text-neutral-500">
+                  <thead className="border-b border-neutral-200 text-xs text-neutral-500">
                     <tr>
                       <th className="py-2 pr-4 font-medium">Medication</th>
                       <th className="py-2 pr-4 font-medium">Calculated</th>
@@ -133,14 +133,14 @@ export default async function AnesthesiaPage({
               <NumberField label="Actual dose given (mg)" name="actualDose" step="0.001" />
               <NumberField label="Actual volume given (ml)" name="actualVolume" step="0.001" />
               <div className="sm:col-span-2 lg:col-span-1">
-                <label className="mb-1 block text-xs font-medium text-neutral-600">
+                <label className="mb-1.5 block text-sm font-medium text-neutral-800">
                   Verified by <span className="text-red-500">*</span>
                 </label>
                 <select
                   name="verifiedByStaffId"
                   required
                   defaultValue=""
-                  className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm transition-colors duration-150 focus:border-brand-teal-bright focus:outline-none"
+                  className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-base text-neutral-900 transition duration-150 focus:border-brand-teal-bright focus:outline-none focus:ring-3 focus:ring-brand-teal-bright/20 sm:text-sm"
                 >
                   <option value="" disabled>
                     Select staff…
@@ -170,7 +170,7 @@ export default async function AnesthesiaPage({
             {record.monitoringEntries.length > 0 && (
               <div className="mb-4 overflow-x-auto">
                 <table className="w-full min-w-[560px] text-left text-sm">
-                  <thead className="border-b border-neutral-200 text-xs uppercase tracking-wide text-neutral-500">
+                  <thead className="border-b border-neutral-200 text-xs text-neutral-500">
                     <tr>
                       <th className="py-2 pr-4 font-medium">Time</th>
                       <th className="py-2 pr-4 font-medium">HR</th>
@@ -222,14 +222,14 @@ export default async function AnesthesiaPage({
 function TextField({ label, name, required }: { label: string; name: string; required?: boolean }) {
   return (
     <div>
-      <label className="mb-1 block text-xs font-medium text-neutral-600">
+      <label className="mb-1.5 block text-sm font-medium text-neutral-800">
         {label} {required && <span className="text-red-500">*</span>}
       </label>
       <input
         name={name}
         type="text"
         required={required}
-        className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm transition-colors duration-150 focus:border-brand-teal-bright focus:outline-none"
+        className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-base text-neutral-900 transition duration-150 focus:border-brand-teal-bright focus:outline-none focus:ring-3 focus:ring-brand-teal-bright/20 sm:text-sm"
       />
     </div>
   );
@@ -248,7 +248,7 @@ function NumberField({
 }) {
   return (
     <div>
-      <label className="mb-1 block text-xs font-medium text-neutral-600">
+      <label className="mb-1.5 block text-sm font-medium text-neutral-800">
         {label} {required && <span className="text-red-500">*</span>}
       </label>
       <input
@@ -256,7 +256,7 @@ function NumberField({
         type="number"
         step={step}
         required={required}
-        className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm transition-colors duration-150 focus:border-brand-teal-bright focus:outline-none"
+        className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-base text-neutral-900 transition duration-150 focus:border-brand-teal-bright focus:outline-none focus:ring-3 focus:ring-brand-teal-bright/20 sm:text-sm"
       />
     </div>
   );

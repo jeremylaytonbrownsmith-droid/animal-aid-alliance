@@ -110,14 +110,14 @@ export default async function PrescriptionsPage({
             className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"
           >
             <div>
-              <label className="mb-1 block text-xs font-medium text-neutral-600">
+              <label className="mb-1.5 block text-sm font-medium text-neutral-800">
                 Medication <span className="text-red-500">*</span>
               </label>
               <select
                 name="medicationId"
                 required
                 defaultValue=""
-                className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm transition-colors duration-150 focus:border-brand-teal-bright focus:outline-none"
+                className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-base text-neutral-900 transition duration-150 focus:border-brand-teal-bright focus:outline-none focus:ring-3 focus:ring-brand-teal-bright/20 sm:text-sm"
               >
                 <option value="" disabled>
                   Select medication…
@@ -162,14 +162,14 @@ export default async function PrescriptionsPage({
 function TextField({ label, name, required }: { label: string; name: string; required?: boolean }) {
   return (
     <div>
-      <label className="mb-1 block text-xs font-medium text-neutral-600">
+      <label className="mb-1.5 block text-sm font-medium text-neutral-800">
         {label} {required && <span className="text-red-500">*</span>}
       </label>
       <input
         name={name}
         type="text"
         required={required}
-        className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm transition-colors duration-150 focus:border-brand-teal-bright focus:outline-none"
+        className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-base text-neutral-900 transition duration-150 focus:border-brand-teal-bright focus:outline-none focus:ring-3 focus:ring-brand-teal-bright/20 sm:text-sm"
       />
     </div>
   );
@@ -178,13 +178,13 @@ function TextField({ label, name, required }: { label: string; name: string; req
 function NumberField({ label, name }: { label: string; name: string }) {
   return (
     <div>
-      <label className="mb-1 block text-xs font-medium text-neutral-600">{label}</label>
+      <label className="mb-1.5 block text-sm font-medium text-neutral-800">{label}</label>
       <input
         name={name}
         type="number"
         defaultValue={0}
         min={0}
-        className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm transition-colors duration-150 focus:border-brand-teal-bright focus:outline-none"
+        className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-base text-neutral-900 transition duration-150 focus:border-brand-teal-bright focus:outline-none focus:ring-3 focus:ring-brand-teal-bright/20 sm:text-sm"
       />
     </div>
   );
@@ -193,11 +193,11 @@ function NumberField({ label, name }: { label: string; name: string }) {
 function TextAreaField({ label, name }: { label: string; name: string }) {
   return (
     <div>
-      <label className="mb-1 block text-xs font-medium text-neutral-600">{label}</label>
+      <label className="mb-1.5 block text-sm font-medium text-neutral-800">{label}</label>
       <textarea
         name={name}
         rows={2}
-        className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm transition-colors duration-150 focus:border-brand-teal-bright focus:outline-none"
+        className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-base text-neutral-900 transition duration-150 focus:border-brand-teal-bright focus:outline-none focus:ring-3 focus:ring-brand-teal-bright/20 sm:text-sm"
       />
     </div>
   );

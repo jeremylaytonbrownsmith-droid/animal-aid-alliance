@@ -134,11 +134,11 @@ export function BookingForm({
         <h2 className="mb-4 font-semibold text-neutral-900">Appointment</h2>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div>
-            <label className="mb-1 block text-xs font-medium text-neutral-600">Patient</label>
+            <label className="mb-1.5 block text-sm font-medium text-neutral-800">Patient</label>
             <select
               value={patientId}
               onChange={(e) => setPatientId(e.target.value)}
-              className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm transition-colors duration-150 focus:border-brand-teal-bright focus:outline-none"
+              className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-base text-neutral-900 transition duration-150 focus:border-brand-teal-bright focus:outline-none focus:ring-3 focus:ring-brand-teal-bright/20 sm:text-sm"
             >
               {patients.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -148,32 +148,32 @@ export function BookingForm({
             </select>
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-neutral-600">Date</label>
+            <label className="mb-1.5 block text-sm font-medium text-neutral-800">Date</label>
             <input
               type="date"
               value={scheduledDate}
               onChange={(e) => setScheduledDate(e.target.value)}
               required
-              className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm transition-colors duration-150 focus:border-brand-teal-bright focus:outline-none"
+              className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-base text-neutral-900 transition duration-150 focus:border-brand-teal-bright focus:outline-none focus:ring-3 focus:ring-brand-teal-bright/20 sm:text-sm"
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-neutral-600">Time</label>
+            <label className="mb-1.5 block text-sm font-medium text-neutral-800">Time</label>
             <input
               type="time"
               step={900}
               value={scheduledTime}
               onChange={(e) => setScheduledTime(e.target.value)}
               required
-              className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm transition-colors duration-150 focus:border-brand-teal-bright focus:outline-none"
+              className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-base text-neutral-900 transition duration-150 focus:border-brand-teal-bright focus:outline-none focus:ring-3 focus:ring-brand-teal-bright/20 sm:text-sm"
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-neutral-600">Appointment type</label>
+            <label className="mb-1.5 block text-sm font-medium text-neutral-800">Appointment type</label>
             <select
               value={appointmentType}
               onChange={(e) => setAppointmentType(e.target.value)}
-              className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm transition-colors duration-150 focus:border-brand-teal-bright focus:outline-none"
+              className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-base text-neutral-900 transition duration-150 focus:border-brand-teal-bright focus:outline-none focus:ring-3 focus:ring-brand-teal-bright/20 sm:text-sm"
             >
               <option value="SPAY">Spay</option>
               <option value="NEUTER">Neuter</option>
@@ -184,11 +184,11 @@ export function BookingForm({
           </div>
           {(appointmentType === "SPAY" || appointmentType === "NEUTER") && (
             <div>
-              <label className="mb-1 block text-xs font-medium text-neutral-600">Surgery category</label>
+              <label className="mb-1.5 block text-sm font-medium text-neutral-800">Surgery category</label>
               <select
                 value={surgeryCategory}
                 onChange={(e) => setSurgeryCategory(e.target.value)}
-                className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm transition-colors duration-150 focus:border-brand-teal-bright focus:outline-none"
+                className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-base text-neutral-900 transition duration-150 focus:border-brand-teal-bright focus:outline-none focus:ring-3 focus:ring-brand-teal-bright/20 sm:text-sm"
               >
                 <option value="CANINE_SPAY">Canine spay</option>
                 <option value="CANINE_NEUTER">Canine neuter</option>

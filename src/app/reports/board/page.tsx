@@ -103,7 +103,7 @@ export default async function BoardReportPage({ searchParams }: { searchParams: 
           <h1 className="text-xl font-bold text-brand-teal sm:text-2xl">Board report</h1>
           <p className="mt-1 text-sm text-neutral-500">
             A rollup for governance, not day-to-day ops — see the{" "}
-            <Link href="/reports" className="text-brand-teal-bright hover:underline">
+            <Link href="/reports" className="text-brand-teal hover:underline">
               daily operations report
             </Link>{" "}
             for that.
@@ -121,13 +121,13 @@ export default async function BoardReportPage({ searchParams }: { searchParams: 
         <PeriodPicker active={period} />
       </div>
 
-      <h2 className="mt-6 text-sm font-semibold uppercase tracking-wide text-neutral-500">{label}</h2>
+      <h2 className="mt-6 text-sm font-semibold text-neutral-500">{label}</h2>
       <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
         <div
           style={{ borderLeftColor: "#e8368f" }}
           className="rounded-xl border border-neutral-200 border-l-4 bg-white p-4 shadow-sm"
         >
-          <p className="text-xs font-semibold uppercase tracking-wide text-neutral-500">Revenue collected</p>
+          <p className="text-xs font-semibold text-neutral-500">Revenue collected</p>
           <p className="mt-1 text-2xl font-extrabold tabular-nums text-neutral-900">{formatCents(revenueCents)}</p>
         </div>
         {TILES.map((tile) => (
@@ -136,7 +136,7 @@ export default async function BoardReportPage({ searchParams }: { searchParams: 
             style={{ borderLeftColor: tile.accent }}
             className="rounded-xl border border-neutral-200 border-l-4 bg-white p-4 shadow-sm"
           >
-            <p className="text-xs font-semibold uppercase tracking-wide text-neutral-500">{tile.label}</p>
+            <p className="text-xs font-semibold text-neutral-500">{tile.label}</p>
             <p className="mt-1 text-2xl font-extrabold tabular-nums text-neutral-900">{summary[tile.key]}</p>
           </div>
         ))}
@@ -147,7 +147,7 @@ export default async function BoardReportPage({ searchParams }: { searchParams: 
         <div className="mt-4 overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead>
-              <tr className="border-b border-neutral-100 text-xs uppercase tracking-wide text-neutral-500">
+              <tr className="border-b border-neutral-100 text-xs text-neutral-500">
                 <th className="py-2 pr-4">Month</th>
                 <th className="py-2 pr-4">Total</th>
                 <th className="py-2 pr-4">Surgeries</th>

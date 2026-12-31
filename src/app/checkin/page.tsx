@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { toLabel } from "@/lib/labels";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth/session";
 import { SignaturePad } from "@/components/SignaturePad";
@@ -31,7 +32,7 @@ export default async function CheckInPage({
   return (
     <main className="mx-auto max-w-5xl px-4 py-8 sm:px-8 sm:py-12">
       <h1 className="text-xl font-bold text-brand-teal sm:text-2xl">Check-in</h1>
-      <p className="mt-1 text-sm text-neutral-500">Today&rsquo;s scheduled arrivals.</p>
+      <p className="mt-1 text-sm text-neutral-500">Welcome today&rsquo;s arrivals.</p>
 
       {error && (
         <p className="mt-4 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
@@ -49,7 +50,7 @@ export default async function CheckInPage({
               <span>
                 <span className="font-semibold text-neutral-900">{appt.patient.name}</span>
                 <span className="ml-2 text-sm text-neutral-500">
-                  ({appt.owner.firstName} {appt.owner.lastName}) — {appt.appointmentType}
+                  ({appt.owner.firstName} {appt.owner.lastName}) — {toLabel(appt.appointmentType)}
                 </span>
               </span>
               <span className="w-fit rounded-full bg-neutral-100 px-3 py-1 text-xs font-semibold text-neutral-600 transition-colors duration-150 group-open:bg-brand-slate-tint group-open:text-brand-teal">
@@ -69,7 +70,7 @@ export default async function CheckInPage({
               </div>
 
               <div className="rounded-lg border border-neutral-200 bg-brand-slate-tint/30 p-4">
-                <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-neutral-500">
+                <p className="mb-3 text-xs font-semibold text-neutral-500">
                   Intake consent packet
                 </p>
                 <p className="mb-3 rounded-md bg-amber-50 px-3 py-2 text-xs text-amber-800">
@@ -83,7 +84,7 @@ export default async function CheckInPage({
                   authorizations.
                 </p>
                 <div className="mb-3">
-                  <label className="mb-1 block text-xs font-medium text-neutral-600">
+                  <label className="mb-1.5 block text-sm font-medium text-neutral-800">
                     Signed by (full name) <span className="text-red-500">*</span>
                   </label>
                   <input
@@ -91,11 +92,11 @@ export default async function CheckInPage({
                     type="text"
                     defaultValue={`${appt.owner.firstName} ${appt.owner.lastName}`}
                     required
-                    className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm transition-colors duration-150 focus:border-brand-teal-bright focus:outline-none sm:w-80"
+                    className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-base text-neutral-900 transition duration-150 focus:border-brand-teal-bright focus:outline-none focus:ring-3 focus:ring-brand-teal-bright/20 sm:text-sm sm:w-80"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-neutral-600">
+                  <label className="mb-1.5 block text-sm font-medium text-neutral-800">
                     Signature <span className="text-red-500">*</span>
                   </label>
                   <SignaturePad name="consentSignatureDataUrl" required />
@@ -107,10 +108,10 @@ export default async function CheckInPage({
                 <Field label="Existing microchip #" name="existingMicrochipNumber" />
                 <Field label="Crate assignment" name="crateAssignment" />
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-neutral-600">Payment status</label>
+                  <label className="mb-1.5 block text-sm font-medium text-neutral-800">Payment status</label>
                   <select
                     name="paymentStatus"
-                    className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm transition-colors duration-150 focus:border-brand-teal-bright focus:outline-none"
+                    className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-base text-neutral-900 transition duration-150 focus:border-brand-teal-bright focus:outline-none focus:ring-3 focus:ring-brand-teal-bright/20 sm:text-sm"
                   >
                     <option value="owes">Owes</option>
                     <option value="paid">Paid</option>
@@ -119,13 +120,13 @@ export default async function CheckInPage({
                 </div>
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium text-neutral-600">
+                <label className="mb-1.5 block text-sm font-medium text-neutral-800">
                   Current medications / belongings notes
                 </label>
                 <textarea
                   name="belongingsNotes"
                   rows={2}
-                  className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm transition-colors duration-150 focus:border-brand-teal-bright focus:outline-none"
+                  className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-base text-neutral-900 transition duration-150 focus:border-brand-teal-bright focus:outline-none focus:ring-3 focus:ring-brand-teal-bright/20 sm:text-sm"
                 />
               </div>
               <button
@@ -160,12 +161,12 @@ function Field({
 }) {
   return (
     <div>
-      <label className="mb-1 block text-xs font-medium text-neutral-600">{label}</label>
+      <label className="mb-1.5 block text-sm font-medium text-neutral-800">{label}</label>
       <input
         name={name}
         type={type}
         step={step}
-        className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm transition-colors duration-150 focus:border-brand-teal-bright focus:outline-none"
+        className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-base text-neutral-900 transition duration-150 focus:border-brand-teal-bright focus:outline-none focus:ring-3 focus:ring-brand-teal-bright/20 sm:text-sm"
       />
     </div>
   );

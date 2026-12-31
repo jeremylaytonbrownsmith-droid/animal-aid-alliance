@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f7f8fa;
-  --foreground: #1f2933;
+  --background: #f4f8f8;
+  --foreground: #182b2d;
 
   /* Animal Aid Alliance's real brand (sampled from animal-aid-alliance.org
    * and their logo) — dark teal + bright teal, hot pink accent for calls
@@ -12,10 +12,30 @@
   --brand-teal-bright: #16a9a0;
   --brand-pink: #e8368f;
   --brand-pink-dark: #c92a78;
-  --brand-slate-tint: #eef2f5;
+  --brand-slate-tint: #e9f2f2;
+}
+
+/* Text and line colors carry a little of the brand teal so everything on
+ * screen belongs together. 400 and darker are used for text and stay
+ * readable (4.5:1 or better) on white and on the page background. */
+@theme {
+  --color-neutral-50: #f6f9f9;
+  --color-neutral-100: #edf3f3;
+  --color-neutral-200: #dde7e7;
+  --color-neutral-300: #c0cfcf;
+  --color-neutral-400: #596d70;
+  --color-neutral-500: #52666a;
+  --color-neutral-600: #41565a;
+  --color-neutral-700: #314548;
+  --color-neutral-800: #233638;
+  --color-neutral-900: #182b2d;
+
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.45;
 }
 
 @theme inline {
+  --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-brand-teal: var(--brand-teal);
@@ -28,4 +48,16 @@
 body {
   background: var(--background);
   color: var(--foreground);
+}
+
+h1,
+h2 {
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+
+/* Digits line up in columns of doses, money, and times. */
+table,
+dd {
+  font-variant-numeric: tabular-nums;
 }

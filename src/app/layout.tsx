@@ -1,10 +1,13 @@
 import type { Metadata, Viewport } from "next";
+import { Figtree } from "next/font/google";
 import { getCurrentUser } from "@/lib/auth/session";
 import { AppSidebar } from "@/components/AppSidebar";
 import { AppFooter } from "@/components/AppFooter";
 import { DemoBanner } from "@/components/DemoBanner";
 import { ServiceWorkerRegistration } from "@/components/ServiceWorkerRegistration";
 import "./globals.css";
+
+const figtree = Figtree({ subsets: ["latin"], variable: "--font-figtree" });
 
 export const metadata: Metadata = {
   title: "Animal Aid Alliance — Clinic EMR",
@@ -40,9 +43,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const user = await getCurrentUser();
 
   return (
-    <html lang="en">
+    <html lang="en" className={figtree.variable}>
       <body
-        className={`min-h-screen bg-background antialiased ${user ? "flex flex-col md:flex-row" : "flex flex-col"}`}
+        className={`min-h-screen bg-background font-sans antialiased ${user ? "flex flex-col md:flex-row" : "flex flex-col"}`}
       >
         <ServiceWorkerRegistration />
         {user && <AppSidebar userName={user.name} />}

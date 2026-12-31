@@ -129,23 +129,23 @@ export default async function BillingPage({
 
         <form action={`/api/appointments/${id}/payments`} method="POST" className="mt-4 flex flex-wrap items-end gap-3 border-t border-neutral-100 pt-4">
           <div>
-            <label className="mb-1 block text-xs font-medium text-neutral-600">Amount ($)</label>
+            <label className="mb-1.5 block text-sm font-medium text-neutral-800">Amount ($)</label>
             <input
               name="amount"
               type="text"
               inputMode="decimal"
               required
               placeholder="45.00"
-              className="w-28 rounded-md border border-neutral-300 px-3 py-2 text-sm transition-colors duration-150 focus:border-brand-teal-bright focus:outline-none"
+              className="w-28 rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-base text-neutral-900 transition duration-150 focus:border-brand-teal-bright focus:outline-none focus:ring-3 focus:ring-brand-teal-bright/20 sm:text-sm"
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-neutral-600">Method</label>
+            <label className="mb-1.5 block text-sm font-medium text-neutral-800">Method</label>
             <select
               name="method"
               required
               defaultValue="CASH"
-              className="rounded-md border border-neutral-300 px-3 py-2 text-sm transition-colors duration-150 focus:border-brand-teal-bright focus:outline-none"
+              className="rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-base text-neutral-900 transition duration-150 focus:border-brand-teal-bright focus:outline-none focus:ring-3 focus:ring-brand-teal-bright/20 sm:text-sm"
             >
               <option value="CASH">Cash</option>
               <option value="CARD">Card</option>

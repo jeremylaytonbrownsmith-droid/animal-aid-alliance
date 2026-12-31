@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { toLabel } from "@/lib/labels";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth/session";
@@ -169,7 +170,7 @@ export default async function DashboardPage() {
       icon: "box",
       tint: "bg-amber-50",
       iconColor: "text-amber-600",
-      text: `${lowStockCount} inventory item${lowStockCount === 1 ? "" : "s"} ${lowStockCount === 1 ? "is" : "are"} at or below its reorder threshold`,
+      text: `${lowStockCount} ${lowStockCount === 1 ? "supply is" : "supplies are"} running low`,
       href: "/inventory",
     });
   }
@@ -192,14 +193,24 @@ export default async function DashboardPage() {
     });
   }
 
+  const petsToday = todaysAppointments.filter((a) => a.status !== "CANCELLED" && a.status !== "NO_SHOW").length;
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
+  const summary =
+    petsToday === 0
+      ? "No visits are scheduled today."
+      : petsToday === 1
+        ? "One pet is counting on you today."
+        : `${petsToday} pets are counting on you today.`;
+
   const todayLabel = startOfToday.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
 
   return (
     <main className="mx-auto max-w-7xl px-4 py-8 sm:px-8 sm:py-12">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-brand-teal sm:text-3xl">Dashboard</h1>
-          <p className="mt-1 text-sm text-neutral-500">Today at Animal Aid Alliance — Spay &amp; Neuter Clinic</p>
+          <h1 className="text-2xl font-bold text-brand-teal sm:text-3xl">{greeting}</h1>
+          <p className="mt-1 text-base text-neutral-600">{summary}</p>
         </div>
         <div className="rounded-full border border-neutral-200 bg-white px-4 py-1.5 text-sm font-medium text-neutral-600">
           {todayLabel}
@@ -216,7 +227,7 @@ export default async function DashboardPage() {
         <div className="flex-[2] overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-sm">
           <div className="flex items-center justify-between border-b border-neutral-200 px-5 py-4">
             <h2 className="font-semibold text-neutral-900">Today&rsquo;s live board</h2>
-            <Link href="/board" className="text-xs font-semibold text-brand-teal-bright hover:underline">
+            <Link href="/board" className="text-xs font-semibold text-brand-teal hover:underline">
               View full board
             </Link>
           </div>
@@ -236,13 +247,13 @@ export default async function DashboardPage() {
                   </p>
                   <p className="mt-0.5 text-xs text-neutral-400">
                     {appt.scheduledDate.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })} &middot;{" "}
-                    {appt.appointmentType}
+                    {toLabel(appt.appointmentType)}
                   </p>
                 </div>
                 <span
                   className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${STATUS_STYLES[appt.status] ?? "bg-neutral-100 text-neutral-600"}`}
                 >
-                  {appt.status.replaceAll("_", " ")}
+                  {toLabel(appt.status)}
                 </span>
               </Link>
             ))}

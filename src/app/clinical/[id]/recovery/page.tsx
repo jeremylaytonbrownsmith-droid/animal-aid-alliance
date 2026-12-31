@@ -51,7 +51,7 @@ export default async function RecoveryPage({ params }: { params: Promise<{ id: s
             {record.vitalEntries.length > 0 && (
               <div className="mb-4 overflow-x-auto">
                 <table className="w-full min-w-[480px] text-left text-sm">
-                  <thead className="border-b border-neutral-200 text-xs uppercase tracking-wide text-neutral-500">
+                  <thead className="border-b border-neutral-200 text-xs text-neutral-500">
                     <tr>
                       <th className="py-2 pr-4 font-medium">Time</th>
                       <th className="py-2 pr-4 font-medium">Temp</th>
@@ -153,12 +153,12 @@ export default async function RecoveryPage({ params }: { params: Promise<{ id: s
 function NumberField({ label, name, step }: { label: string; name: string; step?: string }) {
   return (
     <div>
-      <label className="mb-1 block text-xs font-medium text-neutral-600">{label}</label>
+      <label className="mb-1.5 block text-sm font-medium text-neutral-800">{label}</label>
       <input
         name={name}
         type="number"
         step={step}
-        className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm transition-colors duration-150 focus:border-brand-teal-bright focus:outline-none"
+        className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-base text-neutral-900 transition duration-150 focus:border-brand-teal-bright focus:outline-none focus:ring-3 focus:ring-brand-teal-bright/20 sm:text-sm"
       />
     </div>
   );
@@ -167,11 +167,11 @@ function NumberField({ label, name, step }: { label: string; name: string; step?
 function TextField({ label, name }: { label: string; name: string }) {
   return (
     <div>
-      <label className="mb-1 block text-xs font-medium text-neutral-600">{label}</label>
+      <label className="mb-1.5 block text-sm font-medium text-neutral-800">{label}</label>
       <input
         name={name}
         type="text"
-        className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm transition-colors duration-150 focus:border-brand-teal-bright focus:outline-none"
+        className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-base text-neutral-900 transition duration-150 focus:border-brand-teal-bright focus:outline-none focus:ring-3 focus:ring-brand-teal-bright/20 sm:text-sm"
       />
     </div>
   );
@@ -188,12 +188,12 @@ function TextAreaField({
 }) {
   return (
     <div>
-      <label className="mb-1 block text-xs font-medium text-neutral-600">{label}</label>
+      <label className="mb-1.5 block text-sm font-medium text-neutral-800">{label}</label>
       <textarea
         name={name}
         rows={2}
         defaultValue={defaultValue ?? ""}
-        className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm transition-colors duration-150 focus:border-brand-teal-bright focus:outline-none"
+        className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-base text-neutral-900 transition duration-150 focus:border-brand-teal-bright focus:outline-none focus:ring-3 focus:ring-brand-teal-bright/20 sm:text-sm"
       />
     </div>
   );

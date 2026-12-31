@@ -84,18 +84,18 @@ export default async function DischargePage({
             </p>
             <form action={`/api/appointments/${id}/discharge`} method="POST" className="space-y-4">
               <div>
-                <label className="mb-1 block text-xs font-medium text-neutral-600">
+                <label className="mb-1.5 block text-sm font-medium text-neutral-800">
                   Owner / pickup person name <span className="text-red-500">*</span>
                 </label>
                 <input
                   name="acknowledgedByName"
                   type="text"
                   required
-                  className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm transition-colors duration-150 focus:border-brand-teal-bright focus:outline-none sm:w-80"
+                  className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-base text-neutral-900 transition duration-150 focus:border-brand-teal-bright focus:outline-none focus:ring-3 focus:ring-brand-teal-bright/20 sm:text-sm sm:w-80"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium text-neutral-600">
+                <label className="mb-1.5 block text-sm font-medium text-neutral-800">
                   Signature <span className="text-red-500">*</span>
                 </label>
                 <SignaturePad name="signatureDataUrl" required />

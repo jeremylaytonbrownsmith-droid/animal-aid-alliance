@@ -14,7 +14,7 @@ export function DoseRangeFields() {
   return (
     <>
       <div>
-        <label className="mb-1 block text-xs font-medium text-neutral-600">
+        <label className="mb-1.5 block text-sm font-medium text-neutral-800">
           Medication <span className="text-red-500">*</span>
         </label>
         <input
@@ -24,7 +24,7 @@ export function DoseRangeFields() {
           list="drug-reference-list"
           value={medicationName}
           onChange={(e) => setMedicationName(e.target.value)}
-          className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm transition-colors duration-150 focus:border-brand-teal-bright focus:outline-none"
+          className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-base text-neutral-900 transition duration-150 focus:border-brand-teal-bright focus:outline-none focus:ring-3 focus:ring-brand-teal-bright/20 sm:text-sm"
         />
         <datalist id="drug-reference-list">
           {DRUG_REFERENCE.map((d) => (
@@ -33,7 +33,7 @@ export function DoseRangeFields() {
         </datalist>
       </div>
       <div>
-        <label className="mb-1 block text-xs font-medium text-neutral-600">
+        <label className="mb-1.5 block text-sm font-medium text-neutral-800">
           Dose (mg/kg) <span className="text-red-500">*</span>
         </label>
         <input
@@ -43,7 +43,7 @@ export function DoseRangeFields() {
           required
           value={dosePerKgMg}
           onChange={(e) => setDosePerKgMg(e.target.value)}
-          className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm transition-colors duration-150 focus:border-brand-teal-bright focus:outline-none"
+          className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-base text-neutral-900 transition duration-150 focus:border-brand-teal-bright focus:outline-none focus:ring-3 focus:ring-brand-teal-bright/20 sm:text-sm"
         />
         {reference && (
           <p className="mt-1 text-xs text-neutral-400">

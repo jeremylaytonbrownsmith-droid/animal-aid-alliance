@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { toLabel } from "@/lib/labels";
 import { notFound, redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth/session";
@@ -71,7 +72,7 @@ export default async function OwnerDetailPage({ params }: { params: Promise<{ id
               >
                 <span className="font-medium text-neutral-900">{patient.name}</span>
                 <span className="text-xs text-neutral-500">
-                  {patient.species.toLowerCase()}
+                  {toLabel(patient.species)}
                   {patient.primaryBreed && ` · ${patient.primaryBreed}`}
                 </span>
               </Link>
@@ -89,7 +90,7 @@ export default async function OwnerDetailPage({ params }: { params: Promise<{ id
             {owner.consentForms.map((form) => (
               <li key={form.id} className="flex items-center justify-between gap-4 py-2 text-sm">
                 <span className="text-neutral-700">
-                  {form.formType.replaceAll("_", " ").toLowerCase()} &middot; signed by {form.signedByName} &middot;{" "}
+                  {toLabel(form.formType)} &middot; signed by {form.signedByName} &middot;{" "}
                   {new Date(form.signedAt).toLocaleDateString()}
                 </span>
                 {form.documentUrl.startsWith("data:image/") && (
@@ -111,10 +112,10 @@ export default async function OwnerDetailPage({ params }: { params: Promise<{ id
             {owner.appointments.map((apt) => (
               <li key={apt.id} className="flex items-center justify-between py-2">
                 <span className="text-neutral-700">
-                  {apt.patient.name} &middot; {apt.appointmentType.toLowerCase()} &middot;{" "}
+                  {apt.patient.name} &middot; {toLabel(apt.appointmentType)} &middot;{" "}
                   {new Date(apt.scheduledDate).toLocaleDateString()}
                 </span>
-                <span className="text-xs text-neutral-400">{apt.status.replaceAll("_", " ")}</span>
+                <span className="text-xs text-neutral-400">{toLabel(apt.status)}</span>
               </li>
             ))}
           </ul>

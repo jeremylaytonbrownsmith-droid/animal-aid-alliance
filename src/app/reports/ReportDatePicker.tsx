@@ -10,7 +10,7 @@ export function ReportDatePicker({ date }: { date: string }) {
       type="date"
       defaultValue={date}
       onChange={(e) => router.push(`/reports?date=${e.target.value}`)}
-      className="rounded-md border border-neutral-300 px-3 py-2 text-sm transition-colors duration-150 focus:border-brand-teal-bright focus:outline-none"
+      className="rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-base text-neutral-900 transition duration-150 focus:border-brand-teal-bright focus:outline-none focus:ring-3 focus:ring-brand-teal-bright/20 sm:text-sm"
     />
   );
 }

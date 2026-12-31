@@ -57,7 +57,7 @@ export default async function OwnersPage({ searchParams }: { searchParams: Promi
           type="text"
           defaultValue={query}
           placeholder="Search owner name, phone, email, or pet name…"
-          className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm transition-colors duration-150 focus:border-brand-teal-bright focus:outline-none sm:max-w-md"
+          className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-base text-neutral-900 transition duration-150 focus:border-brand-teal-bright focus:outline-none focus:ring-3 focus:ring-brand-teal-bright/20 sm:text-sm sm:max-w-md"
         />
       </form>
 

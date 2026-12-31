@@ -23,13 +23,13 @@ export default async function NewInventoryItemPage({ searchParams }: { searchPar
 
       <form action="/api/inventory" method="POST" className="mt-6 space-y-4 rounded-xl border border-neutral-200 bg-white p-5 shadow-sm sm:p-6">
         <div>
-          <label className="mb-1 block text-xs font-medium text-neutral-600">
+          <label className="mb-1.5 block text-sm font-medium text-neutral-800">
             Catalog medication (optional — links this item to the medication/prescribing catalog)
           </label>
           <select
             name="medicationId"
             defaultValue=""
-            className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm transition-colors duration-150 focus:border-brand-teal-bright focus:outline-none"
+            className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-base text-neutral-900 transition duration-150 focus:border-brand-teal-bright focus:outline-none focus:ring-3 focus:ring-brand-teal-bright/20 sm:text-sm"
           >
             <option value="">Not a catalog medication — general supply item</option>
             {medications.map((medication) => (
@@ -43,7 +43,7 @@ export default async function NewInventoryItemPage({ searchParams }: { searchPar
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
-            <label className="mb-1 block text-xs font-medium text-neutral-600">
+            <label className="mb-1.5 block text-sm font-medium text-neutral-800">
               Name <span className="text-red-500">*</span>
             </label>
             <input
@@ -51,11 +51,11 @@ export default async function NewInventoryItemPage({ searchParams }: { searchPar
               type="text"
               required
               placeholder="e.g. Buprenorphine 0.3mg/mL vial"
-              className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm transition-colors duration-150 focus:border-brand-teal-bright focus:outline-none"
+              className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-base text-neutral-900 transition duration-150 focus:border-brand-teal-bright focus:outline-none focus:ring-3 focus:ring-brand-teal-bright/20 sm:text-sm"
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-neutral-600">
+            <label className="mb-1.5 block text-sm font-medium text-neutral-800">
               Unit <span className="text-red-500">*</span>
             </label>
             <input
@@ -63,38 +63,38 @@ export default async function NewInventoryItemPage({ searchParams }: { searchPar
               type="text"
               required
               placeholder="vial, box, mL…"
-              className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm transition-colors duration-150 focus:border-brand-teal-bright focus:outline-none"
+              className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-base text-neutral-900 transition duration-150 focus:border-brand-teal-bright focus:outline-none focus:ring-3 focus:ring-brand-teal-bright/20 sm:text-sm"
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-neutral-600">Starting quantity on hand</label>
+            <label className="mb-1.5 block text-sm font-medium text-neutral-800">Starting quantity on hand</label>
             <input
               name="quantityOnHand"
               type="number"
               min={0}
               step={1}
               defaultValue={0}
-              className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm transition-colors duration-150 focus:border-brand-teal-bright focus:outline-none"
+              className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-base text-neutral-900 transition duration-150 focus:border-brand-teal-bright focus:outline-none focus:ring-3 focus:ring-brand-teal-bright/20 sm:text-sm"
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-neutral-600">Reorder threshold</label>
+            <label className="mb-1.5 block text-sm font-medium text-neutral-800">Reorder threshold</label>
             <input
               name="reorderThresholdQty"
               type="number"
               min={0}
               step={1}
-              className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm transition-colors duration-150 focus:border-brand-teal-bright focus:outline-none"
+              className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-base text-neutral-900 transition duration-150 focus:border-brand-teal-bright focus:outline-none focus:ring-3 focus:ring-brand-teal-bright/20 sm:text-sm"
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-neutral-600">Cost per unit ($)</label>
+            <label className="mb-1.5 block text-sm font-medium text-neutral-800">Cost per unit ($)</label>
             <input
               name="costCentsPerUnit"
               type="text"
               inputMode="decimal"
               placeholder="12.50"
-              className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm transition-colors duration-150 focus:border-brand-teal-bright focus:outline-none"
+              className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-base text-neutral-900 transition duration-150 focus:border-brand-teal-bright focus:outline-none focus:ring-3 focus:ring-brand-teal-bright/20 sm:text-sm"
             />
           </div>
         </div>

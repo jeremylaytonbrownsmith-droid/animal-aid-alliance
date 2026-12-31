@@ -63,12 +63,12 @@ export default async function InventoryItemPage({
         <form action={`/api/inventory/${id}/transactions`} method="POST" className="space-y-4">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs font-medium text-neutral-600">Type</label>
+              <label className="mb-1.5 block text-sm font-medium text-neutral-800">Type</label>
               <select
                 name="type"
                 required
                 defaultValue="RECEIVED"
-                className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm transition-colors duration-150 focus:border-brand-teal-bright focus:outline-none"
+                className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-base text-neutral-900 transition duration-150 focus:border-brand-teal-bright focus:outline-none focus:ring-3 focus:ring-brand-teal-bright/20 sm:text-sm"
               >
                 <option value="RECEIVED">Received (new stock)</option>
                 <option value="USED">Used (on a patient)</option>
@@ -78,7 +78,7 @@ export default async function InventoryItemPage({
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-neutral-600">
+              <label className="mb-1.5 block text-sm font-medium text-neutral-800">
                 Quantity <span className="text-red-500">*</span>
               </label>
               <input
@@ -86,20 +86,20 @@ export default async function InventoryItemPage({
                 type="number"
                 step={1}
                 required
-                className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm transition-colors duration-150 focus:border-brand-teal-bright focus:outline-none"
+                className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-base text-neutral-900 transition duration-150 focus:border-brand-teal-bright focus:outline-none focus:ring-3 focus:ring-brand-teal-bright/20 sm:text-sm"
               />
             </div>
           </div>
 
           {item.controlledSubstance && (
             <div>
-              <label className="mb-1 block text-xs font-medium text-neutral-600">
+              <label className="mb-1.5 block text-sm font-medium text-neutral-800">
                 Witness (required when wasting a controlled substance)
               </label>
               <select
                 name="witnessedByStaffId"
                 defaultValue=""
-                className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm transition-colors duration-150 focus:border-brand-teal-bright focus:outline-none"
+                className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-base text-neutral-900 transition duration-150 focus:border-brand-teal-bright focus:outline-none focus:ring-3 focus:ring-brand-teal-bright/20 sm:text-sm"
               >
                 <option value="">No witness</option>
                 {witnessCandidates
@@ -114,11 +114,11 @@ export default async function InventoryItemPage({
           )}
 
           <div>
-            <label className="mb-1 block text-xs font-medium text-neutral-600">Reason / notes</label>
+            <label className="mb-1.5 block text-sm font-medium text-neutral-800">Reason / notes</label>
             <input
               name="reason"
               type="text"
-              className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm transition-colors duration-150 focus:border-brand-teal-bright focus:outline-none"
+              className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-base text-neutral-900 transition duration-150 focus:border-brand-teal-bright focus:outline-none focus:ring-3 focus:ring-brand-teal-bright/20 sm:text-sm"
             />
           </div>
 

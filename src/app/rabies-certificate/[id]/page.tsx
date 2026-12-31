@@ -1,4 +1,5 @@
 import { notFound, redirect } from "next/navigation";
+import { toLabel } from "@/lib/labels";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth/session";
 import { calculateAge, formatAge } from "@/lib/patients/age";
@@ -84,7 +85,7 @@ export default async function RabiesCertificatePage({ params }: { params: Promis
           <div>
             <dt className="text-xs text-neutral-500">Species / breed</dt>
             <dd className="text-neutral-800">
-              {patient.species.toLowerCase()}
+              {toLabel(patient.species)}
               {patient.primaryBreed && ` / ${patient.primaryBreed}`}
             </dd>
           </div>

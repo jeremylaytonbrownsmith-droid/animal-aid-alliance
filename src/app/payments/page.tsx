@@ -51,7 +51,7 @@ export default async function PaymentsPage() {
           <p className="px-6 py-8 text-center text-sm text-neutral-500">No payments recorded yet.</p>
         ) : (
           <table className="w-full min-w-[640px] text-left text-sm">
-            <thead className="border-b border-neutral-200 text-xs uppercase tracking-wide text-neutral-500">
+            <thead className="border-b border-neutral-200 text-xs text-neutral-500">
               <tr>
                 <th className="px-4 py-2 sm:px-6">Patient</th>
                 <th className="px-4 py-2 sm:px-6">Amount</th>

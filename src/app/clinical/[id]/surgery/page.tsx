@@ -68,11 +68,11 @@ export default async function SurgeryPage({
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <TextField label="Procedure" name="procedure" required />
             <div>
-              <label className="mb-1 block text-xs font-medium text-neutral-600">Assistant</label>
+              <label className="mb-1.5 block text-sm font-medium text-neutral-800">Assistant</label>
               <select
                 name="assistantId"
                 defaultValue=""
-                className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm transition-colors duration-150 focus:border-brand-teal-bright focus:outline-none"
+                className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-base text-neutral-900 transition duration-150 focus:border-brand-teal-bright focus:outline-none focus:ring-3 focus:ring-brand-teal-bright/20 sm:text-sm"
               >
                 <option value="">None</option>
                 {staff.map((s) => (
@@ -118,13 +118,13 @@ export default async function SurgeryPage({
           <div className="mt-4 space-y-4">
             <TextAreaField label="Complications" name="complications" />
             <div>
-              <label className="mb-1 block text-xs font-medium text-neutral-600">
+              <label className="mb-1.5 block text-sm font-medium text-neutral-800">
                 Outcome <span className="text-red-500">*</span>
               </label>
               <select
                 name="outcome"
                 required
-                className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm transition-colors duration-150 focus:border-brand-teal-bright focus:outline-none sm:w-64"
+                className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-base text-neutral-900 transition duration-150 focus:border-brand-teal-bright focus:outline-none focus:ring-3 focus:ring-brand-teal-bright/20 sm:text-sm sm:w-64"
               >
                 <option value="UNEVENTFUL">Uneventful</option>
                 <option value="COMPLICATED">Complicated</option>
@@ -150,14 +150,14 @@ export default async function SurgeryPage({
 function TextField({ label, name, required }: { label: string; name: string; required?: boolean }) {
   return (
     <div>
-      <label className="mb-1 block text-xs font-medium text-neutral-600">
+      <label className="mb-1.5 block text-sm font-medium text-neutral-800">
         {label} {required && <span className="text-red-500">*</span>}
       </label>
       <input
         name={name}
         type="text"
         required={required}
-        className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm transition-colors duration-150 focus:border-brand-teal-bright focus:outline-none"
+        className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-base text-neutral-900 transition duration-150 focus:border-brand-teal-bright focus:outline-none focus:ring-3 focus:ring-brand-teal-bright/20 sm:text-sm"
       />
     </div>
   );
@@ -166,12 +166,12 @@ function TextField({ label, name, required }: { label: string; name: string; req
 function NumberField({ label, name, step }: { label: string; name: string; step?: string }) {
   return (
     <div>
-      <label className="mb-1 block text-xs font-medium text-neutral-600">{label}</label>
+      <label className="mb-1.5 block text-sm font-medium text-neutral-800">{label}</label>
       <input
         name={name}
         type="number"
         step={step}
-        className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm transition-colors duration-150 focus:border-brand-teal-bright focus:outline-none"
+        className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-base text-neutral-900 transition duration-150 focus:border-brand-teal-bright focus:outline-none focus:ring-3 focus:ring-brand-teal-bright/20 sm:text-sm"
       />
     </div>
   );
@@ -180,11 +180,11 @@ function NumberField({ label, name, step }: { label: string; name: string; step?
 function DateTimeField({ label, name }: { label: string; name: string }) {
   return (
     <div>
-      <label className="mb-1 block text-xs font-medium text-neutral-600">{label}</label>
+      <label className="mb-1.5 block text-sm font-medium text-neutral-800">{label}</label>
       <input
         name={name}
         type="datetime-local"
-        className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm transition-colors duration-150 focus:border-brand-teal-bright focus:outline-none"
+        className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-base text-neutral-900 transition duration-150 focus:border-brand-teal-bright focus:outline-none focus:ring-3 focus:ring-brand-teal-bright/20 sm:text-sm"
       />
     </div>
   );
@@ -193,11 +193,11 @@ function DateTimeField({ label, name }: { label: string; name: string }) {
 function TextAreaField({ label, name }: { label: string; name: string }) {
   return (
     <div>
-      <label className="mb-1 block text-xs font-medium text-neutral-600">{label}</label>
+      <label className="mb-1.5 block text-sm font-medium text-neutral-800">{label}</label>
       <textarea
         name={name}
         rows={2}
-        className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm transition-colors duration-150 focus:border-brand-teal-bright focus:outline-none"
+        className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-base text-neutral-900 transition duration-150 focus:border-brand-teal-bright focus:outline-none focus:ring-3 focus:ring-brand-teal-bright/20 sm:text-sm"
       />
     </div>
   );

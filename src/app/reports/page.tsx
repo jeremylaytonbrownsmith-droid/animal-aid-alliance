@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { toLabel } from "@/lib/labels";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth/session";
@@ -77,7 +78,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
         <div>
           <h1 className="text-xl font-bold text-brand-teal sm:text-2xl">Daily operations report</h1>
           <p className="mt-1 text-sm text-neutral-500">Click a tile to see the visits behind the number.</p>
-          <Link href="/reports/board" className="mt-1 inline-block text-xs font-semibold text-brand-teal-bright hover:underline">
+          <Link href="/reports/board" className="mt-1 inline-block text-xs font-semibold text-brand-teal hover:underline">
             Board report (monthly/quarterly rollup) &rarr;
           </Link>
         </div>
@@ -92,7 +93,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
             style={{ borderLeftColor: tile.accent }}
             className={`block rounded-xl border border-neutral-200 border-l-4 bg-white p-4 shadow-sm transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md ${filter === tile.key ? "ring-2 ring-offset-1" : ""}`}
           >
-            <p className="text-xs font-semibold uppercase tracking-wide text-neutral-500">{tile.label}</p>
+            <p className="text-xs font-semibold text-neutral-500">{tile.label}</p>
             <p className="mt-1 text-3xl font-extrabold tabular-nums text-neutral-900">{counts[tile.key]}</p>
             <p className="mt-1 text-xs text-neutral-400">{tile.caption(counts[tile.key])}</p>
           </Link>
@@ -126,7 +127,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
           <div className="mt-4 overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-neutral-100 text-xs uppercase tracking-wide text-neutral-500">
+                <tr className="border-b border-neutral-100 text-xs text-neutral-500">
                   <th className="py-2 pr-4">Patient</th>
                   <th className="py-2 pr-4">Owner</th>
                   <th className="py-2 pr-4">Type</th>
@@ -140,7 +141,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
                     <td className="py-2 pr-4 text-neutral-700">
                       {apt.owner.firstName} {apt.owner.lastName}
                     </td>
-                    <td className="py-2 pr-4 text-neutral-700">{apt.appointmentType.toLowerCase()}</td>
+                    <td className="py-2 pr-4 text-neutral-700">{toLabel(apt.appointmentType)}</td>
                     <td className="py-2 pr-4 text-neutral-700">{LABELS[apt.status] ?? apt.status}</td>
                   </tr>
                 ))}

@@ -64,7 +64,7 @@ export default async function IntakeQueuePage({
           pending.map((submission) => (
             <div key={submission.id} className="rounded-xl border border-neutral-200 bg-white p-5 shadow-sm sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-xs font-semibold uppercase tracking-wide text-neutral-400">
+                <p className="text-xs font-semibold text-neutral-400">
                   {submission.source.toLowerCase() === "jotform" ? "Online form" : submission.source} &middot; submitted {submission.createdAt.toLocaleString()}
                 </p>
                 {Array.isArray(submission.unmappedFieldKeys) && submission.unmappedFieldKeys.length > 0 && (
@@ -83,14 +83,14 @@ export default async function IntakeQueuePage({
                   <Field label="Phone" name="phone" type="tel" defaultValue={submission.parsedPhone} />
                   <Field label="Pet name" name="patientName" defaultValue={submission.parsedPatientName} required />
                   <div>
-                    <label className="mb-1 block text-xs font-medium text-neutral-600">
+                    <label className="mb-1.5 block text-sm font-medium text-neutral-800">
                       Species <span className="text-red-500">*</span>
                     </label>
                     <select
                       name="species"
                       required
                       defaultValue={normalizeSpecies(submission.parsedSpecies)}
-                      className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm transition-colors duration-150 focus:border-brand-teal-bright focus:outline-none"
+                      className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-base text-neutral-900 transition duration-150 focus:border-brand-teal-bright focus:outline-none focus:ring-3 focus:ring-brand-teal-bright/20 sm:text-sm"
                     >
                       <option value="CANINE">Canine</option>
                       <option value="FELINE">Feline</option>
@@ -144,7 +144,7 @@ export default async function IntakeQueuePage({
           <h2 className="text-sm font-semibold text-neutral-700">Recently reviewed</h2>
           <div className="mt-3 overflow-x-auto rounded-xl border border-neutral-200 bg-white shadow-sm">
             <table className="w-full min-w-[560px] text-left text-sm">
-              <thead className="border-b border-neutral-200 text-xs uppercase tracking-wide text-neutral-500">
+              <thead className="border-b border-neutral-200 text-xs text-neutral-500">
                 <tr>
                   <th className="px-4 py-2 sm:px-6">Patient</th>
                   <th className="px-4 py-2 sm:px-6">Status</th>
@@ -160,7 +160,7 @@ export default async function IntakeQueuePage({
                     </td>
                     <td className="px-4 py-2 sm:px-6">
                       {submission.status === "APPROVED" ? (
-                        <span className="text-brand-teal-bright">Approved</span>
+                        <span className="text-brand-teal">Approved</span>
                       ) : (
                         <span className="text-neutral-400">Rejected{submission.rejectionReason ? ` — ${submission.rejectionReason}` : ""}</span>
                       )}
@@ -198,7 +198,7 @@ function Field({
 }) {
   return (
     <div>
-      <label htmlFor={name} className="mb-1 block text-xs font-medium text-neutral-600">
+      <label htmlFor={name} className="mb-1.5 block text-sm font-medium text-neutral-800">
         {label} {required && <span className="text-red-500">*</span>}
       </label>
       <input
@@ -207,7 +207,7 @@ function Field({
         type={type}
         required={required}
         defaultValue={defaultValue ?? ""}
-        className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm transition-colors duration-150 focus:border-brand-teal-bright focus:outline-none"
+        className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-base text-neutral-900 transition duration-150 focus:border-brand-teal-bright focus:outline-none focus:ring-3 focus:ring-brand-teal-bright/20 sm:text-sm"
       />
     </div>
   );
