@@ -316,3 +316,14 @@ page): build and test freely with synthetic data, but Dr. Daube or
 Dr. Boggs needs to confirm the actual ranges and drug list this
 clinic wants before this goes live on a real patient. An unrecognized
 drug name shows no range at all rather than a guessed one.
+
+## Scheduling was missing a time-of-day field
+
+`BookingForm` only had a date picker — `Appointment.scheduledDate` is a
+full timestamp (used elsewhere to show "9:00 AM" on the live board and
+dashboard), but there was no way to actually choose a time, only a day.
+Added a `<input type="time" step={900}>` next to the date field and
+combined the two into one ISO string before posting; the API already
+accepted any parseable date string, so no backend change was needed.
+No clinic open-hours constraint is enforced on the time field — that
+needs the client's real hours, which aren't on file yet.

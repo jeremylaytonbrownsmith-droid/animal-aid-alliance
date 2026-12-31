@@ -44,6 +44,7 @@ export function BookingForm({
   const [appointmentType, setAppointmentType] = useState("SPAY");
   const [surgeryCategory, setSurgeryCategory] = useState("CANINE_SPAY");
   const [scheduledDate, setScheduledDate] = useState("");
+  const [scheduledTime, setScheduledTime] = useState("");
   const [selectedServiceIds, setSelectedServiceIds] = useState<Set<string>>(new Set());
   const [selectedPackageIds, setSelectedPackageIds] = useState<Set<string>>(new Set());
   const [error, setError] = useState<string | null>(null);
@@ -89,7 +90,7 @@ export function BookingForm({
         clinicLocationId: locations[0]?.id,
         appointmentType,
         surgeryCategory: appointmentType === "SPAY" || appointmentType === "NEUTER" ? surgeryCategory : undefined,
-        scheduledDate,
+        scheduledDate: `${scheduledDate}T${scheduledTime}:00`,
         items,
         overrideCapacity,
       }),
@@ -152,6 +153,17 @@ export function BookingForm({
               type="date"
               value={scheduledDate}
               onChange={(e) => setScheduledDate(e.target.value)}
+              required
+              className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm transition-colors duration-150 focus:border-brand-teal-bright focus:outline-none"
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-medium text-neutral-600">Time</label>
+            <input
+              type="time"
+              step={900}
+              value={scheduledTime}
+              onChange={(e) => setScheduledTime(e.target.value)}
               required
               className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm transition-colors duration-150 focus:border-brand-teal-bright focus:outline-none"
             />
@@ -240,7 +252,7 @@ export function BookingForm({
 
       <button
         type="button"
-        disabled={submitting || !scheduledDate}
+        disabled={submitting || !scheduledDate || !scheduledTime}
         onClick={() => submit(false)}
         className="w-full rounded-md bg-brand-pink px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-brand-pink-dark hover:shadow-md active:translate-y-0 disabled:translate-y-0 disabled:opacity-50 disabled:shadow-none sm:w-auto"
       >
