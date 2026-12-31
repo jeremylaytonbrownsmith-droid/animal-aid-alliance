@@ -2,6 +2,7 @@ import { notFound, redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth/session";
 import { ClinicalGateBanner } from "@/components/ClinicalGateBanner";
+import { DoseRangeFields } from "@/components/DoseRangeFields";
 
 export const dynamic = "force-dynamic";
 
@@ -123,10 +124,9 @@ export default async function AnesthesiaPage({
               method="POST"
               className="grid grid-cols-1 gap-3 border-t border-neutral-200 pt-4 sm:grid-cols-2 lg:grid-cols-4"
             >
-              <TextField label="Medication" name="medicationName" required />
+              <DoseRangeFields />
               <TextField label="Concentration (label)" name="concentration" required />
               <NumberField label="Patient weight (kg)" name="weightKg" step="0.01" required />
-              <NumberField label="Dose (mg/kg)" name="dosePerKgMg" step="0.01" required />
               <NumberField label="Concentration (mg/ml)" name="concentrationMgPerMl" step="0.01" required />
               <TextField label="Route" name="route" required />
               <TextField label="Lot number" name="lotNumber" />

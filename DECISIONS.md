@@ -293,3 +293,26 @@ Small hand-rolled icon set (`src/components/icons.tsx`, stroke-only
 SVGs) backs both the sidebar nav and the new stat tiles — not worth
 adding an icon library dependency for a dozen simple shapes, and it
 matches how `AppNav`'s old hamburger icon was already done.
+
+## Anesthesia dose-range reference check
+
+Added a live reference-range check on the anesthesia drug entry form
+(`src/lib/anesthesia/drug-reference.ts`, wired in via the client
+component `src/components/DoseRangeFields.tsx`): typing a known drug
+name and a mg/kg dose now shows the standard range inline and flags
+when the entered dose falls outside it. This doesn't replace the
+existing calculated-dose math (`src/lib/anesthesia/dosing.ts`) — it's
+a second, independent check against a known drug, same relationship
+as a pharmacy's "this looks unusual" flag: a vet can still enter
+whatever dose they intend, nothing is blocked.
+
+**The mg/kg ranges in `drug-reference.ts` are `[UNVERIFIED]`** —
+standard published veterinary pharmacology ranges, not this clinic's
+own confirmed protocol, and the list of drugs covered is not
+necessarily this clinic's actual formulary. This sits squarely under
+CLAUDE.md hard rule 6 (the clinical safety gate already covering the
+whole anesthesia module, surfaced by `ClinicalGateBanner` on this
+page): build and test freely with synthetic data, but Dr. Daube or
+Dr. Boggs needs to confirm the actual ranges and drug list this
+clinic wants before this goes live on a real patient. An unrecognized
+drug name shows no range at all rather than a guessed one.
