@@ -95,7 +95,6 @@ export function Icon({ name, className = "h-5 w-5" }: { name: IconName; classNam
     case "chart":
       return (
         <svg {...common}>
-          <line x1="4" y1="20" x2="20" y2="20" />
           <rect x="6" y="12" width="3" height="8" />
           <rect x="11" y="7" width="3" height="13" />
           <rect x="16" y="10" width="3" height="10" />
