@@ -5,7 +5,7 @@ export interface AgeBreakdown {
   years: number;
   months: number;
   /** True when birthDate came from an estimate, not a known date — callers
-   * should render this as "~2 years" rather than an exact age. */
+   * should render this as "about 2 yr" rather than an exact age. */
   estimated: boolean;
 }
 
@@ -33,7 +33,7 @@ export function calculateAge(
 }
 
 export function formatAge(age: AgeBreakdown): string {
-  const prefix = age.estimated ? "~" : "";
+  const prefix = age.estimated ? "about " : "";
   if (age.years === 0) {
     return `${prefix}${age.months} mo`;
   }

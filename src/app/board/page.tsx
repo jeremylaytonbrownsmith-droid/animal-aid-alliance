@@ -31,7 +31,7 @@ export default async function BoardPage() {
 
   return (
     <main className="mx-auto max-w-7xl px-4 py-8 sm:px-8 sm:py-12">
-      <h1 className="text-xl font-bold text-brand-teal sm:text-2xl">Live clinic board</h1>
+      <h1 className="text-xl font-semibold text-neutral-900 sm:text-2xl">Live clinic board</h1>
       <p className="mt-1 text-sm text-neutral-500">
         All patients currently in the clinic. Those longest at their current step are listed first.
       </p>

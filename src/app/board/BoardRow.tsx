@@ -101,7 +101,7 @@ export function BoardRow({
       <div>
         <FieldName>Current step</FieldName>
         <span
-          className={`inline-block whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold ${STATUS_STYLES[status] ?? "bg-neutral-100 text-neutral-600"}`}
+          className={`inline-block whitespace-nowrap rounded-md px-2 py-1 text-xs font-medium ${STATUS_STYLES[status] ?? "bg-neutral-100 text-neutral-600"}`}
         >
           {toLabel(status)}
         </span>

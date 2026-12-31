@@ -13,7 +13,7 @@ export default async function RegisterPage({
 
   return (
     <main className="mx-auto max-w-4xl px-4 py-8 sm:px-8 sm:py-12">
-      <h1 className="text-xl font-bold text-brand-teal sm:text-2xl">New registration</h1>
+      <h1 className="text-xl font-semibold text-neutral-900 sm:text-2xl">New registration</h1>
       <p className="mt-1 text-sm text-neutral-500">Enter the owner and patient information.</p>
 
       {error && (
@@ -37,14 +37,14 @@ export default async function RegisterPage({
           </div>
           <label className="mt-4 flex items-center gap-2 text-sm text-neutral-700">
             <input type="checkbox" name="communicationConsent" className="h-4 w-4 rounded border-neutral-300" />
-            Owner consents to be contacted by phone/email/text
+            Owner consents to be contacted by phone, email, or text
           </label>
         </section>
 
         <section className="rounded-xl border border-neutral-200 bg-white p-5 shadow-sm transition-shadow duration-200 sm:p-6 hover:shadow-md">
           <h2 className="mb-4 font-semibold text-neutral-900">Patient</h2>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            <Field label="Pet name" name="patientName" required />
+            <Field label="Patient name" name="patientName" required />
             <div>
               <label className="mb-1.5 block text-sm font-medium text-neutral-800">
                 Species <span className="text-red-500">*</span>
@@ -67,7 +67,7 @@ export default async function RegisterPage({
           </div>
           <div className="mt-4">
             <label className="mb-1.5 block text-sm font-medium text-neutral-800">
-              Known medical / allergy / behavioral history
+              Medical, allergy, and behavioral history
             </label>
             <textarea
               name="knownMedicalHistory"
@@ -109,7 +109,7 @@ export default async function RegisterPage({
         </section>
 
         <section className="rounded-xl border border-neutral-200 bg-white p-5 shadow-sm transition-shadow duration-200 sm:p-6 hover:shadow-md">
-          <h2 className="mb-2 font-semibold text-neutral-900">Owner acknowledgment &amp; consent</h2>
+          <h2 className="mb-2 font-semibold text-neutral-900">Owner acknowledgment and consent</h2>
           <p className="mb-4 rounded-md bg-amber-50 px-3 py-2 text-xs text-amber-800">
             <strong>Draft wording, pending legal review.</strong> I acknowledge that Animal Aid
             Alliance has explained the services requested, that veterinary care carries inherent
@@ -130,7 +130,7 @@ export default async function RegisterPage({
 
         <button
           type="submit"
-          className="w-full rounded-md bg-brand-pink px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-brand-pink-dark hover:shadow-md active:translate-y-0 sm:w-auto"
+          className="w-full rounded-md bg-brand-pink px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-all duration-200 hover:bg-brand-pink-dark hover:shadow-md sm:w-auto"
         >
           Save and continue to scheduling
         </button>

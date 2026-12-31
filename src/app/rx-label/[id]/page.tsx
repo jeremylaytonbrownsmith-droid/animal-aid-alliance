@@ -1,4 +1,5 @@
 import { notFound, redirect } from "next/navigation";
+import { formatDate, formatTime } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth/session";
 import { PrintButton } from "@/components/PrintButton";
@@ -27,7 +28,7 @@ export default async function RxLabelPage({ params }: { params: Promise<{ id: st
 
   const { patient, medication, prescribingVeterinarian, appointment } = prescription;
   const owner = appointment.owner;
-  const rxNumber = prescription.id.slice(-8).toUpperCase();
+  const rxNumber = prescription.id.replace(/[^a-z0-9]/gi, "").slice(-8).toUpperCase();
   const medicationLabel = [medication.genericName, prescription.strength].filter(Boolean).join(" ");
   const directions = [prescription.dose, prescription.route, prescription.frequency, prescription.duration]
     .filter(Boolean)
@@ -41,8 +42,8 @@ export default async function RxLabelPage({ params }: { params: Promise<{ id: st
 
       <div className="rounded-xl border-2 border-brand-teal bg-white p-6 text-sm shadow-sm print:border print:shadow-none">
         <div className="border-b-2 border-brand-teal pb-2 text-center">
-          <p className="font-extrabold uppercase tracking-wide text-brand-teal">Animal Aid Alliance</p>
-          <p className="text-xs text-neutral-500">Spay &amp; Neuter Clinic</p>
+          <p className="font-semibold uppercase tracking-wide text-brand-teal">Animal Aid Alliance</p>
+          <p className="text-xs text-neutral-500">Spay and Neuter Clinic</p>
         </div>
 
         {medication.controlledSubstance && (
@@ -63,12 +64,12 @@ export default async function RxLabelPage({ params }: { params: Promise<{ id: st
             </dd>
           </div>
           <div>
-            <dt className="text-xs text-neutral-500">Rx #</dt>
+            <dt className="text-xs text-neutral-500">Prescription no.</dt>
             <dd className="text-neutral-800">{rxNumber}</dd>
           </div>
           <div>
             <dt className="text-xs text-neutral-500">Date</dt>
-            <dd className="text-neutral-800">{new Date(prescription.createdAt).toLocaleDateString()}</dd>
+            <dd className="text-neutral-800">{formatDate(prescription.createdAt)}</dd>
           </div>
         </dl>
 
@@ -86,8 +87,8 @@ export default async function RxLabelPage({ params }: { params: Promise<{ id: st
           <div>
             <dt className="text-xs text-neutral-500">Begin</dt>
             <dd className="text-neutral-800">
-              {new Date(prescription.startAt).toLocaleDateString()}{" "}
-              {new Date(prescription.startAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}
+              {formatDate(prescription.startAt)}{" "}
+              {formatTime(prescription.startAt)}
             </dd>
           </div>
           <div>

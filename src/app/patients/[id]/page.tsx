@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { formatDate } from "@/lib/format";
 import { fileStorage } from "@/lib/storage/adapter";
 import { toLabel } from "@/lib/labels";
 import { CLINICAL_ROUTES } from "@/lib/scheduling/clinical-routes";
@@ -47,13 +48,13 @@ export default async function PatientRecordPage({
       <Link href={`/owners/${patient.owner.id}`} className="text-xs font-medium text-brand-teal hover:underline">
         ← {patient.owner.firstName} {patient.owner.lastName}
       </Link>
-      <h1 className="mt-2 text-xl font-bold text-brand-teal sm:text-2xl">{patient.name}</h1>
+      <h1 className="mt-2 text-xl font-semibold text-neutral-900 sm:text-2xl">{patient.name}</h1>
       <p className="mt-1 text-sm text-neutral-500">
         {toLabel(patient.species)}
-        {patient.primaryBreed && ` · ${patient.primaryBreed}`}
-        {age && ` · ${age}`}
-        {patient.weightLb && ` · ${patient.weightLb} lb`}
-        {patient.microchipNumber && ` · chip ${patient.microchipNumber}`}
+        {patient.primaryBreed && `, ${patient.primaryBreed}`}
+        {age && `, ${age}`}
+        {patient.weightLb && `, ${patient.weightLb} lb`}
+        {patient.microchipNumber && `. Microchip ${patient.microchipNumber}`}
       </p>
 
       {error && (
@@ -64,9 +65,9 @@ export default async function PatientRecordPage({
 
       {(patient.medicalAlerts || patient.allergyAlerts || patient.behavioralAlerts) && (
         <section className="mt-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800 shadow-sm">
-          {patient.medicalAlerts && <p>⚠ Medical: {patient.medicalAlerts}</p>}
-          {patient.allergyAlerts && <p>⚠ Allergies: {patient.allergyAlerts}</p>}
-          {patient.behavioralAlerts && <p>⚠ Behavioral: {patient.behavioralAlerts}</p>}
+          {patient.medicalAlerts && <p>Medical: {patient.medicalAlerts}</p>}
+          {patient.allergyAlerts && <p>Allergies: {patient.allergyAlerts}</p>}
+          {patient.behavioralAlerts && <p>Behavioral: {patient.behavioralAlerts}</p>}
         </section>
       )}
 
@@ -82,15 +83,15 @@ export default async function PatientRecordPage({
               <li key={apt.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
                 <div>
                   <span className="font-medium text-neutral-900">{toLabel(apt.appointmentType)}</span>
-                  <span className="ml-2 text-xs text-neutral-400">{new Date(apt.scheduledDate).toLocaleDateString()}</span>
-                  <span className="ml-2 rounded-full bg-neutral-100 px-2 py-0.5 text-xs text-neutral-600">
+                  <span className="ml-2 text-xs text-neutral-400">{formatDate(apt.scheduledDate)}</span>
+                  <span className="ml-2 rounded-md bg-neutral-100 px-2 py-0.5 text-xs text-neutral-600">
                     {toLabel(apt.status)}
                   </span>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <Link
                     href={`/billing/${apt.id}`}
-                    className="rounded-md border border-brand-pink px-2 py-1 text-xs font-medium text-brand-pink transition-colors duration-150 hover:bg-brand-pink/10"
+                    className="rounded-md border border-neutral-300 px-2 py-1 text-xs font-medium text-neutral-700 transition-colors duration-150 hover:bg-neutral-100"
                   >
                     Billing
                   </Link>
@@ -120,13 +121,13 @@ export default async function PatientRecordPage({
           <ul className="divide-y divide-neutral-100 text-sm">
             {patient.vaccinationRecords.map((v) => (
               <li key={v.id} className="py-2">
-                <p className="text-neutral-700">
-                  {toLabel(v.vaccineType)} &middot; {v.product} &middot;{" "}
-                  {new Date(v.administrationDate).toLocaleDateString()}
-                  {v.nextDueDate && ` · next due ${new Date(v.nextDueDate).toLocaleDateString()}`}
+                <p className="font-medium text-neutral-900">{toLabel(v.vaccineType)}</p>
+                <p className="text-neutral-600">
+                  {v.product}, given {formatDate(v.administrationDate)}
+                  {v.nextDueDate && `. Next due ${formatDate(v.nextDueDate)}`}
                 </p>
                 {v.rabiesCertificate && (
-                  <Link href={`/rabies-certificate/${v.rabiesCertificate.id}`} className="block text-xs text-brand-teal hover:underline">
+                  <Link href={`/rabies-certificate/${v.rabiesCertificate.id}`} className="font-medium text-brand-teal hover:underline">
                     Rabies certificate #{v.rabiesCertificate.certificateNumber}
                   </Link>
                 )}
@@ -146,9 +147,10 @@ export default async function PatientRecordPage({
           <ul className="divide-y divide-neutral-100 text-sm">
             {patient.microchipRecords.map((m) => (
               <li key={m.id} className="py-2 text-neutral-700">
-                {m.chipNumber}
-                {m.manufacturer && ` · ${m.manufacturer}`}
-                {m.implantedAt && ` · implanted ${new Date(m.implantedAt).toLocaleDateString()}`}
+                <p className="font-medium text-neutral-900">{m.chipNumber}</p>
+                <p className="text-neutral-600">
+                  {[m.manufacturer, m.implantedAt && `Implanted ${formatDate(m.implantedAt)}`].filter(Boolean).join(". ")}
+                </p>
               </li>
             ))}
           </ul>
@@ -165,15 +167,17 @@ export default async function PatientRecordPage({
           <ul className="divide-y divide-neutral-100 text-sm">
             {patient.prescriptions.map((rx) => (
               <li key={rx.id} className="py-2 text-neutral-700">
-                {rx.medication.genericName} — {rx.dose} {rx.frequency} for {rx.duration}
+                <span className="font-medium text-neutral-900">{rx.medication.genericName}</span>
                 {rx.medication.controlledSubstance && (
-                  <span className="ml-2 rounded-full bg-red-100 px-2 py-0.5 text-xs font-semibold text-red-700">
+                  <span className="ml-2 rounded-md bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700">
                     Controlled substance
                   </span>
                 )}
-                <span className="ml-2 text-xs text-neutral-400">{new Date(rx.createdAt).toLocaleDateString()}</span>
+                <p className="text-neutral-600">
+                  {rx.dose} {rx.frequency} for {rx.duration}. Prescribed {formatDate(rx.createdAt)}
+                </p>
                 {rx.isTakeHome && (
-                  <Link href={`/rx-label/${rx.id}`} className="ml-2 text-xs font-medium text-brand-teal hover:underline">
+                  <Link href={`/rx-label/${rx.id}`} className="font-medium text-brand-teal hover:underline">
                     Print label
                   </Link>
                 )}
@@ -217,7 +221,7 @@ export default async function PatientRecordPage({
                     </a>
                     <span className="ml-2 text-xs text-neutral-400">
                       {(rec.fileSizeBytes / 1024).toFixed(0)} KB · uploaded by {rec.uploadedByStaff.name} ·{" "}
-                      {new Date(rec.uploadedAt).toLocaleDateString()}
+                      {formatDate(rec.uploadedAt)}
                     </span>
                     {rec.description && <p className="text-xs text-neutral-500">{rec.description}</p>}
                   </div>
@@ -264,7 +268,7 @@ export default async function PatientRecordPage({
           </div>
           <button
             type="submit"
-            className="rounded-md bg-brand-pink px-4 py-2 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-brand-pink-dark hover:shadow-md active:translate-y-0"
+            className="rounded-md bg-brand-pink px-4 py-2 text-sm font-medium text-white shadow-sm transition-all duration-200 hover:bg-brand-pink-dark hover:shadow-md"
           >
             Upload
           </button>
@@ -279,14 +283,16 @@ export default async function PatientRecordPage({
       {patient.complicationFollowUps.length > 0 && (
         <section className="mt-6 rounded-xl border border-amber-200 bg-amber-50 p-5 shadow-sm sm:p-6">
           <h2 className="mb-4 font-semibold text-amber-900">
-            Complications / follow-ups <span className="font-normal text-amber-600">({patient.complicationFollowUps.length})</span>
+            Complications and follow-up <span className="font-normal text-amber-600">({patient.complicationFollowUps.length})</span>
           </h2>
           <ul className="divide-y divide-amber-100 text-sm">
             {patient.complicationFollowUps.map((c) => (
               <li key={c.id} className="py-2 text-amber-900">
-                {c.complicationType ?? "Complication"} &middot; {new Date(c.contactAt).toLocaleDateString()}
-                {c.severity && ` · severity: ${c.severity}`}
-                {c.closedAt ? " · resolved" : " · open"}
+                <p className="font-medium">{c.complicationType ?? "Complication"}</p>
+                <p>
+                  {formatDate(c.contactAt)}. {c.severity && `Severity: ${c.severity}. `}
+                  {c.closedAt ? "Resolved" : "Open"}
+                </p>
               </li>
             ))}
           </ul>

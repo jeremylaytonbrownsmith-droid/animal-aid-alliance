@@ -1,4 +1,6 @@
 import { notFound, redirect } from "next/navigation";
+import { toLabel } from "@/lib/labels";
+import { formatDateTime } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth/session";
 import { canManageControlledSubstances } from "@/lib/auth/permissions";
@@ -45,7 +47,7 @@ export default async function InventoryItemPage({
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-8 sm:px-8 sm:py-12">
-      <h1 className="text-xl font-bold text-brand-teal sm:text-2xl">{item.name}</h1>
+      <h1 className="text-xl font-semibold text-neutral-900 sm:text-2xl">{item.name}</h1>
       <p className="mt-1 text-sm text-neutral-500">
         {item.quantityOnHand} {item.unit} on hand
         {item.medication && ` · catalog medication: ${item.medication.genericName}`}
@@ -59,7 +61,7 @@ export default async function InventoryItemPage({
       )}
 
       <section className="mt-6 rounded-xl border border-neutral-200 bg-white p-5 shadow-sm sm:p-6">
-        <h2 className="mb-4 font-semibold text-neutral-900">Record a transaction</h2>
+        <h2 className="mb-4 font-semibold text-neutral-900">Record transaction</h2>
         <form action={`/api/inventory/${id}/transactions`} method="POST" className="space-y-4">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
@@ -114,7 +116,7 @@ export default async function InventoryItemPage({
           )}
 
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-neutral-800">Reason / notes</label>
+            <label className="mb-1.5 block text-sm font-medium text-neutral-800">Reason or notes</label>
             <input
               name="reason"
               type="text"
@@ -124,7 +126,7 @@ export default async function InventoryItemPage({
 
           <button
             type="submit"
-            className="w-full rounded-md bg-brand-pink px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-brand-pink-dark hover:shadow-md active:translate-y-0 sm:w-auto"
+            className="w-full rounded-md bg-brand-pink px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-all duration-200 hover:bg-brand-pink-dark hover:shadow-md sm:w-auto"
           >
             Record transaction
           </button>
@@ -141,21 +143,38 @@ export default async function InventoryItemPage({
         {item.transactions.length === 0 ? (
           <p className="text-sm text-neutral-500">No transactions recorded yet.</p>
         ) : (
-          <ul className="divide-y divide-neutral-100 text-sm">
-            {item.transactions.map((tx) => (
-              <li key={tx.id} className="py-2">
-                <p className="text-neutral-700">
-                  {TYPE_LABELS[tx.type] ?? tx.type} {tx.quantity > 0 ? "+" : ""}
-                  {tx.quantity} &middot; balance after: {tx.quantityOnHandAfter} &middot; {tx.performedByStaff.name} &middot;{" "}
-                  {new Date(tx.createdAt).toLocaleString()}
-                </p>
-                {tx.witnessedByStaff && (
-                  <p className="text-xs text-neutral-400">Witnessed by {tx.witnessedByStaff.name}</p>
-                )}
-                {tx.reason && <p className="text-xs text-neutral-400">{tx.reason}</p>}
-              </li>
-            ))}
-          </ul>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead className="border-b border-neutral-200 text-xs text-neutral-600">
+                <tr>
+                  <th className="py-2 pr-4 font-medium">Date</th>
+                  <th className="py-2 pr-4 font-medium">Type</th>
+                  <th className="py-2 pr-4 text-right font-medium">Change</th>
+                  <th className="py-2 pr-6 text-right font-medium">Balance</th>
+                  <th className="py-2 pr-4 font-medium">Recorded by</th>
+                  <th className="py-2 font-medium">Notes</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-neutral-100 text-neutral-800">
+                {item.transactions.map((tx) => (
+                  <tr key={tx.id} className="align-top">
+                    <td className="whitespace-nowrap py-2.5 pr-4">{formatDateTime(tx.createdAt)}</td>
+                    <td className="py-2.5 pr-4">{TYPE_LABELS[tx.type] ?? toLabel(tx.type)}</td>
+                    <td className="py-2.5 pr-4 text-right">
+                      {tx.quantity > 0 ? "+" : ""}
+                      {tx.quantity}
+                    </td>
+                    <td className="py-2.5 pr-6 text-right">{tx.quantityOnHandAfter}</td>
+                    <td className="py-2.5 pr-4">{tx.performedByStaff.name}</td>
+                    <td className="py-2.5 text-neutral-600">
+                      {tx.reason}
+                      {tx.witnessedByStaff && <span className="block">Witnessed by {tx.witnessedByStaff.name}</span>}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </section>
     </main>

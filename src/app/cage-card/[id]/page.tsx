@@ -1,4 +1,5 @@
 import { notFound, redirect } from "next/navigation";
+import { formatDate } from "@/lib/format";
 import { toLabel } from "@/lib/labels";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth/session";
@@ -46,8 +47,8 @@ export default async function CageCardPage({ params }: { params: Promise<{ id: s
 
       <div className="rounded-xl border-2 border-brand-teal bg-white p-6 shadow-sm print:border print:shadow-none">
         <div className="flex items-baseline justify-between border-b-2 border-brand-teal pb-2">
-          <h1 className="text-2xl font-extrabold text-brand-teal">{patient.name}</h1>
-          <span className="text-sm text-neutral-500">{new Date(appointment.scheduledDate).toLocaleDateString()}</span>
+          <h1 className="text-2xl font-semibold text-neutral-900">{patient.name}</h1>
+          <span className="text-sm text-neutral-500">{formatDate(appointment.scheduledDate)}</span>
         </div>
 
         <div className="mt-3 flex flex-col items-center">
@@ -67,7 +68,7 @@ export default async function CageCardPage({ params }: { params: Promise<{ id: s
             <dd className="font-semibold text-neutral-900">{toLabel(appointment.appointmentType)}</dd>
           </div>
           <div>
-            <dt className="text-xs text-neutral-500">Species / breed</dt>
+            <dt className="text-xs text-neutral-500">Species and breed</dt>
             <dd className="text-neutral-800">
               {toLabel(patient.species)}
               {patient.primaryBreed && ` / ${patient.primaryBreed}`}

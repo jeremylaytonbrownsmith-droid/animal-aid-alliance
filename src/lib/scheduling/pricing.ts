@@ -14,7 +14,3 @@ export function calculateBookingTotalCents(items: SelectedLineItem[]): number {
     return sum + item.priceCents;
   }, 0);
 }
-
-export function formatCents(cents: number): string {
-  return `$${(cents / 100).toFixed(2)}`;
-}

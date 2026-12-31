@@ -2,7 +2,7 @@
 const SPECIAL: Record<string, string> = {
   PRE_OP: "Pre-op",
   NO_SHOW: "No-show",
-  VACCINATION_MICROCHIP: "Vaccination/microchip",
+  VACCINATION_MICROCHIP: "Vaccine and microchip",
   FVRCP: "FVRCP",
   DAPP_DHPP: "DAPP/DHPP",
   FELV: "FeLV",

@@ -36,7 +36,7 @@ export default async function SurgeryPage({
     return (
       <main className="mx-auto max-w-3xl px-4 py-8 sm:px-8 sm:py-12">
         <ClinicalGateBanner />
-        <h1 className="mt-6 text-xl font-bold text-brand-teal sm:text-2xl">
+        <h1 className="mt-6 text-xl font-semibold text-neutral-900 sm:text-2xl">
           Surgery record: {appointment.patient.name}
         </h1>
         <p className="mt-4 rounded-xl border border-neutral-200 bg-white px-6 py-8 text-center text-neutral-500 shadow-sm">
@@ -51,17 +51,18 @@ export default async function SurgeryPage({
   return (
     <main className="mx-auto max-w-3xl px-4 py-8 sm:px-8 sm:py-12">
       <ClinicalGateBanner />
-      <h1 className="mt-6 text-xl font-bold text-brand-teal sm:text-2xl">
+      <h1 className="mt-6 text-xl font-semibold text-neutral-900 sm:text-2xl">
         Surgery record: {appointment.patient.name}
       </h1>
       <p className="mt-1 text-sm text-neutral-500">
-        {appointment.owner.firstName} {appointment.owner.lastName} &middot; Only a
-        veterinarian can sign this record. Nothing is filled in for you, so please enter every finding.
+        Owner: {appointment.owner.firstName} {appointment.owner.lastName}. Only a
+        veterinarian can sign this record. All findings must be entered manually.
       </p>
 
       {!canSignClinicalRecord(user.role) && (
         <ReadOnlyNotice>
-          You can look through this page, but only a veterinarian login can sign this record.
+          This page is view only for your account:
+          only a veterinarian login can sign this record.
         </ReadOnlyNotice>
       )}
 
@@ -98,11 +99,11 @@ export default async function SurgeryPage({
         </section>
 
         <section className="rounded-xl border border-neutral-200 bg-white p-5 shadow-sm sm:p-6">
-          <h2 className="mb-4 font-semibold text-neutral-900">Technique &amp; findings</h2>
+          <h2 className="mb-4 font-semibold text-neutral-900">Technique and findings</h2>
           <div className="space-y-4">
             <TextAreaField label="Technique notes" name="techniqueNotes" />
             <TextAreaField label="Findings" name="findings" />
-            <TextField label="Pregnancy / cryptorchid status (if applicable)" name="pregnancyOrCryptorchidStatus" />
+            <TextField label="Pregnancy or cryptorchid status (if applicable)" name="pregnancyOrCryptorchidStatus" />
           </div>
         </section>
 
@@ -147,7 +148,7 @@ export default async function SurgeryPage({
 
         <button
           type="submit"
-          className="w-full rounded-md bg-brand-pink px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-brand-pink-dark hover:shadow-md active:translate-y-0 sm:w-auto"
+          className="w-full rounded-md bg-brand-pink px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-all duration-200 hover:bg-brand-pink-dark hover:shadow-md sm:w-auto"
         >
           Sign surgical record
         </button>

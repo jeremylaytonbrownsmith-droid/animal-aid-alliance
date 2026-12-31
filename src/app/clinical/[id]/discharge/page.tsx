@@ -1,4 +1,5 @@
 import { notFound, redirect } from "next/navigation";
+import { formatDateTime } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth/session";
 import { ClinicalGateBanner } from "@/components/ClinicalGateBanner";
@@ -33,11 +34,11 @@ export default async function DischargePage({
   return (
     <main className="mx-auto max-w-3xl px-4 py-8 sm:px-8 sm:py-12">
       <ClinicalGateBanner />
-      <h1 className="mt-6 text-xl font-bold text-brand-teal sm:text-2xl">
+      <h1 className="mt-6 text-xl font-semibold text-neutral-900 sm:text-2xl">
         Discharge form: {appointment.patient.name}
       </h1>
       <p className="mt-1 text-sm text-neutral-500">
-        {appointment.owner.firstName} {appointment.owner.lastName}
+        Owner: {appointment.owner.firstName} {appointment.owner.lastName}
       </p>
 
       {error && (
@@ -48,9 +49,9 @@ export default async function DischargePage({
 
       {appointment.dischargeRecord ? (
         <p className="mt-6 rounded-xl border border-neutral-200 bg-white px-6 py-8 text-center text-neutral-500 shadow-sm">
-          Discharged — acknowledged by{" "}
+          Discharged. Acknowledged by{" "}
           <strong>{appointment.dischargeRecord.acknowledgedByName}</strong> at{" "}
-          {new Date(appointment.dischargeRecord.acknowledgedAt!).toLocaleString()}.
+          {formatDateTime(appointment.dischargeRecord.acknowledgedAt!)}.
         </p>
       ) : !appointment.recoveryRecord?.clearedForDischargeAt ? (
         <p className="mt-6 rounded-xl border border-amber-200 bg-amber-50 px-6 py-8 text-center text-amber-700 shadow-sm">
@@ -85,7 +86,7 @@ export default async function DischargePage({
             <form action={`/api/appointments/${id}/discharge`} method="POST" className="space-y-4">
               <div>
                 <label className="mb-1.5 block text-sm font-medium text-neutral-800">
-                  Owner / pickup person name <span className="text-red-500">*</span>
+                  Name of owner or person picking up <span className="text-red-500">*</span>
                 </label>
                 <input
                   name="acknowledgedByName"
@@ -102,7 +103,7 @@ export default async function DischargePage({
               </div>
               <button
                 type="submit"
-                className="w-full rounded-md bg-brand-pink px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-brand-pink-dark hover:shadow-md active:translate-y-0 sm:w-auto"
+                className="w-full rounded-md bg-brand-pink px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-all duration-200 hover:bg-brand-pink-dark hover:shadow-md sm:w-auto"
               >
                 Complete discharge
               </button>

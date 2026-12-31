@@ -4,12 +4,12 @@
 export const AREAS = {
   staff: {
     label: "Clinic staff",
-    welcome: "Sign in to see who’s in your care today.",
+    welcome: "Sign in to view today’s schedule.",
     button: "Sign in as staff",
   },
   vet: {
     label: "Veterinarians",
-    welcome: "Sign in to care for your patients.",
+    welcome: "Sign in to view patient records.",
     button: "Sign in as a veterinarian",
   },
 } as const;

@@ -9,29 +9,14 @@ import { ReportDatePicker } from "./ReportDatePicker";
 
 export const dynamic = "force-dynamic";
 
-const LABELS: Record<string, string> = {
-  CHECKED_IN: "Checked in",
-  PRE_OP: "Pre-op",
-  ANESTHESIA: "Anesthesia",
-  SURGERY: "Surgery",
-  VACCINATION_MICROCHIP: "Vaccination/microchip",
-  RECOVERY: "Recovery",
-  READY_FOR_DISCHARGE: "Ready for discharge",
-  DISCHARGED: "Discharged",
-  MEDICAL_HOLD: "Medical hold",
-  CANCELLED: "Cancelled",
-  NO_SHOW: "No-show",
-  SCHEDULED: "Scheduled",
-};
-
 const TILES: { key: string; label: string; accent: string; caption: (n: number) => string }[] = [
-  { key: "total", label: "Total", accent: "#1a5c60", caption: () => "Appointments scheduled today" },
+  { key: "total", label: "Total", accent: "#1a5c60", caption: () => "Scheduled for this day" },
   { key: "pending", label: "Pending", accent: "#d97706", caption: () => "Still in progress or on hold" },
   { key: "declined", label: "Declined", accent: "#64748b", caption: () => "Declined at pre-op exam" },
-  { key: "cancelledOrNoShow", label: "Cancelled / no-show", accent: "#ea580c", caption: () => "Didn't happen today" },
-  { key: "successfulSurgeries", label: "Successful surgeries", accent: "#16a34a", caption: () => "Spay/neuter completed" },
-  { key: "wellness", label: "Wellness", accent: "#0891b2", caption: () => "Vaccine/microchip visits completed" },
-  { key: "rechecks", label: "Rechecks", accent: "#7c3aed", caption: () => "Recheck visits completed" },
+  { key: "cancelledOrNoShow", label: "Cancelled or no-show", accent: "#ea580c", caption: () => "Visits that did not take place" },
+  { key: "successfulSurgeries", label: "Successful surgeries", accent: "#16a34a", caption: () => "Spays and neuters completed" },
+  { key: "wellness", label: "Wellness", accent: "#0891b2", caption: () => "Vaccine and microchip visits" },
+  { key: "rechecks", label: "Rechecks", accent: "#7c3aed", caption: () => "Follow-up visits completed" },
   { key: "deaths", label: "Passed away", accent: "#64748b", caption: (n) => (n === 0 ? "None today" : "Please review the record") },
 ];
 
@@ -76,10 +61,10 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
     <main className="mx-auto max-w-5xl px-4 py-8 sm:px-8 sm:py-12">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-brand-teal sm:text-2xl">Daily operations report</h1>
-          <p className="mt-1 text-sm text-neutral-500">Click a tile to see the visits behind the number.</p>
+          <h1 className="text-xl font-semibold text-neutral-900 sm:text-2xl">Daily operations report</h1>
+          <p className="mt-1 text-sm text-neutral-500">Select a category to view its appointments.</p>
           <Link href="/reports/board" className="mt-1 inline-block text-xs font-semibold text-brand-teal hover:underline">
-            View the board report (monthly and quarterly totals)
+            View board report
           </Link>
         </div>
         <ReportDatePicker date={date} />
@@ -91,10 +76,10 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
             key={tile.key}
             href={tile.key === "total" ? `/reports?date=${date}` : `/reports?date=${date}&f=${tile.key}`}
             style={{ borderLeftColor: tile.accent }}
-            className={`block rounded-xl border border-neutral-200 border-l-4 bg-white p-4 shadow-sm transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md ${filter === tile.key ? "ring-2 ring-offset-1" : ""}`}
+            className={`block rounded-xl border border-neutral-200 border-l-4 bg-white p-4 shadow-sm transition-all duration-150 hover:shadow-md ${filter === tile.key ? "ring-2 ring-offset-1" : ""}`}
           >
             <p className="text-xs font-semibold text-neutral-500">{tile.label}</p>
-            <p className="mt-1 text-3xl font-extrabold tabular-nums text-neutral-900">{counts[tile.key]}</p>
+            <p className="mt-1 text-3xl font-semibold tabular-nums text-neutral-900">{counts[tile.key]}</p>
             <p className="mt-1 text-xs text-neutral-400">{tile.caption(counts[tile.key])}</p>
           </Link>
         ))}
@@ -114,7 +99,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
             )}
             <a
               href={`/api/reports/export?date=${date}${filter ? `&f=${filter}` : ""}`}
-              className="rounded-md bg-brand-pink px-4 py-2 text-xs font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-brand-pink-dark hover:shadow-md active:translate-y-0"
+              className="rounded-md border border-neutral-300 bg-white px-4 py-2 text-sm font-medium text-neutral-800 transition-colors duration-150 hover:bg-neutral-100"
             >
               Export CSV
             </a>
@@ -142,7 +127,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
                       {apt.owner.firstName} {apt.owner.lastName}
                     </td>
                     <td className="py-2 pr-4 text-neutral-700">{toLabel(apt.appointmentType)}</td>
-                    <td className="py-2 pr-4 text-neutral-700">{LABELS[apt.status] ?? apt.status}</td>
+                    <td className="py-2 pr-4 text-neutral-700">{toLabel(apt.status)}</td>
                   </tr>
                 ))}
               </tbody>

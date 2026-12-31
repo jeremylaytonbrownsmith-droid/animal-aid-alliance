@@ -43,6 +43,6 @@ describe("formatAge", () => {
   });
 
   it("prefixes estimated ages with ~", () => {
-    expect(formatAge({ years: 2, months: 0, estimated: true })).toBe("~2 yr");
+    expect(formatAge({ years: 2, months: 0, estimated: true })).toBe("about 2 yr");
   });
 });

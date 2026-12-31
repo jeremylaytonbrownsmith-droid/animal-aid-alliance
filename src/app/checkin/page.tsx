@@ -31,8 +31,8 @@ export default async function CheckInPage({
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-8 sm:px-8 sm:py-12">
-      <h1 className="text-xl font-bold text-brand-teal sm:text-2xl">Check-in</h1>
-      <p className="mt-1 text-sm text-neutral-500">Welcome today&rsquo;s arrivals.</p>
+      <h1 className="text-xl font-semibold text-neutral-900 sm:text-2xl">Check-in</h1>
+      <p className="mt-1 text-sm text-neutral-500">Patients scheduled to arrive today.</p>
 
       {error && (
         <p className="mt-4 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
@@ -50,10 +50,10 @@ export default async function CheckInPage({
               <span>
                 <span className="font-semibold text-neutral-900">{appt.patient.name}</span>
                 <span className="ml-2 text-sm text-neutral-500">
-                  ({appt.owner.firstName} {appt.owner.lastName}) — {toLabel(appt.appointmentType)}
+                  {appt.owner.firstName} {appt.owner.lastName}, {toLabel(appt.appointmentType).toLowerCase()}
                 </span>
               </span>
-              <span className="w-fit rounded-full bg-neutral-100 px-3 py-1 text-xs font-semibold text-neutral-600 transition-colors duration-150 group-open:bg-brand-slate-tint group-open:text-brand-teal">
+              <span className="w-fit rounded-md bg-neutral-100 px-2 py-1 text-xs font-medium text-neutral-600 transition-colors duration-150 group-open:bg-brand-slate-tint group-open:text-brand-teal">
                 Check in
               </span>
             </summary>
@@ -63,7 +63,7 @@ export default async function CheckInPage({
               className="space-y-4 border-t border-neutral-200 px-4 py-4 sm:px-6"
             >
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <Check label="Identity &amp; contact verified" name="identityVerified" />
+                <Check label="Identity and contact details verified" name="identityVerified" />
                 <Check label="Consent forms completed" name="consentCompleted" />
                 <Check label="Prior records reviewed" name="priorRecordReviewed" />
                 <Check label="Existing microchip scanned" name="existingMicrochipScanned" />
@@ -105,7 +105,7 @@ export default async function CheckInPage({
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <Field label="Measured weight (lb)" name="measuredWeightLb" type="number" step="0.1" />
-                <Field label="Existing microchip #" name="existingMicrochipNumber" />
+                <Field label="Existing microchip number" name="existingMicrochipNumber" />
                 <Field label="Crate assignment" name="crateAssignment" />
                 <div>
                   <label className="mb-1.5 block text-sm font-medium text-neutral-800">Payment status</label>
@@ -113,7 +113,7 @@ export default async function CheckInPage({
                     name="paymentStatus"
                     className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-base text-neutral-900 transition duration-150 focus:border-brand-teal-bright focus:outline-none focus:ring-3 focus:ring-brand-teal-bright/20 sm:text-sm"
                   >
-                    <option value="owes">Owes</option>
+                    <option value="owes">Balance due</option>
                     <option value="paid">Paid</option>
                     <option value="waived">Waived</option>
                   </select>
@@ -121,7 +121,7 @@ export default async function CheckInPage({
               </div>
               <div>
                 <label className="mb-1.5 block text-sm font-medium text-neutral-800">
-                  Current medications / belongings notes
+                  Current medications and belongings
                 </label>
                 <textarea
                   name="belongingsNotes"
@@ -131,7 +131,7 @@ export default async function CheckInPage({
               </div>
               <button
                 type="submit"
-                className="w-full rounded-md bg-brand-pink px-4 py-2 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-brand-pink-dark hover:shadow-md active:translate-y-0 sm:w-auto"
+                className="w-full rounded-md bg-brand-pink px-4 py-2 text-sm font-medium text-white shadow-sm transition-all duration-200 hover:bg-brand-pink-dark hover:shadow-md sm:w-auto"
               >
                 Complete check-in
               </button>

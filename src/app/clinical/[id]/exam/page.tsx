@@ -37,7 +37,7 @@ export default async function ExamPage({
     return (
       <main className="mx-auto max-w-3xl px-4 py-8 sm:px-8 sm:py-12">
         <ClinicalGateBanner />
-        <h1 className="mt-6 text-xl font-bold text-brand-teal sm:text-2xl">
+        <h1 className="mt-6 text-xl font-semibold text-neutral-900 sm:text-2xl">
           Pre-op exam: {appointment.patient.name}
         </h1>
         <p className="mt-4 rounded-xl border border-neutral-200 bg-white px-6 py-8 text-center text-neutral-500 shadow-sm">
@@ -51,17 +51,18 @@ export default async function ExamPage({
   return (
     <main className="mx-auto max-w-3xl px-4 py-8 sm:px-8 sm:py-12">
       <ClinicalGateBanner />
-      <h1 className="mt-6 text-xl font-bold text-brand-teal sm:text-2xl">
+      <h1 className="mt-6 text-xl font-semibold text-neutral-900 sm:text-2xl">
         Pre-op exam: {appointment.patient.name}
       </h1>
       <p className="mt-1 text-sm text-neutral-500">
-        {appointment.owner.firstName} {appointment.owner.lastName} &middot; Only a
+        Owner: {appointment.owner.firstName} {appointment.owner.lastName}. Only a
         veterinarian can sign this record.
       </p>
 
       {!canSignClinicalRecord(user.role) && (
         <ReadOnlyNotice>
-          You can look through this page, but only a veterinarian login can sign this exam.
+          This page is view only for your account:
+          only a veterinarian login can sign this exam.
         </ReadOnlyNotice>
       )}
 
@@ -77,7 +78,7 @@ export default async function ExamPage({
             <NumberField label="Weight (lb)" name="weightLb" step="0.1" />
             <NumberField label="Temp (°F)" name="temperatureF" step="0.1" />
             <NumberField label="Pulse (bpm)" name="pulseBpm" />
-            <NumberField label="Resp. rate" name="respiratoryRate" />
+            <NumberField label="Respiratory rate" name="respiratoryRate" />
           </div>
         </Section>
 
@@ -92,7 +93,7 @@ export default async function ExamPage({
         <Section title="Extended exam">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <FindingField label="General appearance" name="generalAppearance" />
-            <FindingField label="Oral cavity / teeth" name="oralCavity" />
+            <FindingField label="Oral cavity and teeth" name="oralCavity" />
             <FindingField label="Eyes" name="eyes" />
             <FindingField label="Ears" name="ears" />
           </div>
@@ -106,7 +107,7 @@ export default async function ExamPage({
             <NumberField label="ASA risk class (1-5)" name="asaRiskClass" />
           </div>
           <div className="mt-4">
-            <TextAreaField label="Heart / lung assessment" name="heartLungAssessment" />
+            <TextAreaField label="Heart and lung assessment" name="heartLungAssessment" />
           </div>
         </Section>
 
@@ -120,7 +121,7 @@ export default async function ExamPage({
         </Section>
 
         <Section title="Decision">
-          <TextAreaField label="Abnormalities / notes" name="abnormalitiesNotes" />
+          <TextAreaField label="Abnormalities and notes" name="abnormalitiesNotes" />
           <div className="mt-4">
             <label className="mb-1.5 block text-sm font-medium text-neutral-800">
               Decision <span className="text-red-500">*</span>
@@ -131,18 +132,18 @@ export default async function ExamPage({
               className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-base text-neutral-900 transition duration-150 focus:border-brand-teal-bright focus:outline-none focus:ring-3 focus:ring-brand-teal-bright/20 sm:text-sm sm:w-64"
             >
               <option value="APPROVED">Approved for surgery</option>
-              <option value="DEFERRED">Deferred — medical hold</option>
-              <option value="DECLINED">Declined — medical hold</option>
+              <option value="DEFERRED">Deferred (medical hold)</option>
+              <option value="DECLINED">Declined (medical hold)</option>
             </select>
           </div>
           <div className="mt-4">
-            <TextField label="Decision reason (required if deferred/declined)" name="decisionReason" />
+            <TextField label="Reason for decision (required if deferred or declined)" name="decisionReason" />
           </div>
         </Section>
 
         <button
           type="submit"
-          className="w-full rounded-md bg-brand-pink px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-brand-pink-dark hover:shadow-md active:translate-y-0 sm:w-auto"
+          className="w-full rounded-md bg-brand-pink px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-all duration-200 hover:bg-brand-pink-dark hover:shadow-md sm:w-auto"
         >
           Sign exam
         </button>

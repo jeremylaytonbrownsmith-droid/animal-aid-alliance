@@ -16,7 +16,7 @@ export default async function LoginPage({
         <div className="flex flex-col items-center text-center">
           <Image src="/brand/logo.png" alt="Animal Aid Alliance" width={80} height={80} className="h-20 w-20" />
           <p className="mt-4 text-sm font-semibold text-brand-teal">Animal Aid Alliance</p>
-          <h1 className="mt-1 text-3xl font-bold text-neutral-900">Welcome back</h1>
+          <h1 className="mt-1 text-3xl font-semibold text-neutral-900">Welcome back</h1>
           <p className="mt-2 text-base text-neutral-600">{AREAS[area].welcome}</p>
         </div>
 
@@ -72,13 +72,13 @@ export default async function LoginPage({
           </div>
           <button
             type="submit"
-            className="w-full rounded-lg bg-brand-pink px-4 py-3 text-base font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-brand-pink-dark hover:shadow-md active:translate-y-0"
+            className="w-full rounded-lg bg-brand-pink px-4 py-3 text-base font-medium text-white shadow-sm transition-all duration-200 hover:bg-brand-pink-dark hover:shadow-md"
           >
             {AREAS[area].button}
           </button>
         </form>
       </div>
-      <p className="mt-6 text-center text-sm text-neutral-600">Thank you for everything you do for them.</p>
+      <p className="mt-6 text-center text-sm text-neutral-600">For authorized clinic staff and veterinarians.</p>
     </main>
   );
 }

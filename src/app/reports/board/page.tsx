@@ -5,7 +5,7 @@ import { getCurrentUser } from "@/lib/auth/session";
 import { calculateDailySummary, type SummaryAppointment } from "@/lib/reporting/daily-summary";
 import { isPeriodKey, resolvePeriod, type PeriodKey } from "@/lib/reporting/period";
 import { lastNMonthKeys, monthKey, sumCentsByMonth } from "@/lib/reporting/monthly-rollup";
-import { formatCents } from "@/lib/scheduling/pricing";
+import { formatCents } from "@/lib/format";
 import { PeriodPicker } from "./PeriodPicker";
 
 export const dynamic = "force-dynamic";
@@ -19,7 +19,7 @@ const TILES: { key: keyof ReturnType<typeof calculateDailySummary>; label: strin
   { key: "rechecks", label: "Rechecks", accent: "#7c3aed" },
   { key: "declined", label: "Declined", accent: "#64748b" },
   { key: "deaths", label: "Passed away", accent: "#64748b" },
-  { key: "cancelledOrNoShow", label: "Cancelled / no-show", accent: "#ea580c" },
+  { key: "cancelledOrNoShow", label: "Cancelled or no-show", accent: "#ea580c" },
 ];
 
 async function loadSummaryForRange(start: Date, end: Date) {
@@ -100,7 +100,7 @@ export default async function BoardReportPage({ searchParams }: { searchParams: 
     <main className="mx-auto max-w-5xl px-4 py-8 sm:px-8 sm:py-12">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-brand-teal sm:text-2xl">Board report</h1>
+          <h1 className="text-xl font-semibold text-neutral-900 sm:text-2xl">Board report</h1>
           <p className="mt-1 text-sm text-neutral-500">
             Monthly, quarterly, and yearly totals for the board. For a single day, see the{" "}
             <Link href="/reports" className="text-brand-teal hover:underline">
@@ -110,7 +110,7 @@ export default async function BoardReportPage({ searchParams }: { searchParams: 
         </div>
         <a
           href="/api/reports/board/export"
-          className="rounded-md bg-brand-pink px-4 py-2 text-xs font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-brand-pink-dark hover:shadow-md active:translate-y-0"
+          className="rounded-md border border-neutral-300 bg-white px-4 py-2 text-sm font-medium text-neutral-800 transition-colors duration-150 hover:bg-neutral-100"
         >
           Export CSV
         </a>
@@ -127,7 +127,7 @@ export default async function BoardReportPage({ searchParams }: { searchParams: 
           className="rounded-xl border border-neutral-200 border-l-4 bg-white p-4 shadow-sm"
         >
           <p className="text-xs font-semibold text-neutral-500">Revenue collected</p>
-          <p className="mt-1 text-2xl font-extrabold tabular-nums text-neutral-900">{formatCents(revenueCents)}</p>
+          <p className="mt-1 text-2xl font-semibold tabular-nums text-neutral-900">{formatCents(revenueCents)}</p>
         </div>
         {TILES.map((tile) => (
           <div
@@ -136,7 +136,7 @@ export default async function BoardReportPage({ searchParams }: { searchParams: 
             className="rounded-xl border border-neutral-200 border-l-4 bg-white p-4 shadow-sm"
           >
             <p className="text-xs font-semibold text-neutral-500">{tile.label}</p>
-            <p className="mt-1 text-2xl font-extrabold tabular-nums text-neutral-900">{summary[tile.key]}</p>
+            <p className="mt-1 text-2xl font-semibold tabular-nums text-neutral-900">{summary[tile.key]}</p>
           </div>
         ))}
       </div>
@@ -172,7 +172,7 @@ export default async function BoardReportPage({ searchParams }: { searchParams: 
       </section>
 
       <section className="mt-6 rounded-xl border border-neutral-200 bg-white p-5 shadow-sm sm:p-6">
-        <h2 className="font-semibold text-neutral-900">Governance &amp; risk</h2>
+        <h2 className="font-semibold text-neutral-900">Governance and risk</h2>
         <p className="mt-1 text-xs text-neutral-500">
           What a board is accountable for even without touching day-to-day workflow.
         </p>
@@ -184,7 +184,7 @@ export default async function BoardReportPage({ searchParams }: { searchParams: 
             <span>
               Unwitnessed controlled-substance waste <span className="text-neutral-400">({label.toLowerCase()})</span>
             </span>
-            <span className={`font-bold ${unwitnessedWasteCount > 0 ? "text-red-600" : "text-neutral-400"}`}>
+            <span className={`font-semibold ${unwitnessedWasteCount > 0 ? "text-red-600" : "text-neutral-400"}`}>
               {unwitnessedWasteCount}
             </span>
           </Link>
@@ -195,7 +195,7 @@ export default async function BoardReportPage({ searchParams }: { searchParams: 
             <span>
               Patients currently on medical hold <span className="text-neutral-400">(right now)</span>
             </span>
-            <span className={`font-bold ${medicalHoldCount > 0 ? "text-red-600" : "text-neutral-400"}`}>
+            <span className={`font-semibold ${medicalHoldCount > 0 ? "text-red-600" : "text-neutral-400"}`}>
               {medicalHoldCount}
             </span>
           </Link>

@@ -37,7 +37,7 @@ export function AppSidebar({ userName }: { userName: string }) {
       <header className="sticky top-0 z-50 flex items-center justify-between gap-3 border-b border-neutral-200 bg-white/90 px-4 py-3 backdrop-blur supports-[backdrop-filter]:bg-white/70 md:hidden print:hidden">
         <Link href="/" className="flex items-center gap-2.5" onClick={() => setOpen(false)}>
           <Image src="/brand/logo.png" alt="Animal Aid Alliance" width={36} height={36} className="h-9 w-9" />
-          <span className="text-sm font-bold tracking-tight text-brand-teal">Animal Aid Alliance</span>
+          <span className="text-sm font-semibold tracking-tight text-brand-teal">Animal Aid Alliance</span>
         </Link>
         <button
           type="button"
@@ -66,7 +66,7 @@ export function AppSidebar({ userName }: { userName: string }) {
       <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col gap-6 overflow-y-auto bg-brand-teal px-4 py-6 md:flex print:hidden">
         <Link href="/" className="flex items-center gap-2.5 px-1">
           <Image src="/brand/logo-mark.png" alt="Animal Aid Alliance" width={36} height={36} className="h-9 w-9 shrink-0" />
-          <span className="text-sm font-bold tracking-tight text-white">Animal Aid Alliance</span>
+          <span className="text-sm font-semibold tracking-tight text-white">Animal Aid Alliance</span>
         </Link>
         <NavLinks pathname={pathname} />
         <div className="flex-1" />
@@ -108,11 +108,11 @@ function NavLinks({ pathname, onNavigate }: { pathname: string; onNavigate?: () 
 function UserChip({ userName, initials }: { userName: string; initials: string }) {
   return (
     <div className="flex items-center gap-2.5 border-t border-white/10 pt-4">
-      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-pink text-xs font-bold text-white">
+      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/15 text-xs font-medium text-white">
         {initials}
       </div>
       <div className="min-w-0 flex-1">
-        <p className="truncate text-xs font-semibold text-white">{userName}</p>
+        <p className="truncate text-xs font-medium text-white">{userName}</p>
         <form action="/api/auth/logout" method="POST">
           <button type="submit" className="text-[11px] font-medium text-white/60 transition-colors duration-150 hover:text-white hover:underline">
             Sign out

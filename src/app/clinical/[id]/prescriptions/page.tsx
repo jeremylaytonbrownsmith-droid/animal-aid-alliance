@@ -36,17 +36,18 @@ export default async function PrescriptionsPage({
   return (
     <main className="mx-auto max-w-4xl px-4 py-8 sm:px-8 sm:py-12">
       <ClinicalGateBanner />
-      <h1 className="mt-6 text-xl font-bold text-brand-teal sm:text-2xl">
+      <h1 className="mt-6 text-xl font-semibold text-neutral-900 sm:text-2xl">
         Prescriptions: {appointment.patient.name}
       </h1>
       <p className="mt-1 text-sm text-neutral-500">
-        {appointment.owner.firstName} {appointment.owner.lastName} &middot; Only a
+        Owner: {appointment.owner.firstName} {appointment.owner.lastName}. Only a
         veterinarian can write prescriptions.
       </p>
 
       {!canSignClinicalRecord(user.role) && (
         <ReadOnlyNotice>
-          You can look through this page, but only a veterinarian login can write a prescription.
+          This page is view only for your account:
+          only a veterinarian login can write a prescription.
         </ReadOnlyNotice>
       )}
 
@@ -69,15 +70,15 @@ export default async function PrescriptionsPage({
                   <span>
                     <span className="font-medium text-neutral-900">{rx.medication.genericName}</span>{" "}
                     <span className="text-neutral-500">
-                      {rx.dose} {rx.route} {rx.frequency} &middot; {rx.duration} &middot; qty {rx.quantity}
+                      {rx.dose}, {rx.route}, {rx.frequency}, for {rx.duration}. Quantity: {rx.quantity}
                     </span>
                     {rx.medication.controlledSubstance && (
-                      <span className="ml-2 rounded-full bg-red-100 px-2 py-0.5 text-xs font-semibold text-red-700">
+                      <span className="ml-2 rounded-md bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700">
                         Controlled substance
                       </span>
                     )}
                     {!rx.isTakeHome && (
-                      <span className="ml-2 rounded-full bg-neutral-100 px-2 py-0.5 text-xs font-semibold text-neutral-600">
+                      <span className="ml-2 rounded-md bg-neutral-100 px-2 py-0.5 text-xs font-medium text-neutral-600">
                         Administered on-site
                       </span>
                     )}
@@ -156,7 +157,7 @@ export default async function PrescriptionsPage({
             </div>
             <button
               type="submit"
-              className="rounded-md bg-brand-pink px-4 py-2 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-brand-pink-dark hover:shadow-md active:translate-y-0 sm:col-span-2 lg:col-span-3"
+              className="rounded-md bg-brand-pink px-4 py-2 text-sm font-medium text-white shadow-sm transition-all duration-200 hover:bg-brand-pink-dark hover:shadow-md sm:col-span-2 lg:col-span-3"
             >
               Write prescription
             </button>

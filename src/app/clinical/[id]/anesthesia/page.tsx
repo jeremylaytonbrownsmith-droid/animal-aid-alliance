@@ -1,4 +1,5 @@
 import { notFound, redirect } from "next/navigation";
+import { formatTime } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth/session";
 import { ClinicalGateBanner } from "@/components/ClinicalGateBanner";
@@ -45,11 +46,11 @@ export default async function AnesthesiaPage({
   return (
     <main className="mx-auto max-w-4xl px-4 py-8 sm:px-8 sm:py-12">
       <ClinicalGateBanner />
-      <h1 className="mt-6 text-xl font-bold text-brand-teal sm:text-2xl">
+      <h1 className="mt-6 text-xl font-semibold text-neutral-900 sm:text-2xl">
         Anesthesia record: {appointment.patient.name}
       </h1>
       <p className="mt-1 text-sm text-neutral-500">
-        {appointment.owner.firstName} {appointment.owner.lastName}
+        Owner: {appointment.owner.firstName} {appointment.owner.lastName}
       </p>
 
       {error && (
@@ -73,7 +74,7 @@ export default async function AnesthesiaPage({
             />
             <button
               type="submit"
-              className="w-full rounded-md bg-brand-pink px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-brand-pink-dark hover:shadow-md active:translate-y-0 sm:w-auto"
+              className="w-full rounded-md bg-brand-pink px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-all duration-200 hover:bg-brand-pink-dark hover:shadow-md sm:w-auto"
             >
               Open record
             </button>
@@ -83,7 +84,7 @@ export default async function AnesthesiaPage({
         <div className="mt-6 space-y-6">
           <section className="rounded-xl border border-neutral-200 bg-white p-5 shadow-sm sm:p-6">
             <h2 className="mb-4 font-semibold text-neutral-900">
-              Drug entries &middot; prescribed by {record.prescribingVeterinarian.name}
+              Drug entries, prescribed by {record.prescribingVeterinarian.name}
             </h2>
 
             {record.drugEntries.length > 0 && (
@@ -110,7 +111,7 @@ export default async function AnesthesiaPage({
                         </td>
                         <td className="py-2 pr-4 text-neutral-600">{drug.route}</td>
                         <td className="py-2 pr-4 text-neutral-600">
-                          {drug.administeredAt ? new Date(drug.administeredAt).toLocaleTimeString() : "—"}
+                          {drug.administeredAt ? formatTime(drug.administeredAt) : "—"}
                         </td>
                       </tr>
                     ))}
@@ -157,7 +158,7 @@ export default async function AnesthesiaPage({
               </div>
               <button
                 type="submit"
-                className="rounded-md bg-brand-pink px-4 py-2 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-brand-pink-dark hover:shadow-md active:translate-y-0 sm:col-span-2 lg:col-span-4"
+                className="rounded-md bg-brand-pink px-4 py-2 text-sm font-medium text-white shadow-sm transition-all duration-200 hover:bg-brand-pink-dark hover:shadow-md sm:col-span-2 lg:col-span-4"
               >
                 Record drug entry
               </button>
@@ -183,7 +184,7 @@ export default async function AnesthesiaPage({
                     {record.monitoringEntries.map((entry) => (
                       <tr key={entry.id}>
                         <td className="py-2 pr-4 text-neutral-600">
-                          {new Date(entry.recordedAt).toLocaleTimeString()}
+                          {formatTime(entry.recordedAt)}
                         </td>
                         <td className="py-2 pr-4 text-neutral-600">{entry.heartRate ?? "—"}</td>
                         <td className="py-2 pr-4 text-neutral-600">{entry.respiratoryRate ?? "—"}</td>
@@ -202,12 +203,12 @@ export default async function AnesthesiaPage({
               className="grid grid-cols-2 gap-3 border-t border-neutral-200 pt-4 sm:grid-cols-4"
             >
               <NumberField label="Heart rate" name="heartRate" />
-              <NumberField label="Resp. rate" name="respiratoryRate" />
+              <NumberField label="Respiratory rate" name="respiratoryRate" />
               <NumberField label="SpO2" name="spo2" />
               <TextField label="Depth" name="depth" />
               <button
                 type="submit"
-                className="col-span-2 rounded-md bg-brand-pink px-4 py-2 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-brand-pink-dark hover:shadow-md active:translate-y-0 sm:col-span-4"
+                className="col-span-2 rounded-md bg-brand-pink px-4 py-2 text-sm font-medium text-white shadow-sm transition-all duration-200 hover:bg-brand-pink-dark hover:shadow-md sm:col-span-4"
               >
                 Record vitals
               </button>

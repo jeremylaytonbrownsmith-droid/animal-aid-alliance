@@ -1,4 +1,5 @@
 import { notFound, redirect } from "next/navigation";
+import { formatCents, formatDateTime } from "@/lib/format";
 import { ReadOnlyNotice } from "@/components/ReadOnlyNotice";
 import { canManageFinance } from "@/lib/auth/permissions";
 import { prisma } from "@/lib/prisma";
@@ -14,11 +15,6 @@ const METHOD_LABELS: Record<string, string> = {
   WAIVED: "Waived",
   OTHER: "Other",
 };
-
-function formatCents(cents: number): string {
-  const sign = cents < 0 ? "-" : "";
-  return `${sign}$${(Math.abs(cents) / 100).toFixed(2)}`;
-}
 
 export default async function BillingPage({
   params,
@@ -51,7 +47,7 @@ export default async function BillingPage({
 
   return (
     <main className="mx-auto max-w-4xl px-4 py-8 sm:px-8 sm:py-12">
-      <h1 className="text-xl font-bold text-brand-teal sm:text-2xl">Billing: {appointment.patient.name}</h1>
+      <h1 className="text-xl font-semibold text-neutral-900 sm:text-2xl">Billing: {appointment.patient.name}</h1>
       <p className="mt-1 text-sm text-neutral-500">
         {appointment.owner.firstName} {appointment.owner.lastName}
       </p>
@@ -88,7 +84,7 @@ export default async function BillingPage({
           </div>
           <div>
             <p className="text-xs text-neutral-500">{balance.balanceCents < 0 ? "Credit" : "Balance due"}</p>
-            <p className={`font-semibold ${balance.balanceCents > 0 ? "text-brand-pink" : "text-emerald-600"}`}>
+            <p className={`font-semibold ${balance.balanceCents > 0 ? "text-neutral-900" : "text-emerald-700"}`}>
               {formatCents(Math.abs(balance.balanceCents))}
             </p>
           </div>
@@ -103,18 +99,22 @@ export default async function BillingPage({
           <ul className="divide-y divide-neutral-100 text-sm">
             {appointment.payments.map((payment) => (
               <li key={payment.id} className="flex items-center justify-between py-2">
-                <span className={payment.voidedAt ? "text-neutral-400 line-through" : "text-neutral-700"}>
-                  {formatCents(payment.amountCents)} &middot; {METHOD_LABELS[payment.method] ?? payment.method} &middot;{" "}
-                  {payment.collectedByStaff.name} &middot; {new Date(payment.createdAt).toLocaleString()}
-                  {payment.voidedAt && ` (voided: ${payment.voidedReason})`}
-                </span>
+                <div>
+                  <p className={payment.voidedAt ? "text-neutral-500 line-through" : "font-medium text-neutral-900"}>
+                    {formatCents(payment.amountCents)} {(METHOD_LABELS[payment.method] ?? payment.method).toLowerCase()}
+                  </p>
+                  <p className="text-neutral-600">
+                    {formatDateTime(payment.createdAt)}, recorded by {payment.collectedByStaff.name}
+                  </p>
+                  {payment.voidedAt && <p className="text-neutral-600">Voided: {payment.voidedReason}</p>}
+                </div>
                 {!payment.voidedAt && managesFinance && (
                   <form action={`/api/payments/${payment.id}/void`} method="POST" className="flex items-center gap-2">
                     <input
                       name="reason"
                       type="text"
                       required
-                      placeholder="Void reason"
+                      placeholder="Reason for voiding"
                       className="rounded-md border border-neutral-300 px-2 py-1 text-xs transition-colors duration-150 focus:border-brand-teal-bright focus:outline-none"
                     />
                     <button
@@ -160,7 +160,7 @@ export default async function BillingPage({
           </div>
           <button
             type="submit"
-            className="rounded-md bg-brand-pink px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-brand-pink-dark hover:shadow-md active:translate-y-0"
+            className="rounded-md bg-brand-pink px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-all duration-200 hover:bg-brand-pink-dark hover:shadow-md"
           >
             Record payment
           </button>

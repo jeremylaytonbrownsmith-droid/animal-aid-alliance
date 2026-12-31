@@ -32,7 +32,7 @@ export default async function SchedulePage({
 
   return (
     <main className="mx-auto max-w-4xl px-4 py-8 sm:px-8 sm:py-12">
-      <h1 className="text-xl font-bold text-brand-teal sm:text-2xl">Schedule an appointment</h1>
+      <h1 className="text-xl font-semibold text-neutral-900 sm:text-2xl">Schedule an appointment</h1>
       <p className="mt-1 text-sm text-neutral-500">Book a visit. Surgery slots are limited each day.</p>
 
       <BookingForm

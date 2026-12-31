@@ -35,7 +35,7 @@
 }
 
 @theme inline {
-  --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-brand-teal: var(--brand-teal);
@@ -52,7 +52,7 @@ body {
 
 h1,
 h2 {
-  letter-spacing: -0.012em;
+  letter-spacing: -0.018em;
   text-wrap: balance;
 }
 

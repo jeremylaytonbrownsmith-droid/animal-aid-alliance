@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { formatCents, formatDateTime } from "@/lib/format";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth/session";
@@ -12,10 +13,6 @@ const METHOD_LABELS: Record<string, string> = {
   WAIVED: "Waived",
   OTHER: "Other",
 };
-
-function formatCents(cents: number): string {
-  return `$${(cents / 100).toFixed(2)}`;
-}
 
 export default async function PaymentsPage() {
   const user = await getCurrentUser();
@@ -33,14 +30,14 @@ export default async function PaymentsPage() {
     <main className="mx-auto max-w-5xl px-4 py-8 sm:px-8 sm:py-12">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-brand-teal sm:text-2xl">Payments</h1>
+          <h1 className="text-xl font-semibold text-neutral-900 sm:text-2xl">Payments</h1>
           <p className="mt-1 text-sm text-neutral-500">
-            {formatCents(totalCollected)} collected across the 200 most recent payments, not counting voided ones.
+            {formatCents(totalCollected)} recorded in the 200 most recent payments, including waived amounts and excluding voided payments.
           </p>
         </div>
         <a
           href="/api/payments/export"
-          className="rounded-md bg-brand-pink px-4 py-2 text-xs font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-brand-pink-dark hover:shadow-md active:translate-y-0"
+          className="rounded-md border border-neutral-300 bg-white px-4 py-2 text-sm font-medium text-neutral-800 transition-colors duration-150 hover:bg-neutral-100"
         >
           Export CSV
         </a>
@@ -71,7 +68,7 @@ export default async function PaymentsPage() {
                   <td className="px-4 py-2 sm:px-6">{formatCents(payment.amountCents)}</td>
                   <td className="px-4 py-2 sm:px-6">{METHOD_LABELS[payment.method] ?? payment.method}</td>
                   <td className="px-4 py-2 sm:px-6">{payment.collectedByStaff.name}</td>
-                  <td className="px-4 py-2 sm:px-6">{new Date(payment.createdAt).toLocaleString()}</td>
+                  <td className="px-4 py-2 sm:px-6">{formatDateTime(payment.createdAt)}</td>
                 </tr>
               ))}
             </tbody>

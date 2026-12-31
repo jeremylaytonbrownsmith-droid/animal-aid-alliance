@@ -1,4 +1,5 @@
 import { notFound, redirect } from "next/navigation";
+import { formatDate } from "@/lib/format";
 import { toLabel } from "@/lib/labels";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth/session";
@@ -50,8 +51,8 @@ export default async function RabiesCertificatePage({ params }: { params: Promis
 
       <div className="rounded-xl border-2 border-brand-teal bg-white p-6 text-sm shadow-sm print:border print:shadow-none">
         <div className="border-b-2 border-brand-teal pb-2 text-center">
-          <p className="font-extrabold uppercase tracking-wide text-brand-teal">Rabies Vaccination Certificate</p>
-          <p className="text-xs text-neutral-500">Animal Aid Alliance — Spay &amp; Neuter Clinic</p>
+          <p className="font-semibold uppercase tracking-wide text-brand-teal">Rabies Vaccination Certificate</p>
+          <p className="text-xs text-neutral-500">Animal Aid Alliance Spay and Neuter Clinic</p>
         </div>
 
         <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2">
@@ -83,7 +84,7 @@ export default async function RabiesCertificatePage({ params }: { params: Promis
             <dd className="font-semibold text-neutral-900">{patient.name}</dd>
           </div>
           <div>
-            <dt className="text-xs text-neutral-500">Species / breed</dt>
+            <dt className="text-xs text-neutral-500">Species and breed</dt>
             <dd className="text-neutral-800">
               {toLabel(patient.species)}
               {patient.primaryBreed && ` / ${patient.primaryBreed}`}
@@ -113,20 +114,20 @@ export default async function RabiesCertificatePage({ params }: { params: Promis
             <dd className="text-neutral-800">{v.product}</dd>
           </div>
           <div>
-            <dt className="text-xs text-neutral-500">Lot / serial</dt>
+            <dt className="text-xs text-neutral-500">Lot or serial number</dt>
             <dd className="text-neutral-800">{v.lotSerial}</dd>
           </div>
           <div>
             <dt className="text-xs text-neutral-500">Vaccine expiration</dt>
-            <dd className="text-neutral-800">{new Date(v.expirationDate).toLocaleDateString()}</dd>
+            <dd className="text-neutral-800">{formatDate(v.expirationDate)}</dd>
           </div>
           <div>
             <dt className="text-xs text-neutral-500">Date administered</dt>
-            <dd className="text-neutral-800">{new Date(v.administrationDate).toLocaleDateString()}</dd>
+            <dd className="text-neutral-800">{formatDate(v.administrationDate)}</dd>
           </div>
           <div>
             <dt className="text-xs font-semibold text-brand-teal">Certificate valid until</dt>
-            <dd className="font-semibold text-neutral-900">{new Date(certificate.legalExpiresAt).toLocaleDateString()}</dd>
+            <dd className="font-semibold text-neutral-900">{formatDate(certificate.legalExpiresAt)}</dd>
           </div>
         </dl>
 

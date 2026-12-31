@@ -1,4 +1,5 @@
 import { notFound, redirect } from "next/navigation";
+import { formatTime } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth/session";
 import { ClinicalGateBanner } from "@/components/ClinicalGateBanner";
@@ -32,11 +33,11 @@ export default async function RecoveryPage({
   return (
     <main className="mx-auto max-w-3xl px-4 py-8 sm:px-8 sm:py-12">
       <ClinicalGateBanner />
-      <h1 className="mt-6 text-xl font-bold text-brand-teal sm:text-2xl">
+      <h1 className="mt-6 text-xl font-semibold text-neutral-900 sm:text-2xl">
         Recovery notes: {appointment.patient.name}
       </h1>
       <p className="mt-1 text-sm text-neutral-500">
-        {appointment.owner.firstName} {appointment.owner.lastName}
+        Owner: {appointment.owner.firstName} {appointment.owner.lastName}
       </p>
 
       {error && (
@@ -51,7 +52,7 @@ export default async function RecoveryPage({
           <form action={`/api/appointments/${id}/recovery`} method="POST">
             <button
               type="submit"
-              className="rounded-md bg-brand-pink px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-brand-pink-dark hover:shadow-md active:translate-y-0"
+              className="rounded-md bg-brand-pink px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-all duration-200 hover:bg-brand-pink-dark hover:shadow-md"
             >
               Patient arrived in recovery
             </button>
@@ -77,7 +78,7 @@ export default async function RecoveryPage({
                     {record.vitalEntries.map((v) => (
                       <tr key={v.id}>
                         <td className="py-2 pr-4 text-neutral-600">
-                          {new Date(v.recordedAt).toLocaleTimeString()}
+                          {formatTime(v.recordedAt)}
                         </td>
                         <td className="py-2 pr-4 text-neutral-600">{v.temperatureF?.toString() ?? "—"}</td>
                         <td className="py-2 pr-4 text-neutral-600">{v.heartRate ?? "—"}</td>
@@ -96,11 +97,11 @@ export default async function RecoveryPage({
             >
               <NumberField label="Temp (°F)" name="temperatureF" step="0.1" />
               <NumberField label="Heart rate" name="heartRate" />
-              <NumberField label="Resp. rate" name="respiratoryRate" />
+              <NumberField label="Respiratory rate" name="respiratoryRate" />
               <TextField label="Mucous membranes" name="mucousMembranes" />
               <button
                 type="submit"
-                className="col-span-2 rounded-md bg-brand-pink px-4 py-2 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-brand-pink-dark hover:shadow-md active:translate-y-0 sm:col-span-4"
+                className="col-span-2 rounded-md bg-brand-pink px-4 py-2 text-sm font-medium text-white shadow-sm transition-all duration-200 hover:bg-brand-pink-dark hover:shadow-md sm:col-span-4"
               >
                 Record vitals
               </button>
@@ -126,13 +127,13 @@ export default async function RecoveryPage({
                 defaultValue={record.complicationsNotes}
               />
               <TextAreaField
-                label="Alertness / mobility"
+                label="Alertness and mobility"
                 name="alertnessMobilityNotes"
                 defaultValue={record.alertnessMobilityNotes}
               />
               <button
                 type="submit"
-                className="rounded-md bg-brand-pink px-4 py-2 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-brand-pink-dark hover:shadow-md active:translate-y-0"
+                className="rounded-md bg-brand-pink px-4 py-2 text-sm font-medium text-white shadow-sm transition-all duration-200 hover:bg-brand-pink-dark hover:shadow-md"
               >
                 Save notes
               </button>
@@ -144,13 +145,13 @@ export default async function RecoveryPage({
             {record.clearedForDischargeAt ? (
               <p className="text-sm text-neutral-600">
                 Cleared by <strong>{record.clearedByStaff?.name}</strong> at{" "}
-                {new Date(record.clearedForDischargeAt).toLocaleTimeString()}.
+                {formatTime(record.clearedForDischargeAt)}.
               </p>
             ) : (
               <form action={`/api/appointments/${id}/recovery/clear`} method="POST">
                 <button
                   type="submit"
-                  className="rounded-md bg-brand-pink px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-brand-pink-dark hover:shadow-md active:translate-y-0"
+                  className="rounded-md bg-brand-pink px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-all duration-200 hover:bg-brand-pink-dark hover:shadow-md"
                 >
                   Clear for discharge
                 </button>

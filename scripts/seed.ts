@@ -71,7 +71,8 @@ async function main() {
     ),
   );
 
-  const byName = (name: string) => services.find((s) => s.name === name)!;
+  const byName = (name: string) =>
+    services.find((s) => s.id === `seed-${name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`)!;
 
   const puppyPackage = await prisma.servicePackage.upsert({
     where: { id: "seed-puppy-package" },
@@ -105,6 +106,25 @@ async function main() {
       }),
     ),
   );
+
+  // Earlier versions of this script mixed capitalization in these names.
+  // Only the wording changes, and only where it is still the old one.
+  const renamed: [string, string][] = [
+    ["Dog Spay", "Dog spay"],
+    ["Dog Neuter", "Dog neuter"],
+    ["Cat Spay", "Cat spay"],
+    ["Cat Neuter", "Cat neuter"],
+    ["Rabies 1 year vaccine", "Rabies vaccine (1 year)"],
+    ["DA2PP - 1 year", "DA2PP vaccine (1 year)"],
+    ["Bordetella Vaccine", "Bordetella vaccine"],
+    ["FeLV Vaccine", "FeLV vaccine"],
+    ["Flea Treatment", "Flea treatment"],
+    ["Puppy Package", "Puppy package"],
+  ];
+  for (const [from, to] of renamed) {
+    await prisma.service.updateMany({ where: { id: { startsWith: "seed-" }, name: from }, data: { name: to } });
+    await prisma.servicePackage.updateMany({ where: { id: { startsWith: "seed-" }, name: from }, data: { name: to } });
+  }
 
   console.log("Seeded:", {
     location: location.name,

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { formatTime } from "@/lib/format";
 import { toLabel } from "@/lib/labels";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
@@ -41,7 +42,7 @@ function DeltaBadge({ delta }: { delta: number }) {
   return (
     <p className="mt-1 text-[11px] text-neutral-400">
       {delta > 0 ? "+" : ""}
-      {delta} vs yesterday
+      {delta} from yesterday
     </p>
   );
 }
@@ -66,13 +67,13 @@ function StatTile({
   return (
     <Link
       href={href}
-      className="flex items-center gap-3 rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
+      className="flex items-center gap-3 rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm transition-all duration-200 hover:shadow-md"
     >
       <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${tint} ${iconColor}`}>
         <Icon name={icon} />
       </div>
       <div className="min-w-0">
-        <p className="text-xl font-bold leading-tight text-neutral-900">{value}</p>
+        <p className="text-xl font-semibold leading-tight text-neutral-900">{value}</p>
         <p className="mt-0.5 text-xs text-neutral-500">{label}</p>
         {yesterday !== undefined && <DeltaBadge delta={value - yesterday} />}
       </div>
@@ -159,7 +160,7 @@ export default async function DashboardPage() {
       tint: "bg-amber-50",
       iconColor: "text-amber-600",
       value: lowStockCount,
-      label: "Low stock alerts",
+      label: "Low in stock",
       href: "/inventory",
     },
   ];
@@ -170,7 +171,7 @@ export default async function DashboardPage() {
       icon: "box",
       tint: "bg-amber-50",
       iconColor: "text-amber-600",
-      text: `${lowStockCount} ${lowStockCount === 1 ? "supply is" : "supplies are"} running low`,
+      text: `${lowStockCount} ${lowStockCount === 1 ? "item is" : "items are"} low in stock`,
       href: "/inventory",
     });
   }
@@ -193,15 +194,15 @@ export default async function DashboardPage() {
     });
   }
 
-  const petsToday = todaysAppointments.filter((a) => a.status !== "CANCELLED" && a.status !== "NO_SHOW").length;
+  const patientsToday = todaysAppointments.filter((a) => a.status !== "CANCELLED" && a.status !== "NO_SHOW").length;
   const hour = new Date().getHours();
   const greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
   const summary =
-    petsToday === 0
-      ? "No visits are scheduled today."
-      : petsToday === 1
-        ? "One pet is counting on you today."
-        : `${petsToday} pets are counting on you today.`;
+    patientsToday === 0
+      ? "No patients are scheduled today."
+      : patientsToday === 1
+        ? "1 patient is scheduled today."
+        : `${patientsToday} patients are scheduled today.`;
 
   const todayLabel = startOfToday.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
 
@@ -209,7 +210,7 @@ export default async function DashboardPage() {
     <main className="mx-auto max-w-7xl px-4 py-8 sm:px-8 sm:py-12">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-brand-teal sm:text-3xl">{greeting}</h1>
+          <h1 className="text-2xl font-semibold text-neutral-900 sm:text-3xl">{greeting}</h1>
           <p className="mt-1 text-base text-neutral-600">{summary}</p>
         </div>
         <div className="rounded-full border border-neutral-200 bg-white px-4 py-1.5 text-sm font-medium text-neutral-600">
@@ -242,16 +243,15 @@ export default async function DashboardPage() {
                   <p className="truncate text-sm font-semibold text-neutral-900">
                     {appt.patient.name}{" "}
                     <span className="font-normal text-neutral-400">
-                      — {appt.owner.firstName} {appt.owner.lastName}
+                      {appt.owner.firstName} {appt.owner.lastName}
                     </span>
                   </p>
                   <p className="mt-0.5 text-xs text-neutral-400">
-                    {appt.scheduledDate.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })} &middot;{" "}
-                    {toLabel(appt.appointmentType)}
+                    {formatTime(appt.scheduledDate)}, {toLabel(appt.appointmentType).toLowerCase()}
                   </p>
                 </div>
                 <span
-                  className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${STATUS_STYLES[appt.status] ?? "bg-neutral-100 text-neutral-600"}`}
+                  className={`shrink-0 rounded-md px-2 py-1 text-xs font-medium ${STATUS_STYLES[appt.status] ?? "bg-neutral-100 text-neutral-600"}`}
                 >
                   {toLabel(appt.status)}
                 </span>

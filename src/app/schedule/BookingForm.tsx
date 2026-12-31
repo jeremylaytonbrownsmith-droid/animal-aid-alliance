@@ -2,7 +2,8 @@
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { calculateBookingTotalCents, formatCents } from "@/lib/scheduling/pricing";
+import { calculateBookingTotalCents } from "@/lib/scheduling/pricing";
+import { formatCents } from "@/lib/format";
 
 interface Patient {
   id: string;
@@ -201,7 +202,7 @@ export function BookingForm({
       </section>
 
       <section className="rounded-xl border border-neutral-200 bg-white p-5 shadow-sm transition-shadow duration-200 sm:p-6 hover:shadow-md">
-        <h2 className="mb-4 font-semibold text-neutral-900">Services &amp; packages</h2>
+        <h2 className="mb-4 font-semibold text-neutral-900">Services and packages</h2>
         <p className="mb-3 text-xs text-neutral-500">
           Choose a package or individual services for this visit.
         </p>
@@ -246,7 +247,7 @@ export function BookingForm({
         </div>
         <div className="mt-4 flex items-center justify-between border-t border-neutral-200 pt-3 text-sm font-semibold">
           <span>Total</span>
-          <span className="text-brand-pink">{formatCents(totalCents)}</span>
+          <span className="text-neutral-900">{formatCents(totalCents)}</span>
         </div>
       </section>
 
@@ -254,7 +255,7 @@ export function BookingForm({
         type="button"
         disabled={submitting || !scheduledDate || !scheduledTime}
         onClick={() => submit(false)}
-        className="w-full rounded-md bg-brand-pink px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-brand-pink-dark hover:shadow-md active:translate-y-0 disabled:translate-y-0 disabled:opacity-50 disabled:shadow-none sm:w-auto"
+        className="w-full rounded-md bg-brand-pink px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-all duration-200 hover:bg-brand-pink-dark hover:shadow-md disabled:translate-y-0 disabled:opacity-50 disabled:shadow-none sm:w-auto"
       >
         {submitting ? "Booking…" : "Book appointment"}
       </button>
