@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { verifyPassword } from "@/lib/auth/password";
 import { createSessionToken, SESSION_COOKIE } from "@/lib/auth/session";
+import { rollDemoDayForward } from "@/lib/demo/roll-demo-day";
 
 export async function POST(request: Request) {
   const formData = await request.formData();
@@ -23,6 +24,8 @@ export async function POST(request: Request) {
     // Same message either way — never reveal whether the email exists.
     return errorRedirect("Invalid email or password");
   }
+
+  await rollDemoDayForward(user.id);
 
   const response = NextResponse.redirect(new URL("/", request.url), 303);
   response.cookies.set(SESSION_COOKIE, createSessionToken(user.id), {

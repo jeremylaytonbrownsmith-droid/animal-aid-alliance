@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth/session";
 import { calculateDailySummary, REPORT_FILTERS, type SummaryAppointment } from "@/lib/reporting/daily-summary";
+import { localDateKey } from "@/lib/time/clinic-time";
 import { ReportDatePicker } from "./ReportDatePicker";
 
 export const dynamic = "force-dynamic";
@@ -38,7 +39,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
   if (!user) redirect("/login");
   const { date: dateParam, f: filter } = await searchParams;
 
-  const date = dateParam ?? new Date().toISOString().slice(0, 10);
+  const date = dateParam ?? localDateKey(new Date());
   const startOfDay = new Date(`${date}T00:00:00`);
   const endOfDay = new Date(startOfDay);
   endOfDay.setDate(endOfDay.getDate() + 1);

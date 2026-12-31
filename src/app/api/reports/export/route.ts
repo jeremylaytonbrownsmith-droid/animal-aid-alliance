@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth/session";
 import { toCsv } from "@/lib/csv";
 import { REPORT_FILTERS } from "@/lib/reporting/daily-summary";
+import { localDateKey } from "@/lib/time/clinic-time";
 
 export async function GET(request: Request) {
   try {
@@ -12,7 +13,7 @@ export async function GET(request: Request) {
   }
 
   const { searchParams } = new URL(request.url);
-  const date = searchParams.get("date") ?? new Date().toISOString().slice(0, 10);
+  const date = searchParams.get("date") ?? localDateKey(new Date());
   const filter = searchParams.get("f");
 
   const startOfDay = new Date(`${date}T00:00:00`);

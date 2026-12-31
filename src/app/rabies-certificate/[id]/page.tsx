@@ -144,8 +144,7 @@ export default async function RabiesCertificatePage({ params }: { params: Promis
         </dl>
 
         <p className="mt-4 border-t border-neutral-200 pt-2 text-center text-[11px] text-neutral-500">
-          Valid for one year from the date administered per North Carolina law, regardless of the
-          vaccine manufacturer&apos;s labeled duration. Keep this certificate with the animal&apos;s records.
+          Valid until the date shown above. Keep this certificate with the animal&apos;s records.
         </p>
       </div>
     </main>

@@ -31,11 +31,10 @@ function generateCertificateNumber(now: Date): string {
   return `RAB-${year}-${suffix}`;
 }
 
-// NCGS 130A-189 and 10A NCAC 41G .0101: a rabies certificate is legally
-// valid for exactly one year from administration in NC, regardless of
-// the vaccine manufacturer's labeled duration. Do not confuse this with
-// VaccinationRecord.nextDueDate, which reflects the vaccine's medical
-// booster schedule.
+// Conservative default pending vet review: one year is the rule for a
+// certified rabies vaccinator, but a licensed vet's 3-year booster can be
+// valid longer (DECISIONS.md). Not the same as VaccinationRecord.nextDueDate,
+// which is the vaccine's medical booster schedule.
 function legalRabiesExpiry(administrationDate: Date): Date {
   return new Date(administrationDate.getFullYear() + 1, administrationDate.getMonth(), administrationDate.getDate());
 }
@@ -82,7 +81,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       product: data.product,
       manufacturer: data.manufacturer,
       lotSerial: data.lotSerial,
-      expirationDate: new Date(data.expirationDate),
+      expirationDate: new Date(`${data.expirationDate}T00:00:00`),
       administrationDate: now,
       dose: data.dose,
       route: data.route,

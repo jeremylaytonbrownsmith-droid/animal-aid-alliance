@@ -560,3 +560,16 @@ is confirmed real and buildable (ASAP 4.2 batch file to PMP
 Clearinghouse) and can follow the same adapter-behind-an-interface,
 build-a-real-implementation-before-an-account-exists pattern already
 used for the Square payment adapter.
+
+## Hosted demo (Vercel)
+
+- **All data on the hosted demo is fictional.** `scripts/seed-demo.ts` adds it
+  only when `SEED_DEMO_DATA=true`, which `vercel.json` sets. Before any real
+  use: remove that flag and start from a new, empty database.
+- **The demo's clinic day follows the calendar.** Signing in moves the
+  `demo-today-*` and `demo-upcoming-*` visits to the current date
+  (`src/lib/demo/roll-demo-day.ts`); it does nothing without those rows.
+- **The server runs on North Carolina time** (`src/instrumentation.ts`).
+  Hosted servers default to UTC, which made "today" roll over at 7 or 8 PM.
+- **Prior-record uploads don't work on Vercel**: they're written to local
+  disk, which is read-only there. Needs a hosted storage adapter.

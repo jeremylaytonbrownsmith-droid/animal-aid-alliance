@@ -40,7 +40,8 @@ environment variables, or secrets between them.
    requirements (spec sections 12, 19) need real verification, not
    assumption. Now researched with statute/rule citations in
    `DECISIONS.md` — the big-ticket facts (1-year certificate validity
-   regardless of vaccine label; NC controlled-substance recordkeeping
+   as a conservative default — a licensed vet's 3-year booster can be
+   valid longer; NC controlled-substance recordkeeping
    defers wholly to federal 21 CFR Part 1304; a real CSRS reporting
    duty exists) are sourced and built against. The exact certificate
    field list and the witness-for-waste requirement are still not
