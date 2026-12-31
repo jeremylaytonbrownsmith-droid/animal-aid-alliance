@@ -69,8 +69,8 @@ export default async function IntakeQueuePage({
                 </p>
                 {Array.isArray(submission.unmappedFieldKeys) && submission.unmappedFieldKeys.length > 0 && (
                   <p className="rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-700">
-                    {submission.unmappedFieldKeys.length} unmapped field
-                    {submission.unmappedFieldKeys.length === 1 ? "" : "s"} — check raw data below
+                    {submission.unmappedFieldKeys.length === 1 ? "1 answer" : `${submission.unmappedFieldKeys.length} answers`}{" "}
+                    not matched to a field. See the original submission below.
                   </p>
                 )}
               </div>
@@ -100,7 +100,7 @@ export default async function IntakeQueuePage({
                   <Field label="Microchip number" name="microchipNumber" defaultValue={submission.parsedMicrochipNumber} />
                 </div>
                 <p className="text-xs text-neutral-500">
-                  Approving creates the owner and patient records below — it does not sign a consent form. The
+                  Approving creates the owner and patient records. It does not sign a consent form. The
                   owner still signs that in person at check-in.
                 </p>
                 <button
@@ -115,7 +115,7 @@ export default async function IntakeQueuePage({
                 <input
                   type="text"
                   name="reason"
-                  placeholder="Reason (optional — e.g. duplicate, spam)"
+                  placeholder="Reason (optional), such as a duplicate"
                   className="min-w-[200px] flex-1 rounded-md border border-neutral-300 px-3 py-1.5 text-xs transition-colors duration-150 focus:border-brand-teal-bright focus:outline-none"
                 />
                 <button
@@ -128,7 +128,7 @@ export default async function IntakeQueuePage({
 
               <details className="mt-3">
                 <summary className="cursor-pointer text-xs font-medium text-neutral-400 hover:text-neutral-600">
-                  Raw submission data
+                  Original submission
                 </summary>
                 <pre className="mt-2 overflow-x-auto rounded-md bg-neutral-50 p-3 text-[11px] text-neutral-600">
                   {JSON.stringify(submission.rawPayload, null, 2)}

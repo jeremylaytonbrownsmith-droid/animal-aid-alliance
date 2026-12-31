@@ -15,3 +15,12 @@ export function toLabel(code: string): string {
   const words = code.replaceAll("_", " ").toLowerCase();
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
+
+/** 106 becomes "1 hr 46 min". */
+export function formatMinutes(total: number): string {
+  if (total < 1) return "Just now";
+  const hours = Math.floor(total / 60);
+  const minutes = total % 60;
+  if (hours === 0) return `${minutes} min`;
+  return minutes === 0 ? `${hours} hr` : `${hours} hr ${minutes} min`;
+}

@@ -11,18 +11,18 @@ type Step = { title: string; body: string; href: string; link: string };
 const SHARED_STEPS: Step[] = [
   {
     title: "See the whole clinic day",
-    body: "The dashboard shows every pet coming in today, where each one is, and anything that needs attention.",
+    body: "The dashboard shows every patient coming in today, where each one is, and anything that needs attention.",
     href: "/",
     link: "Open the dashboard",
   },
   {
-    title: "Move a pet to the next step",
-    body: "On the live board, find Pepper and use “Move to…” to choose Pre-op. This is how staff would track pets through the day.",
+    title: "Move a patient to the next step",
+    body: "On the live board, find Pepper and use “Move patient to…” to choose Pre-op. This is how staff would track patients through the day.",
     href: "/board",
     link: "Open the live board",
   },
   {
-    title: "Look at a pet’s full record",
+    title: "Look at a patient’s full record",
     body: "Luna’s page has her visits, vaccines, microchip, and medication in one place. Click her rabies certificate to see the printable version.",
     href: "/patients/demo-patient-luna",
     link: "Open Luna’s record",

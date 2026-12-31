@@ -1,4 +1,5 @@
 import { notFound, redirect } from "next/navigation";
+import { toLabel } from "@/lib/labels";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth/session";
 import { ClinicalGateBanner } from "@/components/ClinicalGateBanner";
@@ -34,11 +35,12 @@ export default async function SurgeryPage({
       <main className="mx-auto max-w-3xl px-4 py-8 sm:px-8 sm:py-12">
         <ClinicalGateBanner />
         <h1 className="mt-6 text-xl font-bold text-brand-teal sm:text-2xl">
-          Surgery — {appointment.patient.name}
+          Surgery record: {appointment.patient.name}
         </h1>
         <p className="mt-4 rounded-xl border border-neutral-200 bg-white px-6 py-8 text-center text-neutral-500 shadow-sm">
-          Signed surgical record on file: <strong>{appointment.surgicalRecord.procedure}</strong>, outcome{" "}
-          <strong>{appointment.surgicalRecord.outcome}</strong>. Immutable once signed.
+          This surgery record is signed and can&rsquo;t be changed. Procedure:{" "}
+          <strong>{appointment.surgicalRecord.procedure}</strong>. Outcome:{" "}
+          <strong>{appointment.surgicalRecord.outcome ? toLabel(appointment.surgicalRecord.outcome) : "Not recorded"}</strong>.
         </p>
       </main>
     );
@@ -48,12 +50,11 @@ export default async function SurgeryPage({
     <main className="mx-auto max-w-3xl px-4 py-8 sm:px-8 sm:py-12">
       <ClinicalGateBanner />
       <h1 className="mt-6 text-xl font-bold text-brand-teal sm:text-2xl">
-        Surgery — {appointment.patient.name}
+        Surgery record: {appointment.patient.name}
       </h1>
       <p className="mt-1 text-sm text-neutral-500">
         {appointment.owner.firstName} {appointment.owner.lastName} &middot; Only a
-        veterinarian can sign this. Nothing here pre-fills to &ldquo;normal&rdquo; — every finding is a
-        deliberate entry.
+        veterinarian can sign this record. Nothing is filled in for you, so please enter every finding.
       </p>
 
       {error && (

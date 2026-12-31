@@ -1,23 +1,12 @@
 import Link from "next/link";
 import { toLabel } from "@/lib/labels";
+import { CLINICAL_ROUTES } from "@/lib/scheduling/clinical-routes";
 import { notFound, redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth/session";
 import { calculateAge, formatAge } from "@/lib/patients/age";
 
 export const dynamic = "force-dynamic";
-
-const CLINICAL_ROUTES: Record<string, { path: string; label: string }[]> = {
-  PRE_OP: [{ path: "exam", label: "Exam" }],
-  ANESTHESIA: [{ path: "anesthesia", label: "Anesthesia" }],
-  SURGERY: [{ path: "surgery", label: "Surgery" }],
-  VACCINATION_MICROCHIP: [{ path: "vaccination", label: "Vaccines" }],
-  RECOVERY: [
-    { path: "recovery", label: "Recovery" },
-    { path: "prescriptions", label: "Rx" },
-  ],
-  READY_FOR_DISCHARGE: [{ path: "discharge", label: "Discharge" }],
-};
 
 export default async function PatientRecordPage({
   params,
@@ -251,7 +240,7 @@ export default async function PatientRecordPage({
         >
           <div>
             <label className="mb-1.5 block text-sm font-medium text-neutral-800">
-              File (PDF, JPEG, PNG, or WebP — max 15 MB)
+              File (PDF, JPEG, PNG, or WebP, up to 15 MB)
             </label>
             <input
               type="file"

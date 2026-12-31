@@ -1,25 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { toLabel } from "@/lib/labels";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { formatMinutes, toLabel } from "@/lib/labels";
+import { CLINICAL_ROUTES } from "@/lib/scheduling/clinical-routes";
+import { BOARD_COLUMNS } from "./board-columns";
 import { getAllowedNextStatuses, type AppointmentStatus } from "@/lib/scheduling/status-transitions";
-
-// Which clinical record form applies while an appointment sits in a
-// given stage — surfaced on the board so staff don't have to guess the
-// URL. Filled in as each Stage 4 workflow is built.
-const CLINICAL_ROUTES: Partial<Record<AppointmentStatus, { path: string; label: string }[]>> = {
-  PRE_OP: [{ path: "exam", label: "Exam" }],
-  ANESTHESIA: [{ path: "anesthesia", label: "Anesthesia" }],
-  SURGERY: [{ path: "surgery", label: "Surgery" }],
-  VACCINATION_MICROCHIP: [{ path: "vaccination", label: "Vaccines" }],
-  RECOVERY: [
-    { path: "recovery", label: "Recovery" },
-    { path: "prescriptions", label: "Rx" },
-  ],
-  READY_FOR_DISCHARGE: [{ path: "discharge", label: "Discharge" }],
-};
 
 const STATUS_STYLES: Record<string, string> = {
   CHECKED_IN: "bg-brand-slate-tint text-brand-teal",
@@ -32,26 +19,20 @@ const STATUS_STYLES: Record<string, string> = {
   MEDICAL_HOLD: "bg-red-100 text-red-700",
 };
 
-const LABELS: Record<string, string> = {
-  CHECKED_IN: "Checked in",
-  PRE_OP: "Pre-op",
-  ANESTHESIA: "Anesthesia",
-  SURGERY: "Surgery",
-  VACCINATION_MICROCHIP: "Vaccination/microchip",
-  RECOVERY: "Recovery",
-  READY_FOR_DISCHARGE: "Ready for discharge",
-  DISCHARGED: "Discharged",
-  MEDICAL_HOLD: "Medical hold",
-  CANCELLED: "Cancelled",
-};
-
 /** "Canine spay", or "Canine, vaccine" when the procedure doesn't name the species. */
 function procedureLabel(species: string, procedure: string) {
   return procedure.startsWith(species) ? toLabel(procedure) : `${toLabel(species)}, ${toLabel(procedure).toLowerCase()}`;
 }
 
+/** Names the value on small screens. On wide ones the heading row does that,
+ * so it stays only for screen readers. */
+function FieldName({ children }: { children: string }) {
+  return <span className="mr-2 text-neutral-500 xl:sr-only">{children}</span>;
+}
+
 export function BoardRow({
   appointmentId,
+  patientId,
   patientName,
   species,
   procedure,
@@ -61,6 +42,7 @@ export function BoardRow({
   statusChangedAt,
 }: {
   appointmentId: string;
+  patientId: string;
   patientName: string;
   species: string;
   procedure: string;
@@ -72,6 +54,7 @@ export function BoardRow({
   const router = useRouter();
   const [pending, setPending] = useState(false);
   const nextOptions = getAllowedNextStatuses(status);
+  const records = CLINICAL_ROUTES[status] ?? [];
 
   // Date.now() is impure and can't be called during render — compute the
   // elapsed time in an effect instead, refreshed every 30s so the board
@@ -98,59 +81,74 @@ export function BoardRow({
   }
 
   return (
-    <div className="flex flex-col items-start justify-between gap-3 rounded-xl border border-neutral-200 bg-white px-4 py-4 shadow-sm transition-shadow duration-200 hover:shadow-md sm:flex-row sm:items-center sm:gap-4 sm:px-6">
-      <div className="flex items-center gap-4">
-        <div>
-          <p className="font-semibold text-neutral-900">{patientName}</p>
-          <p className="text-xs text-neutral-500">
-            {procedureLabel(species, procedure)}
-            {veterinarianName && ` · ${veterinarianName}`}
-            {crate && ` · Crate ${crate}`}
-          </p>
+    <li className={`flex flex-col gap-3 px-4 py-4 text-sm sm:px-6 ${BOARD_COLUMNS}`}>
+      <div className="min-w-0">
+        <Link
+          href={`/patients/${patientId}`}
+          className="text-base font-semibold text-neutral-900 underline-offset-2 hover:text-brand-teal hover:underline"
+        >
+          {patientName}
+        </Link>
+        <p className="text-neutral-600">{procedureLabel(species, procedure)}</p>
+      </div>
+      <div className="min-w-0 text-neutral-800">
+        <p>
+          <FieldName>Veterinarian</FieldName>
+          {veterinarianName ?? "Not assigned"}
+        </p>
+        <p className="text-neutral-600">{crate ? `Crate ${crate}` : "No crate assigned"}</p>
+      </div>
+      <div>
+        <FieldName>Current step</FieldName>
+        <span
+          className={`inline-block whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold ${STATUS_STYLES[status] ?? "bg-neutral-100 text-neutral-600"}`}
+        >
+          {toLabel(status)}
+        </span>
+      </div>
+      <div className="tabular-nums text-neutral-800">
+        <FieldName>Time at step</FieldName>
+        {formatMinutes(minutesInStage)}
+      </div>
+      <div>
+        {records.length > 0 && (
+          <div className="mb-1.5 flex flex-wrap gap-2">
+            {records.map((route) => (
+              <Link
+                key={route.path}
+                href={`/clinical/${appointmentId}/${route.path}`}
+                className="whitespace-nowrap rounded-md border border-brand-teal px-2 py-1 text-xs font-semibold text-brand-teal transition-colors duration-150 hover:bg-brand-slate-tint"
+              >
+                {route.label}
+              </Link>
+            ))}
+          </div>
+        )}
+        <div className="flex gap-4 text-xs font-medium text-brand-teal">
+          <Link href={`/billing/${appointmentId}`} className="underline-offset-2 hover:underline">
+            Billing
+          </Link>
+          <Link href={`/cage-card/${appointmentId}`} className="underline-offset-2 hover:underline">
+            Cage card
+          </Link>
         </div>
       </div>
-      <div className="flex w-full flex-wrap items-center gap-3 sm:w-auto sm:flex-nowrap">
-        <span className="text-xs text-neutral-400">{minutesInStage} min</span>
-        <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${STATUS_STYLES[status] ?? "bg-neutral-100 text-neutral-600"}`}>
-          {LABELS[status] ?? status}
-        </span>
-        <Link
-          href={`/billing/${appointmentId}`}
-          className="rounded-md border border-brand-pink px-2 py-1 text-xs font-medium text-brand-pink transition-colors duration-150 hover:bg-brand-pink/10"
-        >
-          Billing
-        </Link>
-        <Link
-          href={`/cage-card/${appointmentId}`}
-          className="rounded-md border border-neutral-300 px-2 py-1 text-xs font-medium text-neutral-600 transition-colors duration-150 hover:bg-neutral-100"
-        >
-          Cage card
-        </Link>
-        {(CLINICAL_ROUTES[status] ?? []).map((route) => (
-          <Link
-            key={route.path}
-            href={`/clinical/${appointmentId}/${route.path}`}
-            className="rounded-md border border-brand-teal-bright px-2 py-1 text-xs font-medium text-brand-teal transition-colors duration-150 hover:bg-brand-slate-tint"
-          >
-            {route.label}
-          </Link>
-        ))}
-        <select
-          disabled={pending || nextOptions.length === 0}
-          onChange={(e) => e.target.value && advance(e.target.value as AppointmentStatus)}
-          defaultValue=""
-          className="rounded-md border border-neutral-300 px-2 py-1 text-xs transition-colors duration-150 focus:border-brand-teal-bright focus:outline-none disabled:opacity-40"
-        >
-          <option value="" disabled>
-            Move to…
+      <select
+        aria-label={`Move ${patientName} to`}
+        disabled={pending || nextOptions.length === 0}
+        onChange={(e) => e.target.value && advance(e.target.value as AppointmentStatus)}
+        defaultValue=""
+        className="w-full rounded-lg border border-neutral-300 bg-white px-2.5 py-2 text-sm text-neutral-800 transition duration-150 focus:border-brand-teal-bright focus:outline-none focus:ring-3 focus:ring-brand-teal-bright/20 disabled:opacity-40 sm:w-56 xl:w-full"
+      >
+        <option value="" disabled>
+          Move patient to…
+        </option>
+        {nextOptions.map((option) => (
+          <option key={option} value={option}>
+            {toLabel(option)}
           </option>
-          {nextOptions.map((option) => (
-            <option key={option} value={option}>
-              {LABELS[option] ?? option}
-            </option>
-          ))}
-        </select>
-      </div>
-    </div>
+        ))}
+      </select>
+    </li>
   );
 }

@@ -1,4 +1,5 @@
 import { notFound, redirect } from "next/navigation";
+import { toLabel } from "@/lib/labels";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth/session";
 import { ClinicalGateBanner } from "@/components/ClinicalGateBanner";
@@ -6,10 +7,10 @@ import { ClinicalGateBanner } from "@/components/ClinicalGateBanner";
 export const dynamic = "force-dynamic";
 
 const FINDING_OPTIONS = [
-  { value: "", label: "Not exam'd" },
+  { value: "", label: "Not examined" },
   { value: "NORMAL", label: "Normal" },
   { value: "ABNORMAL", label: "Abnormal" },
-  { value: "COULD_NOT_EXAM", label: "Could not exam" },
+  { value: "COULD_NOT_EXAM", label: "Could not examine" },
 ];
 
 export default async function ExamPage({
@@ -35,12 +36,11 @@ export default async function ExamPage({
       <main className="mx-auto max-w-3xl px-4 py-8 sm:px-8 sm:py-12">
         <ClinicalGateBanner />
         <h1 className="mt-6 text-xl font-bold text-brand-teal sm:text-2xl">
-          Pre-op exam — {appointment.patient.name}
+          Pre-op exam: {appointment.patient.name}
         </h1>
         <p className="mt-4 rounded-xl border border-neutral-200 bg-white px-6 py-8 text-center text-neutral-500 shadow-sm">
-          This appointment already has a signed, immutable pre-op exam (decision:{" "}
-          <strong>{appointment.preOpExam.decision}</strong>). Corrections require a new exam record, not an
-          edit — that workflow isn&rsquo;t built yet.
+          This exam is signed and can&rsquo;t be changed. Decision:{" "}
+          <strong>{appointment.preOpExam.decision ? toLabel(appointment.preOpExam.decision) : "Not recorded"}</strong>.
         </p>
       </main>
     );
@@ -50,11 +50,11 @@ export default async function ExamPage({
     <main className="mx-auto max-w-3xl px-4 py-8 sm:px-8 sm:py-12">
       <ClinicalGateBanner />
       <h1 className="mt-6 text-xl font-bold text-brand-teal sm:text-2xl">
-        Pre-op exam — {appointment.patient.name}
+        Pre-op exam: {appointment.patient.name}
       </h1>
       <p className="mt-1 text-sm text-neutral-500">
         {appointment.owner.firstName} {appointment.owner.lastName} &middot; Only a
-        veterinarian can sign this.
+        veterinarian can sign this record.
       </p>
 
       {error && (

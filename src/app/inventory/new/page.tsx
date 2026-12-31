@@ -24,14 +24,14 @@ export default async function NewInventoryItemPage({ searchParams }: { searchPar
       <form action="/api/inventory" method="POST" className="mt-6 space-y-4 rounded-xl border border-neutral-200 bg-white p-5 shadow-sm sm:p-6">
         <div>
           <label className="mb-1.5 block text-sm font-medium text-neutral-800">
-            Catalog medication (optional — links this item to the medication/prescribing catalog)
+            Catalog medication (optional). Links this item to the prescribing list.
           </label>
           <select
             name="medicationId"
             defaultValue=""
             className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-base text-neutral-900 transition duration-150 focus:border-brand-teal-bright focus:outline-none focus:ring-3 focus:ring-brand-teal-bright/20 sm:text-sm"
           >
-            <option value="">Not a catalog medication — general supply item</option>
+            <option value="">None (general supply item)</option>
             {medications.map((medication) => (
               <option key={medication.id} value={medication.id}>
                 {medication.genericName}
@@ -101,7 +101,7 @@ export default async function NewInventoryItemPage({ searchParams }: { searchPar
 
         <label className="flex items-center gap-2 text-sm text-neutral-700">
           <input type="checkbox" name="controlledSubstance" />
-          This is a controlled substance (ignored if a catalog medication is selected above — its own flag applies)
+          This is a controlled substance. If you chose a catalog medication above, its own setting is used instead.
         </label>
 
         <button

@@ -46,7 +46,7 @@ export default async function AnesthesiaPage({
     <main className="mx-auto max-w-4xl px-4 py-8 sm:px-8 sm:py-12">
       <ClinicalGateBanner />
       <h1 className="mt-6 text-xl font-bold text-brand-teal sm:text-2xl">
-        Anesthesia — {appointment.patient.name}
+        Anesthesia record: {appointment.patient.name}
       </h1>
       <p className="mt-1 text-sm text-neutral-500">
         {appointment.owner.firstName} {appointment.owner.lastName}

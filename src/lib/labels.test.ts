@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { toLabel } from "./labels";
+import { formatMinutes, toLabel } from "./labels";
 
 describe("toLabel", () => {
   it("writes codes in sentence case", () => {
@@ -13,5 +13,14 @@ describe("toLabel", () => {
     expect(toLabel("FVRCP")).toBe("FVRCP");
     expect(toLabel("DAPP_DHPP")).toBe("DAPP/DHPP");
     expect(toLabel("FELV")).toBe("FeLV");
+  });
+});
+
+describe("formatMinutes", () => {
+  it("switches to hours after an hour", () => {
+    expect(formatMinutes(0)).toBe("Just now");
+    expect(formatMinutes(59)).toBe("59 min");
+    expect(formatMinutes(60)).toBe("1 hr");
+    expect(formatMinutes(106)).toBe("1 hr 46 min");
   });
 });

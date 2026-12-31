@@ -102,11 +102,10 @@ export default async function BoardReportPage({ searchParams }: { searchParams: 
         <div>
           <h1 className="text-xl font-bold text-brand-teal sm:text-2xl">Board report</h1>
           <p className="mt-1 text-sm text-neutral-500">
-            A rollup for governance, not day-to-day ops — see the{" "}
+            Monthly, quarterly, and yearly totals for the board. For a single day, see the{" "}
             <Link href="/reports" className="text-brand-teal hover:underline">
               daily operations report
-            </Link>{" "}
-            for that.
+            </Link>.
           </p>
         </div>
         <a

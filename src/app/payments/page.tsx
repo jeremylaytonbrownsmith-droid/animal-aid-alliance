@@ -35,7 +35,7 @@ export default async function PaymentsPage() {
         <div>
           <h1 className="text-xl font-bold text-brand-teal sm:text-2xl">Payments</h1>
           <p className="mt-1 text-sm text-neutral-500">
-            Most recent 200 &middot; {formatCents(totalCollected)} collected (non-voided)
+            {formatCents(totalCollected)} collected across the 200 most recent payments, not counting voided ones.
           </p>
         </div>
         <a

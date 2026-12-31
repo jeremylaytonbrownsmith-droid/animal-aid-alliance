@@ -79,7 +79,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
           <h1 className="text-xl font-bold text-brand-teal sm:text-2xl">Daily operations report</h1>
           <p className="mt-1 text-sm text-neutral-500">Click a tile to see the visits behind the number.</p>
           <Link href="/reports/board" className="mt-1 inline-block text-xs font-semibold text-brand-teal hover:underline">
-            Board report (monthly/quarterly rollup) &rarr;
+            View the board report (monthly and quarterly totals)
           </Link>
         </div>
         <ReportDatePicker date={date} />

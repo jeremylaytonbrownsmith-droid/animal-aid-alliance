@@ -14,7 +14,7 @@ export default async function RegisterPage({
   return (
     <main className="mx-auto max-w-4xl px-4 py-8 sm:px-8 sm:py-12">
       <h1 className="text-xl font-bold text-brand-teal sm:text-2xl">New registration</h1>
-      <p className="mt-1 text-sm text-neutral-500">Owner and patient information.</p>
+      <p className="mt-1 text-sm text-neutral-500">Enter the owner and patient information.</p>
 
       {error && (
         <p className="mt-4 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
@@ -94,7 +94,7 @@ export default async function RegisterPage({
           </label>
           <div className="mt-3">
             <label className="mb-1.5 block text-sm font-medium text-neutral-800">
-              Notes (household situation, etc. — optional)
+              Notes about your household (optional)
             </label>
             <textarea
               name="financialAssistanceNotes"

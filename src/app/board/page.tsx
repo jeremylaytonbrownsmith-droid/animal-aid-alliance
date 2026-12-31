@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth/session";
+import { BOARD_COLUMNS } from "./board-columns";
 import { BoardRow } from "./BoardRow";
 
 export const dynamic = "force-dynamic";
@@ -32,29 +33,44 @@ export default async function BoardPage() {
     <main className="mx-auto max-w-7xl px-4 py-8 sm:px-8 sm:py-12">
       <h1 className="text-xl font-bold text-brand-teal sm:text-2xl">Live clinic board</h1>
       <p className="mt-1 text-sm text-neutral-500">
-        Everyone in the clinic right now, and how long they’ve been at each step.
+        All patients currently in the clinic. Those longest at their current step are listed first.
       </p>
 
-      <div className="mt-6 space-y-3">
-        {appointments.map((appt) => (
-          <BoardRow
-            key={appt.id}
-            appointmentId={appt.id}
-            patientName={appt.patient.name}
-            species={appt.patient.species}
-            procedure={appt.surgeryCategory ?? appt.appointmentType}
-            veterinarianName={appt.assignedVeterinarian?.name ?? null}
-            crate={appt.checkInRecord?.crateAssignment ?? null}
-            status={appt.status}
-            statusChangedAt={appt.statusChangedAt.toISOString()}
-          />
-        ))}
-        {appointments.length === 0 && (
-          <p className="rounded-xl border border-neutral-200 bg-white px-6 py-8 text-center text-neutral-400 shadow-sm">
-            No one is currently in the clinic.
-          </p>
-        )}
-      </div>
+      {appointments.length === 0 ? (
+        <p className="mt-6 rounded-xl border border-neutral-200 bg-white px-6 py-8 text-center text-neutral-500 shadow-sm">
+          No patients are in the clinic right now.
+        </p>
+      ) : (
+        <div className="mt-6 overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm">
+          <div
+            aria-hidden
+            className={`hidden border-b border-neutral-200 bg-neutral-50 px-6 py-3 text-xs font-semibold text-neutral-600 ${BOARD_COLUMNS}`}
+          >
+            <span>Patient</span>
+            <span>Veterinarian</span>
+            <span>Current step</span>
+            <span>Time at step</span>
+            <span>Records</span>
+            <span>Next step</span>
+          </div>
+          <ul className="divide-y divide-neutral-200">
+            {appointments.map((appt) => (
+              <BoardRow
+                key={appt.id}
+                appointmentId={appt.id}
+                patientId={appt.patient.id}
+                patientName={appt.patient.name}
+                species={appt.patient.species}
+                procedure={appt.surgeryCategory ?? appt.appointmentType}
+                veterinarianName={appt.assignedVeterinarian?.name ?? null}
+                crate={appt.checkInRecord?.crateAssignment ?? null}
+                status={appt.status}
+                statusChangedAt={appt.statusChangedAt.toISOString()}
+              />
+            ))}
+          </ul>
+        </div>
+      )}
     </main>
   );
 }

@@ -203,7 +203,7 @@ export function BookingForm({
       <section className="rounded-xl border border-neutral-200 bg-white p-5 shadow-sm transition-shadow duration-200 sm:p-6 hover:shadow-md">
         <h2 className="mb-4 font-semibold text-neutral-900">Services &amp; packages</h2>
         <p className="mb-3 text-xs text-neutral-500">
-          Predefine what this patient gets for the day — pick a package or individual services.
+          Choose a package or individual services for this visit.
         </p>
         <div className="space-y-2">
           {packages.map((pkg) => (
