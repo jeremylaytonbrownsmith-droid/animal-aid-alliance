@@ -5,7 +5,8 @@ import { getCurrentUser } from "@/lib/auth/session";
 import { calculateDailySummary, type SummaryAppointment } from "@/lib/reporting/daily-summary";
 import { isPeriodKey, resolvePeriod, type PeriodKey } from "@/lib/reporting/period";
 import { lastNMonthKeys, monthKey, sumCentsByMonth } from "@/lib/reporting/monthly-rollup";
-import { formatCents } from "@/lib/format";
+import { COLLECTED_PAYMENTS } from "@/lib/billing/collected";
+import { formatCents, formatMonth } from "@/lib/format";
 import { PeriodPicker } from "./PeriodPicker";
 
 export const dynamic = "force-dynamic";
@@ -53,7 +54,7 @@ export default async function BoardReportPage({ searchParams }: { searchParams: 
     await Promise.all([
       loadSummaryForRange(start, end),
       prisma.payment.aggregate({
-        where: { voidedAt: null, collectedAt: { gte: start, lt: end } },
+        where: { ...COLLECTED_PAYMENTS, collectedAt: { gte: start, lt: end } },
         _sum: { amountCents: true },
       }),
       prisma.inventoryTransaction.count({
@@ -70,7 +71,7 @@ export default async function BoardReportPage({ searchParams }: { searchParams: 
         include: { preOpExam: true, surgicalRecord: true },
       }),
       prisma.payment.findMany({
-        where: { voidedAt: null, collectedAt: { gte: trendStart, lt: trendEnd } },
+        where: { ...COLLECTED_PAYMENTS, collectedAt: { gte: trendStart, lt: trendEnd } },
         select: { amountCents: true, collectedAt: true },
       }),
     ]);
@@ -128,6 +129,7 @@ export default async function BoardReportPage({ searchParams }: { searchParams: 
         >
           <p className="text-xs font-semibold text-neutral-500">Revenue collected</p>
           <p className="mt-1 text-2xl font-semibold tabular-nums text-neutral-900">{formatCents(revenueCents)}</p>
+          <p className="mt-1 text-xs text-neutral-500">Excludes waived fees</p>
         </div>
         {TILES.map((tile) => (
           <div
@@ -142,7 +144,7 @@ export default async function BoardReportPage({ searchParams }: { searchParams: 
       </div>
 
       <section className="mt-8 rounded-xl border border-neutral-200 bg-white p-5 shadow-sm sm:p-6">
-        <h2 className="font-semibold text-neutral-900">Trailing {TREND_MONTHS}-month trend</h2>
+        <h2 className="font-semibold text-neutral-900">Last {TREND_MONTHS} months</h2>
         <div className="mt-4 overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead>
@@ -158,7 +160,7 @@ export default async function BoardReportPage({ searchParams }: { searchParams: 
             <tbody>
               {trendRows.map((row) => (
                 <tr key={row.month} className="border-b border-neutral-50">
-                  <td className="py-2 pr-4 font-medium text-neutral-900">{row.month}</td>
+                  <td className="py-2 pr-4 font-medium text-neutral-900">{formatMonth(row.month)}</td>
                   <td className="py-2 pr-4 text-neutral-700">{row.summary.total}</td>
                   <td className="py-2 pr-4 text-neutral-700">{row.summary.successfulSurgeries}</td>
                   <td className="py-2 pr-4 text-neutral-700">{row.summary.wellness}</td>
@@ -174,7 +176,7 @@ export default async function BoardReportPage({ searchParams }: { searchParams: 
       <section className="mt-6 rounded-xl border border-neutral-200 bg-white p-5 shadow-sm sm:p-6">
         <h2 className="font-semibold text-neutral-900">Governance and risk</h2>
         <p className="mt-1 text-xs text-neutral-500">
-          What a board is accountable for even without touching day-to-day workflow.
+          Items that require board oversight.
         </p>
         <div className="mt-4 flex flex-col gap-3">
           <Link

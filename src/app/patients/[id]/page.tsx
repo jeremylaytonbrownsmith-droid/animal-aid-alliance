@@ -45,7 +45,7 @@ export default async function PatientRecordPage({
 
   return (
     <main className="mx-auto max-w-4xl px-4 py-8 sm:px-8 sm:py-12">
-      <Link href={`/owners/${patient.owner.id}`} className="text-xs font-medium text-brand-teal hover:underline">
+      <Link href={`/owners/${patient.owner.id}`} className="tap text-xs font-medium text-brand-teal hover:underline">
         ← {patient.owner.firstName} {patient.owner.lastName}
       </Link>
       <h1 className="mt-2 text-xl font-semibold text-neutral-900 sm:text-2xl">{patient.name}</h1>
@@ -91,7 +91,7 @@ export default async function PatientRecordPage({
                 <div className="flex flex-wrap gap-2">
                   <Link
                     href={`/billing/${apt.id}`}
-                    className="rounded-md border border-neutral-300 px-2 py-1 text-xs font-medium text-neutral-700 transition-colors duration-150 hover:bg-neutral-100"
+                    className="tap rounded-md border border-neutral-300 px-2 py-1 text-xs font-medium text-neutral-700 transition-colors duration-150 hover:bg-neutral-100"
                   >
                     Billing
                   </Link>
@@ -99,7 +99,7 @@ export default async function PatientRecordPage({
                     <Link
                       key={route.path}
                       href={`/clinical/${apt.id}/${route.path}`}
-                      className="rounded-md border border-brand-teal-bright px-2 py-1 text-xs font-medium text-brand-teal transition-colors duration-150 hover:bg-brand-slate-tint"
+                      className="tap rounded-md border border-brand-teal-bright px-2 py-1 text-xs font-medium text-brand-teal transition-colors duration-150 hover:bg-brand-slate-tint"
                     >
                       {route.label}
                     </Link>
@@ -127,7 +127,7 @@ export default async function PatientRecordPage({
                   {v.nextDueDate && `. Next due ${formatDate(v.nextDueDate)}`}
                 </p>
                 {v.rabiesCertificate && (
-                  <Link href={`/rabies-certificate/${v.rabiesCertificate.id}`} className="font-medium text-brand-teal hover:underline">
+                  <Link href={`/rabies-certificate/${v.rabiesCertificate.id}`} className="tap font-medium text-brand-teal hover:underline">
                     Rabies certificate #{v.rabiesCertificate.certificateNumber}
                   </Link>
                 )}
@@ -177,7 +177,7 @@ export default async function PatientRecordPage({
                   {rx.dose} {rx.frequency} for {rx.duration}. Prescribed {formatDate(rx.createdAt)}
                 </p>
                 {rx.isTakeHome && (
-                  <Link href={`/rx-label/${rx.id}`} className="font-medium text-brand-teal hover:underline">
+                  <Link href={`/rx-label/${rx.id}`} className="tap font-medium text-brand-teal hover:underline">
                     Print label
                   </Link>
                 )}
@@ -195,7 +195,7 @@ export default async function PatientRecordPage({
               ({patient.priorRecords.filter((r) => !r.voidedAt).length})
             </span>
           </h2>
-          <a href="/api/prior-records/export" className="text-xs font-medium text-brand-teal hover:underline">
+          <a href="/api/prior-records/export" className="tap text-xs font-medium text-brand-teal hover:underline">
             Export CSV
           </a>
         </div>
@@ -215,7 +215,7 @@ export default async function PatientRecordPage({
                       href={`/api/prior-records/${rec.id}/file`}
                       target="_blank"
                       rel="noreferrer"
-                      className="font-medium text-brand-teal hover:underline"
+                      className="tap font-medium text-brand-teal hover:underline"
                     >
                       {rec.fileName}
                     </a>
@@ -229,7 +229,7 @@ export default async function PatientRecordPage({
                     <input type="hidden" name="voidedReason" value="Removed from patient record" />
                     <button
                       type="submit"
-                      className="rounded-md border border-neutral-300 px-2 py-1 text-xs font-medium text-neutral-500 transition-colors duration-150 hover:border-red-300 hover:text-red-600"
+                      className="tap rounded-md border border-neutral-300 px-2 py-1 text-xs font-medium text-neutral-500 transition-colors duration-150 hover:border-red-300 hover:text-red-600"
                     >
                       Remove
                     </button>

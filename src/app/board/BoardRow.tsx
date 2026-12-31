@@ -81,11 +81,11 @@ export function BoardRow({
   }
 
   return (
-    <li className={`flex flex-col gap-3 px-4 py-4 text-sm sm:px-6 ${BOARD_COLUMNS}`}>
+    <li className={`flex flex-col gap-3 px-4 py-4 text-sm sm:px-6 md:grid md:grid-cols-2 md:items-center md:gap-x-6 lg:grid-cols-3 ${BOARD_COLUMNS}`}>
       <div className="min-w-0">
         <Link
           href={`/patients/${patientId}`}
-          className="text-base font-semibold text-neutral-900 underline-offset-2 hover:text-brand-teal hover:underline"
+          className="tap text-base font-semibold text-neutral-900 underline-offset-2 hover:text-brand-teal hover:underline"
         >
           {patientName}
         </Link>
@@ -117,7 +117,7 @@ export function BoardRow({
               <Link
                 key={route.path}
                 href={`/clinical/${appointmentId}/${route.path}`}
-                className="whitespace-nowrap rounded-md border border-brand-teal px-2 py-1 text-xs font-semibold text-brand-teal transition-colors duration-150 hover:bg-brand-slate-tint"
+                className="tap whitespace-nowrap rounded-md border border-brand-teal px-2 py-1 text-xs font-semibold text-brand-teal transition-colors duration-150 hover:bg-brand-slate-tint"
               >
                 {route.label}
               </Link>
@@ -125,10 +125,10 @@ export function BoardRow({
           </div>
         )}
         <div className="flex gap-4 text-xs font-medium text-brand-teal">
-          <Link href={`/billing/${appointmentId}`} className="underline-offset-2 hover:underline">
+          <Link href={`/billing/${appointmentId}`} className="tap underline-offset-2 hover:underline">
             Billing
           </Link>
-          <Link href={`/cage-card/${appointmentId}`} className="underline-offset-2 hover:underline">
+          <Link href={`/cage-card/${appointmentId}`} className="tap underline-offset-2 hover:underline">
             Cage card
           </Link>
         </div>
@@ -138,7 +138,7 @@ export function BoardRow({
         disabled={pending || nextOptions.length === 0}
         onChange={(e) => e.target.value && advance(e.target.value as AppointmentStatus)}
         defaultValue=""
-        className="w-full rounded-lg border border-neutral-300 bg-white px-2.5 py-2 text-sm text-neutral-800 transition duration-150 focus:border-brand-teal-bright focus:outline-none focus:ring-3 focus:ring-brand-teal-bright/20 disabled:opacity-40 sm:w-56 xl:w-full"
+        className="w-full rounded-lg border border-neutral-300 bg-white px-2.5 py-2 text-sm text-neutral-800 transition duration-150 focus:border-brand-teal-bright focus:outline-none focus:ring-3 focus:ring-brand-teal-bright/20 disabled:opacity-40 sm:w-56 md:w-full"
       >
         <option value="" disabled>
           Move patient to…

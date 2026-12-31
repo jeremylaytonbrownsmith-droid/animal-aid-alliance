@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth/session";
 import { toCsv } from "@/lib/csv";
+import { COLLECTED_PAYMENTS } from "@/lib/billing/collected";
 import { calculateDailySummary, type SummaryAppointment } from "@/lib/reporting/daily-summary";
 import { lastNMonthKeys, monthKey, sumCentsByMonth } from "@/lib/reporting/monthly-rollup";
 
@@ -25,7 +26,7 @@ export async function GET() {
       include: { preOpExam: true, surgicalRecord: true },
     }),
     prisma.payment.findMany({
-      where: { voidedAt: null, collectedAt: { gte: trendStart, lt: trendEnd } },
+      where: { ...COLLECTED_PAYMENTS, collectedAt: { gte: trendStart, lt: trendEnd } },
       select: { amountCents: true, collectedAt: true },
     }),
   ]);

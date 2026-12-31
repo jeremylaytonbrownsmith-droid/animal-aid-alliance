@@ -90,7 +90,7 @@ export function SignaturePad({ name, required }: { name: string; required?: bool
           type="button"
           onClick={handleClear}
           disabled={isEmpty}
-          className="text-xs font-medium text-brand-teal hover:underline disabled:text-neutral-300 disabled:no-underline"
+          className="tap text-xs font-medium text-brand-teal hover:underline disabled:text-neutral-300 disabled:no-underline"
         >
           Clear
         </button>

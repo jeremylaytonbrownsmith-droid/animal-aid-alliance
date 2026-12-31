@@ -49,7 +49,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       >
         <ServiceWorkerRegistration />
         {user && <AppSidebar userName={user.name} />}
-        <div className="flex min-h-screen flex-1 flex-col">
+        <div className="flex min-h-screen min-w-0 flex-1 flex-col">
           <DemoBanner signedIn={user !== null} />
           <div className="flex-1">{children}</div>
           {user && <AppFooter />}

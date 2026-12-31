@@ -98,7 +98,7 @@ export default async function BillingPage({
         ) : (
           <ul className="divide-y divide-neutral-100 text-sm">
             {appointment.payments.map((payment) => (
-              <li key={payment.id} className="flex items-center justify-between py-2">
+              <li key={payment.id} className="flex flex-col gap-3 py-3 lg:flex-row lg:items-center lg:justify-between">
                 <div>
                   <p className={payment.voidedAt ? "text-neutral-500 line-through" : "font-medium text-neutral-900"}>
                     {formatCents(payment.amountCents)} {(METHOD_LABELS[payment.method] ?? payment.method).toLowerCase()}
@@ -109,17 +109,17 @@ export default async function BillingPage({
                   {payment.voidedAt && <p className="text-neutral-600">Voided: {payment.voidedReason}</p>}
                 </div>
                 {!payment.voidedAt && managesFinance && (
-                  <form action={`/api/payments/${payment.id}/void`} method="POST" className="flex items-center gap-2">
+                  <form action={`/api/payments/${payment.id}/void`} method="POST" className="flex shrink-0 items-center gap-2">
                     <input
                       name="reason"
                       type="text"
                       required
                       placeholder="Reason for voiding"
-                      className="rounded-md border border-neutral-300 px-2 py-1 text-xs transition-colors duration-150 focus:border-brand-teal-bright focus:outline-none"
+                      className="tap min-w-0 flex-1 rounded-md border border-neutral-300 px-2 py-1 text-xs transition-colors duration-150 focus:border-brand-teal-bright focus:outline-none"
                     />
                     <button
                       type="submit"
-                      className="rounded-md border border-red-200 px-2 py-1 text-xs font-medium text-red-600 transition-colors duration-150 hover:bg-red-50"
+                      className="tap rounded-md border border-red-200 px-3 py-1 text-xs font-medium text-red-600 transition-colors duration-150 hover:bg-red-50"
                     >
                       Void
                     </button>

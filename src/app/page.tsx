@@ -218,7 +218,7 @@ export default async function DashboardPage() {
         </div>
       </div>
 
-      <div className="mt-6 grid grid-cols-1 gap-4 sm:mt-8 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mt-6 grid grid-cols-2 gap-3 sm:mt-8 sm:gap-4 lg:grid-cols-4">
         {stats.map((stat) => (
           <StatTile key={stat.label} {...stat} />
         ))}
@@ -228,7 +228,7 @@ export default async function DashboardPage() {
         <div className="flex-[2] overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-sm">
           <div className="flex items-center justify-between border-b border-neutral-200 px-5 py-4">
             <h2 className="font-semibold text-neutral-900">Today&rsquo;s live board</h2>
-            <Link href="/board" className="text-xs font-semibold text-brand-teal hover:underline">
+            <Link href="/board" className="tap text-xs font-semibold text-brand-teal hover:underline">
               View full board
             </Link>
           </div>

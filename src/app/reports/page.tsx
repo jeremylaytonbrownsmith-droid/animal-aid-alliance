@@ -93,7 +93,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
           </h2>
           <div className="flex items-center gap-3">
             {filter && (
-              <Link href={`/reports?date=${date}`} className="text-xs font-medium text-brand-teal hover:underline">
+              <Link href={`/reports?date=${date}`} className="tap text-xs font-medium text-brand-teal hover:underline">
                 Clear filter
               </Link>
             )}

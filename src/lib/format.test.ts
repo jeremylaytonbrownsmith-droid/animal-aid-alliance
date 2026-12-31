@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatCents, formatDate, formatDateTime } from "./format";
+import { formatCents, formatDate, formatDateTime, formatMonth } from "./format";
 
 describe("formatCents", () => {
   it("writes cents as dollars", () => {
@@ -15,6 +15,11 @@ describe("formatCents", () => {
 });
 
 describe("dates", () => {
+  it("names the month", () => {
+    expect(formatMonth("2026-07")).toBe("July 2026");
+    expect(formatMonth("2026-01")).toBe("January 2026");
+  });
+
   it("spells out the month and leaves off seconds", () => {
     const value = new Date(2026, 11, 31, 8, 35, 12);
     expect(formatDate(value)).toBe("Dec 31, 2026");

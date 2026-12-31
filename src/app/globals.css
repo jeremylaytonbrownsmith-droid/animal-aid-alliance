@@ -61,3 +61,21 @@ table,
 dd {
   font-variant-numeric: tabular-nums;
 }
+
+/* Finger-sized targets for links and small buttons that stand on their own. */
+@utility tap {
+  @media (pointer: coarse) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+}
+
+/* Safari zooms the page when a field with text under 16px is tapped. */
+@media (pointer: coarse) {
+  input:not([type="checkbox"], [type="radio"]),
+  select,
+  textarea {
+    font-size: 1rem;
+  }
+}
