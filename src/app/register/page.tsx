@@ -81,7 +81,7 @@ export default async function RegisterPage({
         <section className="rounded-xl border border-neutral-200 bg-white p-5 shadow-sm transition-shadow duration-200 sm:p-6 hover:shadow-md">
           <h2 className="mb-2 font-semibold text-neutral-900">Financial assistance</h2>
           <p className="mb-3 text-sm text-neutral-500">
-            Optional. Second Chance may offer reduced-fee or waived services for qualifying
+            Optional. Animal Aid Alliance may offer reduced-fee or waived services for qualifying
             households — spec section 2.
           </p>
           <label className="flex items-center gap-2 text-sm text-neutral-700">

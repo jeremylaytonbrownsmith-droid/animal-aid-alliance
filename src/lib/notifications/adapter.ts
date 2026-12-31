@@ -1,9 +1,9 @@
 // No email/SMS vendor is chosen yet (CLAUDE.md Stage 5, spec section
 // 24). This interface is the seam a real one (e.g. Zoho ZeptoMail for
 // email, Twilio for SMS) implements later — same adapter-behind-an-
-// interface pattern as src/lib/payments/adapter.ts and both Second
-// Chance apps' eTapestry adapter. Everything else in the app calls
-// this interface, never a vendor SDK directly.
+// interface pattern as src/lib/payments/adapter.ts and
+// src/lib/storage/adapter.ts. Everything else in the app calls this
+// interface, never a vendor SDK directly.
 
 export interface NotificationRequest {
   to: { email?: string | null; phone?: string | null };

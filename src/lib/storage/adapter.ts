@@ -3,7 +3,7 @@
 // the signature pad's PNGs are (see ConsentForm.documentUrl). This
 // interface exists so the rest of the app calls one thing regardless
 // of where files actually live, same adapter-behind-an-interface
-// pattern as the payment processor and eTapestry adapters.
+// pattern as the payment processor and notification adapters.
 //
 // The default implementation below writes to local disk rather than
 // being a fake — unlike a payment processor, "store these bytes

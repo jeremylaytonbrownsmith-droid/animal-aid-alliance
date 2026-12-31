@@ -84,8 +84,8 @@ Still open, blocked on verification or the client:
   before they go live (see CLAUDE.md hard rule 6). Board membership alone
   isn't the same as a committed review.
 - **Payment processor**: spec recommends Square or Stripe (section 24).
-  Not chosen yet — follow the same adapter-behind-an-interface pattern as
-  both Second Chance apps.
+  Not chosen yet — follow the same adapter-behind-an-interface pattern
+  already used for storage and notifications in this app.
 - **Integrations evaluated** (section 24) — researched, not yet built or
   contracted; still needs the client to choose and fund an account:
   - **Jotform** — a real, well-documented REST API + webhooks
@@ -160,7 +160,7 @@ Still open, blocked on verification or the client:
   delete, per hard rule 4). No cloud storage account (S3 or similar)
   has been chosen, so `src/lib/storage/adapter.ts` writes to local
   disk behind a `FileStorage` interface, the same adapter-behind-an-
-  interface pattern as payments and eTapestry. **This only works for a
+  interface pattern as payments. **This only works for a
   single-server deployment** — if the app is ever deployed across
   multiple instances or serverless, swap in an S3-backed (or similar)
   implementation behind the same interface before relying on uploads,
@@ -327,3 +327,23 @@ combined the two into one ISO string before posting; the API already
 accepted any parseable date string, so no backend change was needed.
 No clinic open-hours constraint is enforced on the time field — that
 needs the client's real hours, which aren't on file yet.
+
+## Fixed cross-project contamination from working on both AAA and Second Chance in parallel
+
+A user-facing audit turned up copy-paste leftovers from the other,
+unrelated client's apps (`second-chance-nc`/`second-chance-photo-contest`)
+that had slipped into this codebase — exactly what CLAUDE.md's "never
+share code... between them" line exists to prevent:
+- `src/app/register/page.tsx` literally said "**Second Chance** may
+  offer reduced-fee or waived services" in the financial-assistance
+  section a real owner reads and fills out — fixed to say Animal Aid
+  Alliance.
+- Three adapter files (`notifications`, `payments`, `storage`) and one
+  `DECISIONS.md` line referenced "both Second Chance apps' eTapestry
+  adapter" as a design precedent. This app has no eTapestry
+  integration at all (that's Second Chance's CRM, not ours) — reworded
+  all four to reference this app's own other adapters instead.
+
+Audited the rest of the repo for the same pattern (`grep -rn "Second
+Chance\|eTapestry\|second-chance"`); nothing else turned up outside
+CLAUDE.md's own legitimate, intentional boundary statements.
