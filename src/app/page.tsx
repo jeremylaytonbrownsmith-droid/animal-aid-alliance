@@ -37,45 +37,63 @@ const CHECKED_IN_OR_LATER = [
 
 const IN_PROCEDURE = ["ANESTHESIA", "SURGERY"] as const;
 
-function DeltaBadge({ delta }: { delta: number }) {
-  if (delta === 0) return <p className="mt-1 text-[11px] text-neutral-400">Same as yesterday</p>;
-  return (
-    <p className="mt-1 text-[11px] text-neutral-400">
-      {delta > 0 ? "+" : ""}
-      {delta} from yesterday
-    </p>
-  );
+/** Color marks the boxes staff act on. They return to plain when the count is zero. */
+const TONES = {
+  plain: {
+    box: "border-neutral-200 bg-white",
+    icon: "bg-brand-slate-tint text-brand-teal",
+    value: "text-neutral-900",
+    text: "text-neutral-600",
+  },
+  surgery: {
+    box: "border-pink-200 bg-pink-50",
+    icon: "bg-pink-100 text-brand-pink-dark",
+    value: "text-pink-900",
+    text: "text-pink-800",
+  },
+  stock: {
+    box: "border-amber-200 bg-amber-50",
+    icon: "bg-amber-100 text-amber-700",
+    value: "text-amber-900",
+    text: "text-amber-800",
+  },
+};
+
+function comparedToYesterday(today: number, yesterday: number) {
+  const delta = today - yesterday;
+  return delta === 0 ? "Same as yesterday" : `${delta > 0 ? "+" : ""}${delta} from yesterday`;
 }
 
 function StatTile({
   icon,
-  tint,
-  iconColor,
+  tone,
   value,
   label,
+  detail,
   href,
-  yesterday,
 }: {
   icon: IconName;
-  tint: string;
-  iconColor: string;
+  tone: keyof typeof TONES;
   value: number;
   label: string;
+  detail: string;
   href: string;
-  yesterday?: number;
 }) {
+  const colors = TONES[value === 0 ? "plain" : tone];
   return (
     <Link
       href={href}
-      className="flex items-center gap-3 rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm transition-all duration-200 hover:shadow-md"
+      className={`flex flex-col gap-3 rounded-xl border p-3.5 shadow-sm transition-shadow duration-200 hover:shadow-md sm:flex-row sm:items-center lg:flex-col lg:items-start xl:flex-row xl:items-center ${colors.box}`}
     >
-      <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${tint} ${iconColor}`}>
-        <Icon name={icon} />
+      <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${colors.icon}`}>
+        <Icon name={icon} className="h-7 w-7" />
       </div>
-      <div className="min-w-0">
-        <p className="text-xl font-semibold leading-tight text-neutral-900">{value}</p>
-        <p className="mt-0.5 text-xs text-neutral-500">{label}</p>
-        {yesterday !== undefined && <DeltaBadge delta={value - yesterday} />}
+      <div className="w-full min-w-0">
+        <p className={`text-2xl font-semibold leading-tight tabular-nums ${colors.value}`}>{value}</p>
+        <p className={`text-sm font-medium tracking-tight ${colors.value}`}>{label}</p>
+        <p className={`truncate text-xs ${colors.text}`} title={detail}>
+          {detail}
+        </p>
       </div>
     </Link>
   );
@@ -98,7 +116,6 @@ export default async function DashboardPage() {
   const [
     todaysAppointments,
     checkedInCount,
-    inProcedureCount,
     lowStockItems,
     unwitnessedWasteCount,
     medicalHoldCount,
@@ -111,10 +128,10 @@ export default async function DashboardPage() {
       orderBy: { scheduledDate: "asc" },
     }),
     prisma.appointment.count({ where: { scheduledDate: todayRange, status: { in: [...CHECKED_IN_OR_LATER] } } }),
-    prisma.appointment.count({ where: { scheduledDate: todayRange, status: { in: [...IN_PROCEDURE] } } }),
     prisma.inventoryItem.findMany({
       where: { voidedAt: null, reorderThresholdQty: { not: null } },
-      select: { quantityOnHand: true, reorderThresholdQty: true },
+      select: { name: true, quantityOnHand: true, reorderThresholdQty: true },
+      orderBy: { name: "asc" },
     }),
     prisma.inventoryTransaction.count({
       where: { type: "WASTED", witnessedByStaffId: null, inventoryItem: { controlledSubstance: true } },
@@ -124,43 +141,43 @@ export default async function DashboardPage() {
     prisma.appointment.count({ where: { scheduledDate: yesterdayRange, status: { in: [...CHECKED_IN_OR_LATER] } } }),
   ]);
 
-  const lowStockCount = lowStockItems.filter(
+  const inProcedure = todaysAppointments.filter((apt) => IN_PROCEDURE.some((status) => status === apt.status));
+  const lowStock = lowStockItems.filter(
     (item) => item.reorderThresholdQty !== null && item.quantityOnHand <= item.reorderThresholdQty,
-  ).length;
+  );
+  const lowStockCount = lowStock.length;
 
-  const stats = [
+  const stats: React.ComponentProps<typeof StatTile>[] = [
     {
-      icon: "calendar" as const,
-      tint: "bg-brand-slate-tint",
-      iconColor: "text-brand-teal-bright",
+      icon: "calendar",
+      tone: "plain",
       value: todaysAppointments.length,
-      label: "Today's appointments",
+      label: "Today’s appointments",
+      detail: comparedToYesterday(todaysAppointments.length, yesterdayAppointmentCount),
       href: "/schedule",
-      yesterday: yesterdayAppointmentCount,
     },
     {
-      icon: "clipboard" as const,
-      tint: "bg-brand-slate-tint",
-      iconColor: "text-brand-teal",
+      icon: "clipboard",
+      tone: "plain",
       value: checkedInCount,
       label: "Checked in today",
+      detail: comparedToYesterday(checkedInCount, yesterdayCheckedInCount),
       href: "/board",
-      yesterday: yesterdayCheckedInCount,
     },
     {
-      icon: "pulse" as const,
-      tint: "bg-pink-50",
-      iconColor: "text-brand-pink-dark",
-      value: inProcedureCount,
+      icon: "pulse",
+      tone: "surgery",
+      value: inProcedure.length,
       label: "In surgery",
+      detail: inProcedure.map((apt) => apt.patient.name).join(", ") || "No patients right now",
       href: "/board",
     },
     {
-      icon: "alert" as const,
-      tint: "bg-amber-50",
-      iconColor: "text-amber-600",
+      icon: "alert",
+      tone: "stock",
       value: lowStockCount,
       label: "Low in stock",
+      detail: lowStock.map((item) => item.name).join(", ") || "Nothing to reorder",
       href: "/inventory",
     },
   ];
@@ -218,7 +235,7 @@ export default async function DashboardPage() {
         </div>
       </div>
 
-      <div className="mt-6 grid grid-cols-2 gap-3 sm:mt-8 sm:gap-4 lg:grid-cols-4">
+      <div className="mt-6 grid grid-cols-2 gap-3 sm:mt-8 lg:grid-cols-4 2xl:gap-4">
         {stats.map((stat) => (
           <StatTile key={stat.label} {...stat} />
         ))}
