@@ -5,23 +5,9 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth/session";
 import { Icon, type IconName } from "@/components/icons";
+import { StatusLabel } from "@/components/StatusLabel";
 
 export const dynamic = "force-dynamic";
-
-const STATUS_STYLES: Record<string, string> = {
-  SCHEDULED: "bg-neutral-100 text-neutral-600",
-  CHECKED_IN: "bg-brand-slate-tint text-brand-teal",
-  PRE_OP: "bg-amber-100 text-amber-700",
-  ANESTHESIA: "bg-amber-100 text-amber-700",
-  SURGERY: "bg-amber-100 text-amber-700",
-  VACCINATION_MICROCHIP: "bg-amber-100 text-amber-700",
-  RECOVERY: "bg-blue-100 text-blue-700",
-  READY_FOR_DISCHARGE: "bg-emerald-100 text-emerald-700",
-  DISCHARGED: "bg-emerald-100 text-emerald-700",
-  MEDICAL_HOLD: "bg-red-100 text-red-700",
-  CANCELLED: "bg-neutral-100 text-neutral-400",
-  NO_SHOW: "bg-neutral-100 text-neutral-400",
-};
 
 // Appointment statuses from check-in onward, i.e. the patient is physically
 // at the clinic (as opposed to merely scheduled).
@@ -267,11 +253,7 @@ export default async function DashboardPage() {
                     {formatTime(appt.scheduledDate)}, {toLabel(appt.appointmentType).toLowerCase()}
                   </p>
                 </div>
-                <span
-                  className={`shrink-0 rounded-md px-2 py-1 text-xs font-medium ${STATUS_STYLES[appt.status] ?? "bg-neutral-100 text-neutral-600"}`}
-                >
-                  {toLabel(appt.status)}
-                </span>
+                <StatusLabel status={appt.status} />
               </Link>
             ))}
             {todaysAppointments.length === 0 && (

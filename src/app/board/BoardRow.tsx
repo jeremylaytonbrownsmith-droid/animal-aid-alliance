@@ -5,19 +5,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { formatMinutes, toLabel } from "@/lib/labels";
 import { CLINICAL_ROUTES } from "@/lib/scheduling/clinical-routes";
+import { StatusLabel } from "@/components/StatusLabel";
 import { BOARD_COLUMNS } from "./board-columns";
 import { getAllowedNextStatuses, type AppointmentStatus } from "@/lib/scheduling/status-transitions";
-
-const STATUS_STYLES: Record<string, string> = {
-  CHECKED_IN: "bg-brand-slate-tint text-brand-teal",
-  PRE_OP: "bg-amber-100 text-amber-700",
-  ANESTHESIA: "bg-amber-100 text-amber-700",
-  SURGERY: "bg-amber-100 text-amber-700",
-  VACCINATION_MICROCHIP: "bg-amber-100 text-amber-700",
-  RECOVERY: "bg-blue-100 text-blue-700",
-  READY_FOR_DISCHARGE: "bg-emerald-100 text-emerald-700",
-  MEDICAL_HOLD: "bg-red-100 text-red-700",
-};
 
 /** "Canine spay", or "Canine, vaccine" when the procedure doesn't name the species. */
 function procedureLabel(species: string, procedure: string) {
@@ -100,11 +90,7 @@ export function BoardRow({
       </div>
       <div>
         <FieldName>Current step</FieldName>
-        <span
-          className={`inline-block whitespace-nowrap rounded-md px-2 py-1 text-xs font-medium ${STATUS_STYLES[status] ?? "bg-neutral-100 text-neutral-600"}`}
-        >
-          {toLabel(status)}
-        </span>
+        <StatusLabel status={status} />
       </div>
       <div className="tabular-nums text-neutral-800">
         <FieldName>Time at step</FieldName>
