@@ -125,8 +125,8 @@ async function main() {
   }
 
   const [admin, vet, services] = await Promise.all([
-    prisma.appUser.findUniqueOrThrow({ where: { email: "admin@example.com" } }),
-    prisma.appUser.findUniqueOrThrow({ where: { email: "vet@example.com" } }),
+    prisma.appUser.findUniqueOrThrow({ where: { email: "staff@animal-aid-alliance.org" } }),
+    prisma.appUser.findUniqueOrThrow({ where: { email: "vet@animal-aid-alliance.org" } }),
     prisma.service.findMany({ where: { id: { startsWith: "seed-" } } }),
   ]);
   const price = (name: string) => services.find((s) => s.id === slug(name))!.priceCents;

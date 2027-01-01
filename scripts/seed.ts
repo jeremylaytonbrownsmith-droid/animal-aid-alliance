@@ -3,6 +3,16 @@ import { hashPassword } from "../src/lib/auth/password";
 
 const prisma = new PrismaClient();
 
+const STAFF_EMAIL = "staff@animal-aid-alliance.org";
+const VET_EMAIL = "vet@animal-aid-alliance.org";
+
+/** Moves an account from its old placeholder address to the new one. It stays
+ * the same account, so its password and everything it signed are kept. */
+async function renameLogin(from: string, to: string) {
+  if (await prisma.appUser.findUnique({ where: { email: to } })) return;
+  await prisma.appUser.updateMany({ where: { email: from }, data: { email: to } });
+}
+
 async function main() {
   const location = await prisma.clinicLocation.upsert({
     where: { id: "seed-main-clinic" },
@@ -21,12 +31,15 @@ async function main() {
     data: { phone: null },
   });
 
+  await renameLogin("admin@example.com", STAFF_EMAIL);
+  await renameLogin("vet@example.com", VET_EMAIL);
+
   const admin = await prisma.appUser.upsert({
-    where: { email: "admin@example.com" },
+    where: { email: STAFF_EMAIL },
     update: {},
     create: {
       name: "Clinic Admin",
-      email: "admin@example.com",
+      email: STAFF_EMAIL,
       passwordHash: hashPassword(process.env.SEED_ADMIN_PASSWORD ?? "localdevpassword123"),
       role: "ADMINISTRATOR",
     },
@@ -36,11 +49,11 @@ async function main() {
   // src/lib/auth/permissions.ts require a VETERINARIAN/CLINIC_DIRECTOR
   // role to sign — not a real staff account.
   const vet = await prisma.appUser.upsert({
-    where: { email: "vet@example.com" },
+    where: { email: VET_EMAIL },
     update: {},
     create: {
       name: "Dr. Test Vet",
-      email: "vet@example.com",
+      email: VET_EMAIL,
       passwordHash: hashPassword(process.env.SEED_VET_PASSWORD ?? "localdevpassword123"),
       role: "VETERINARIAN",
     },
